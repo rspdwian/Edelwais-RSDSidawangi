@@ -860,6 +860,14 @@
                         <h4>Pasien Meninggal Dunia</h4>
                         <p id="valMeninggal">0 Pasien</p>
                     </div>
+                    <div class="stat-card teal">
+                        <h4>Rujuk Mandiri</h4>
+                        <p id="valRujukMandiri">0 Pasien</p>
+                    </div>
+                    <div class="stat-card orange">
+                        <h4>Rujuk Antar Rumah Sakit</h4>
+                        <p id="valRujukAntarRS">0 Pasien</p>
+                    </div>
                     <div class="stat-card indigo">
                         <h4>Pindah ke Ruang Anggrek</h4>
                         <p id="valPindahAnggrek">0 Pasien</p>
@@ -1014,6 +1022,8 @@
                                     <option value="Pulang Izin Dokter">Pulang Izin Dokter</option>
                                     <option value="Pulang Paksa">Pulang Paksa</option>
                                     <option value="Meninggal Dunia">Meninggal Dunia</option>
+                                    <option value="Rujuk Mandiri">Rujuk Mandiri</option>
+                                    <option value="Rujuk Antar Rumah Sakit">Rujuk Antar Rumah Sakit</option>
                                     <option value="Pindah Ke Anggrek">Pindah Ke Anggrek</option>
                                     <option value="Pindah Ke Bougenville">Pindah Ke Bougenville</option>
                                     <option value="Pindah Ke Cempaka">Pindah Ke Cempaka</option>
@@ -1629,6 +1639,7 @@
                     if (String(p.statusKeluar).includes('Pulang Izin Dokter')) badgeStatusKeluar = 'badge-success';
                     else if (String(p.statusKeluar).includes('Pulang Paksa')) badgeStatusKeluar = 'badge-warning';
                     else if (String(p.statusKeluar).includes('Meninggal')) badgeStatusKeluar = 'badge-danger';
+                    else if (String(p.statusKeluar).includes('Rujuk')) badgeStatusKeluar = 'badge-warning';
                     else if (String(p.statusKeluar).includes('Pindah Ke')) badgeStatusKeluar = 'badge-warning';
 
                     const rawLamaAngka = parseInt(p.lamaRawat) || 0;
@@ -1636,7 +1647,7 @@
 
                     const newRow = document.createElement('tr');
                     if (isLongStay) newRow.classList.add('row-long-stay');
-                    newRow.setAttribute('ondblclick', 'pilihPasienForEdit(this)');
+                    newRow.setAttribute('ondblclick', 'pilihPasienUntukEdit(this)');
                     newRow.setAttribute('data-dokter', p.dokter);
                     newRow.setAttribute('data-statuspasien', p.statusPasien);
 
@@ -1887,15 +1898,15 @@
                 }
                 rowDenum += `<td><b>${sumDenum}</b></td></tr>`;
 
-                // PERSEN Row (Diperbaiki agar menampilkan teks persentase dengan benar, misal "100%")
+                // PERSEN Row (data-t="s" agar SheetJS memperlakukan "100%" sebagai string teks, bukan angka 1)
                 let rowPersen = `<tr><td>%</td>`;
                 for (let d = 1; d <= 31; d++) {
                     const tdP = document.getElementById(`val-${realNo}-${d}`);
                     const valP = tdP ? tdP.textContent : '0%';
-                    rowPersen += `<td ${d > jmlHari ? 'style="display:none;"' : ''}>${valP}</td>`;
+                    rowPersen += `<td data-t="s" ${d > jmlHari ? 'style="display:none;"' : ''}>${valP}</td>`;
                 }
                 const totalPStr = document.getElementById(`total-persen-${realNo}`).textContent;
-                rowPersen += `<td><b>${totalPStr}</b></td></tr>`;
+                rowPersen += `<td data-t="s"><b>${totalPStr}</b></td></tr>`;
 
                 html += rowNum + rowDenum + rowPersen;
             });
@@ -1932,16 +1943,16 @@
             // Tab 1: Indikator Mutu Keseluruhan
             let divMaster = document.createElement('div');
             divMaster.innerHTML = buatHtmlTabelMutu(null);
-            let wsMaster = XLSX.utils.table_to_sheet(divMaster.querySelector('table'));
+            let wsMaster = XLSX.utils.table_to_sheet(divMaster.querySelector('table'), { raw: true });
             XLSX.utils.book_append_sheet(wb, wsMaster, "Indikator Mutu Keseluruhan");
 
-            // Tab 2 - 7: Per Indikator Mutu (Sesuai Screenshot)
+            // Tab 2 - 7: Per Indikator Mutu
             const namaTabList = ["Identifikasi Pasien", "Hand Hygine", "Decubitus", "Kesalahan Obat", "Resiko pasien Jatuh", "Kepuasan Pasien"];
             
             daftarIndikatorMutu.forEach((indNama, idx) => {
                 let divTemp = document.createElement('div');
                 divTemp.innerHTML = buatHtmlTabelMutu(idx + 1);
-                let wsSub = XLSX.utils.table_to_sheet(divTemp.querySelector('table'));
+                let wsSub = XLSX.utils.table_to_sheet(divTemp.querySelector('table'), { raw: true });
                 XLSX.utils.book_append_sheet(wb, wsSub, namaTabList[idx]);
             });
 
@@ -2096,7 +2107,7 @@
             }
         }
 
-        function pilihPasienForEdit(tr) {
+        function pilihPasienUntukEdit(tr) {
             barisSedangDiedit = tr;
 
             document.getElementById('pNama').value = tr.cells[1].textContent.replace(/⚠️.*$/, '').trim();
@@ -2163,6 +2174,7 @@
             if (statusKeluar === 'Pulang Izin Dokter') badgeStatusKeluar = 'badge-success';
             else if (statusKeluar === 'Pulang Paksa') badgeStatusKeluar = 'badge-warning';
             else if (statusKeluar === 'Meninggal Dunia') badgeStatusKeluar = 'badge-danger';
+            else if (statusKeluar.includes('Rujuk')) badgeStatusKeluar = 'badge-warning';
             else if (statusKeluar.includes('Pindah Ke')) badgeStatusKeluar = 'badge-warning';
 
             let isLongStay = (statusKeluar === 'Masih di rawat' || statusKeluar === '-') && parseInt(lamaRawat) > 10;
@@ -2192,7 +2204,7 @@
                 const tbody = document.getElementById('tabelPasienBody');
                 const newRow = document.createElement('tr');
                 if (isLongStay) newRow.classList.add('row-long-stay');
-                newRow.setAttribute('ondblclick', 'pilihPasienForEdit(this)');
+                newRow.setAttribute('ondblclick', 'pilihPasienUntukEdit(this)');
                 newRow.setAttribute('data-dokter', dokter);
                 newRow.setAttribute('data-statuspasien', statusPasien);
 
@@ -2260,7 +2272,7 @@
 
             const rows = document.querySelectorAll('#tabelPasienBody tr');
             
-            let total = 0, masihRawat = 0, izinDokter = 0, pulangPaksa = 0, meninggal = 0;
+            let total = 0, masihRawat = 0, izinDokter = 0, pulangPaksa = 0, meninggal = 0, rujukMandiri = 0, rujukAntarRS = 0;
             let pindahAnggrek = 0, pindahBougenville = 0, pindahCempaka = 0, pindahDahlia = 0, pindahKebidanan = 0, pindahPerina = 0, pindahICU = 0;
             let bayarBPJS = 0, bayarUmum = 0, bayarJPKM = 0, bayarLain = 0;
             const petaDiagnosa = {};
@@ -2305,6 +2317,8 @@
                         if (statusKeluarTxt === 'Pulang Izin Dokter') izinDokter++;
                         else if (statusKeluarTxt === 'Pulang Paksa') pulangPaksa++;
                         else if (statusKeluarTxt === 'Meninggal Dunia') meninggal++;
+                        else if (statusKeluarTxt === 'Rujuk Mandiri') rujukMandiri++;
+                        else if (statusKeluarTxt === 'Rujuk Antar Rumah Sakit') rujukAntarRS++;
                         else if (statusKeluarTxt === 'Pindah Ke Anggrek') pindahAnggrek++;
                         else if (statusKeluarTxt === 'Pindah Ke Bougenville') pindahBougenville++;
                         else if (statusKeluarTxt === 'Pindah Ke Cempaka') pindahCempaka++;
@@ -2327,6 +2341,8 @@
             document.getElementById('valIzinDokter').textContent = izinDokter + ' Pasien';
             document.getElementById('valPulangPaksa').textContent = pulangPaksa + ' Pasien';
             document.getElementById('valMeninggal').textContent = meninggal + ' Pasien';
+            document.getElementById('valRujukMandiri').textContent = rujukMandiri + ' Pasien';
+            document.getElementById('valRujukAntarRS').textContent = rujukAntarRS + ' Pasien';
             document.getElementById('valPindahAnggrek').textContent = pindahAnggrek + ' Pasien';
             document.getElementById('valPindahBougenville').textContent = pindahBougenville + ' Pasien';
             document.getElementById('valPindahCempaka').textContent = pindahCempaka + ' Pasien';
