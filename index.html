@@ -1838,99 +1838,305 @@
             URL.revokeObjectURL(url);
         }
 
-        // Fungsi Generator HTML Tabel Mutu untuk Export Excel Multi-Tab
-        function buatHtmlTabelMutu(indeksFilter = null) {
+        // Helper membuat sel worksheet Excel dengan tipe & style rapi
+        function setCell(ws, r, c, value, type = 's', style = {}) {
+            const addr = XLSX.utils.encode_cell({ r, c });
+            const cell = { v: value, t: type, s: style };
+            ws[addr] = cell;
+            return cell;
+        }
+
+        function mergeRange(ws, r1, c1, r2, c2) {
+            if (!ws['!merges']) ws['!merges'] = [];
+            ws['!merges'].push({ s: { r: r1, c: c1 }, e: { r: r2, c: c2 } });
+        }
+
+        function applyBorderToRange(ws, r1, c1, r2, c2, borderObj, extraStyle = {}) {
+            for (let r = r1; r <= r2; r++) {
+                for (let c = c1; c <= c2; c++) {
+                    const addr = XLSX.utils.encode_cell({ r, c });
+                    if (!ws[addr]) {
+                        ws[addr] = { v: '', t: 's', s: {} };
+                    }
+                    ws[addr].s = Object.assign({}, ws[addr].s || {}, extraStyle, { border: borderObj });
+                }
+            }
+        }
+
+        // Generator Worksheet Mutu yang rapi, terstruktur, dan akurat
+        function buatSheetMutuRapi(indeksFilter = null) {
             const bulanSelect = document.getElementById('filterBulan');
             const namaBulan = bulanSelect.options[bulanSelect.selectedIndex].text.toUpperCase();
             const tahunVal = document.getElementById('filterTahun').value;
             const jmlHari = new Date(parseInt(tahunVal), parseInt(bulanSelect.value), 0).getDate();
 
-            let html = `<table>`;
-            html += `<tr><td colspan="35" style="text-align:center; font-weight:bold; font-size:14px;">INDIKATOR MUTU UNIT</td></tr>`;
-            html += `<tr><td colspan="35" style="text-align:center; font-weight:bold; font-size:14px;">R. EDELWEIS</td></tr>`;
-            html += `<tr><td colspan="35"></td></tr>`;
-            html += `<tr><td colspan="2" style="font-weight:bold;">RUANG</td><td colspan="33">EDELWEIS</td></tr>`;
-            html += `<tr><td colspan="2" style="font-weight:bold;">BULAN</td><td colspan="33">${namaBulan}</td></tr>`;
-            html += `<tr><td colspan="2" style="font-weight:bold;">TAHUN</td><td colspan="33">${tahunVal}</td></tr>`;
-            html += `<tr><td colspan="35"></td></tr>`;
+            // Kolom: 0=NO, 1=INDIKATOR, 2=N/D, 3..(3+jmlHari-1)=Tanggal 1..jmlHari, 3+jmlHari=TOTAL
+            const colTotal = 3 + jmlHari;
+            const lastCol = colTotal;
 
-            html += `<tr>`;
-            html += `<th rowspan="2">NO</th>`;
-            html += `<th rowspan="2">INDIKATOR</th>`;
-            html += `<th rowspan="2">N/D</th>`;
-            for (let d = 1; d <= 31; d++) {
-                html += `<th ${d > jmlHari ? 'style="display:none;"' : ''}>${d}</th>`;
+            const thinBorder = {
+                top: { style: 'thin', color: { rgb: '334155' } },
+                bottom: { style: 'thin', color: { rgb: '334155' } },
+                left: { style: 'thin', color: { rgb: '334155' } },
+                right: { style: 'thin', color: { rgb: '334155' } }
+            };
+
+            const titleStyle = {
+                font: { name: 'Calibri', sz: 13, bold: true, color: { rgb: '0F172A' } },
+                alignment: { horizontal: 'center', vertical: 'center' }
+            };
+
+            const metaLabelStyle = {
+                font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: '0F172A' } },
+                alignment: { horizontal: 'left', vertical: 'center' },
+                fill: { fgColor: { rgb: 'F1F5F9' } }
+            };
+
+            const metaValStyle = {
+                font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: '0F172A' } },
+                alignment: { horizontal: 'left', vertical: 'center' }
+            };
+
+            const headerStyle = {
+                font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: '0F172A' } },
+                alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+                fill: { fgColor: { rgb: 'E2E8F0' } }
+            };
+
+            const numDenumStyle = {
+                font: { name: 'Calibri', sz: 10, bold: false, color: { rgb: '1E293B' } },
+                alignment: { horizontal: 'center', vertical: 'center' }
+            };
+
+            const persenStyle = {
+                font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: '0F766E' } },
+                alignment: { horizontal: 'center', vertical: 'center' },
+                fill: { fgColor: { rgb: 'F0FDFA' } }
+            };
+
+            const totalStyle = {
+                font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: '0F172A' } },
+                alignment: { horizontal: 'center', vertical: 'center' },
+                fill: { fgColor: { rgb: 'F8FAFC' } }
+            };
+
+            const ws = {};
+            const rowsHeight = [];
+
+            // Baris 0 & 1: Judul
+            setCell(ws, 0, 0, 'INDIKATOR MUTU UNIT', 's', titleStyle);
+            mergeRange(ws, 0, 0, 0, lastCol);
+            rowsHeight[0] = { hpt: 22 };
+
+            setCell(ws, 1, 0, 'R. EDELWEIS', 's', titleStyle);
+            mergeRange(ws, 1, 0, 1, lastCol);
+            rowsHeight[1] = { hpt: 20 };
+
+            rowsHeight[2] = { hpt: 10 };
+
+            // Baris 3, 4, 5: Identitas Ruang, Bulan, Tahun
+            const metaRows = [
+                { r: 3, label: 'RUANG', val: 'EDELWEIS' },
+                { r: 4, label: 'BULAN', val: namaBulan },
+                { r: 5, label: 'TAHUN', val: String(tahunVal) }
+            ];
+            metaRows.forEach(m => {
+                setCell(ws, m.r, 0, m.label, 's', metaLabelStyle);
+                mergeRange(ws, m.r, 0, m.r, 1);
+                setCell(ws, m.r, 2, m.val, 's', metaValStyle);
+                mergeRange(ws, m.r, 2, m.r, 6);
+                applyBorderToRange(ws, m.r, 0, m.r, 6, thinBorder);
+                rowsHeight[m.r] = { hpt: 18 };
+            });
+
+            rowsHeight[6] = { hpt: 10 };
+
+            // Baris 7 & 8: Header Tabel Utama
+            const rHdr1 = 7;
+            const rHdr2 = 8;
+            rowsHeight[rHdr1] = { hpt: 20 };
+            rowsHeight[rHdr2] = { hpt: 18 };
+
+            setCell(ws, rHdr1, 0, 'NO', 's', headerStyle);
+            mergeRange(ws, rHdr1, 0, rHdr2, 0);
+
+            setCell(ws, rHdr1, 1, 'INDIKATOR', 's', headerStyle);
+            mergeRange(ws, rHdr1, 1, rHdr2, 1);
+
+            setCell(ws, rHdr1, 2, 'N/D', 's', headerStyle);
+            mergeRange(ws, rHdr1, 2, rHdr2, 2);
+
+            setCell(ws, rHdr1, 3, 'TANGGAL', 's', headerStyle);
+            mergeRange(ws, rHdr1, 3, rHdr1, 3 + jmlHari - 1);
+
+            for (let d = 1; d <= jmlHari; d++) {
+                setCell(ws, rHdr2, 2 + d, d, 'n', headerStyle);
             }
-            html += `<th rowspan="2">TOTAL</th>`;
-            html += `</tr>`;
 
-            html += `<tr>`;
-            for (let d = 1; d <= 31; d++) {
-                html += `<th ${d > jmlHari ? 'style="display:none;"' : ''}></th>`;
-            }
-            html += `</tr>`;
+            setCell(ws, rHdr1, colTotal, 'TOTAL', 's', headerStyle);
+            mergeRange(ws, rHdr1, colTotal, rHdr2, colTotal);
 
+            applyBorderToRange(ws, rHdr1, 0, rHdr2, lastCol, thinBorder, headerStyle);
+
+            // Isi Indikator
             let indikatorLoop = indeksFilter !== null ? [daftarIndikatorMutu[indeksFilter - 1]] : daftarIndikatorMutu;
+            let currRow = 9;
 
             indikatorLoop.forEach((ind, idx) => {
                 let realNo = indeksFilter !== null ? indeksFilter : (idx + 1);
-                let namaIndikatorText = ind.substring(2);
+                let namaIndikatorText = ind.substring(2).trim();
 
-                // NUM Row
-                let rowNum = `<tr><td rowspan="3">${realNo}</td><td rowspan="3" style="text-align: left;">${namaIndikatorText}</td><td>NUM</td>`;
+                let rNum = currRow;
+                let rDen = currRow + 1;
+                let rPct = currRow + 2;
+
+                rowsHeight[rNum] = { hpt: 18 };
+                rowsHeight[rDen] = { hpt: 18 };
+                rowsHeight[rPct] = { hpt: 18 };
+
+                // Merge NO & INDIKATOR untuk 3 baris (NUM, DENUM, %)
+                setCell(ws, rNum, 0, realNo, 'n', {
+                    font: { name: 'Calibri', sz: 10, bold: true },
+                    alignment: { horizontal: 'center', vertical: 'center' }
+                });
+                mergeRange(ws, rNum, 0, rPct, 0);
+
+                setCell(ws, rNum, 1, namaIndikatorText, 's', {
+                    font: { name: 'Calibri', sz: 10, bold: true },
+                    alignment: { horizontal: 'left', vertical: 'center', wrapText: true }
+                });
+                mergeRange(ws, rNum, 1, rPct, 1);
+
+                setCell(ws, rNum, 2, 'NUM', 's', {
+                    font: { name: 'Calibri', sz: 9.5, bold: true },
+                    alignment: { horizontal: 'center', vertical: 'center' }
+                });
+                setCell(ws, rDen, 2, 'DENUM', 's', {
+                    font: { name: 'Calibri', sz: 9.5, bold: true },
+                    alignment: { horizontal: 'center', vertical: 'center' }
+                });
+                setCell(ws, rPct, 2, '%', 's', persenStyle);
+
                 let sumNum = 0;
-                for (let d = 1; d <= 31; d++) {
-                    const inp = document.getElementById(`mutu-${realNo}-${d}-NUM`);
-                    const val = inp ? parseFloat(inp.value) || 0 : 0;
-                    sumNum += val;
-                    rowNum += `<td ${d > jmlHari ? 'style="display:none;"' : ''}>${val}</td>`;
-                }
-                rowNum += `<td><b>${sumNum}</b></td></tr>`;
-
-                // DENUM Row
-                let rowDenum = `<tr><td>DENUM</td>`;
                 let sumDenum = 0;
-                for (let d = 1; d <= 31; d++) {
-                    const inp = document.getElementById(`mutu-${realNo}-${d}-DENUM`);
-                    const val = inp ? parseFloat(inp.value) || 0 : 0;
-                    sumDenum += val;
-                    rowDenum += `<td ${d > jmlHari ? 'style="display:none;"' : ''}>${val}</td>`;
-                }
-                rowDenum += `<td><b>${sumDenum}</b></td></tr>`;
 
-                // PERSEN Row (data-t="s" agar SheetJS memperlakukan "100%" sebagai string teks, bukan angka 1)
-                let rowPersen = `<tr><td>%</td>`;
-                for (let d = 1; d <= 31; d++) {
-                    const tdP = document.getElementById(`val-${realNo}-${d}`);
-                    const valP = tdP ? tdP.textContent : '0%';
-                    rowPersen += `<td data-t="s" ${d > jmlHari ? 'style="display:none;"' : ''}>${valP}</td>`;
-                }
-                const totalPStr = document.getElementById(`total-persen-${realNo}`).textContent;
-                rowPersen += `<td data-t="s"><b>${totalPStr}</b></td></tr>`;
+                for (let d = 1; d <= jmlHari; d++) {
+                    const colIdx = 2 + d;
+                    const inpNum = document.getElementById(`mutu-${realNo}-${d}-NUM`);
+                    const inpDen = document.getElementById(`mutu-${realNo}-${d}-DENUM`);
+                    const tdPct = document.getElementById(`val-${realNo}-${d}`);
 
-                html += rowNum + rowDenum + rowPersen;
+                    const vNum = parseFloat(inpNum ? inpNum.value : 0) || 0;
+                    const vDen = parseFloat(inpDen ? inpDen.value : 0) || 0;
+                    const vPctStr = tdPct ? tdPct.textContent.trim() : '0%';
+
+                    sumNum += vNum;
+                    sumDenum += vDen;
+
+                    setCell(ws, rNum, colIdx, vNum, 'n', numDenumStyle);
+                    setCell(ws, rDen, colIdx, vDen, 'n', numDenumStyle);
+                    setCell(ws, rPct, colIdx, vPctStr, 's', persenStyle);
+                }
+
+                const totalPctEl = document.getElementById(`total-persen-${realNo}`);
+                const totalPctStr = totalPctEl ? totalPctEl.textContent.trim() : '0%';
+
+                setCell(ws, rNum, colTotal, sumNum, 'n', totalStyle);
+                setCell(ws, rDen, colTotal, sumDenum, 'n', totalStyle);
+                setCell(ws, rPct, colTotal, totalPctStr, 's', persenStyle);
+
+                applyBorderToRange(ws, rNum, 0, rPct, lastCol, thinBorder);
+
+                currRow += 3;
             });
 
-            html += `<tr><td colspan="35"></td></tr>`;
+            currRow += 1;
+            rowsHeight[currRow - 1] = { hpt: 12 };
 
-            // Tanda Tangan (Jika Keseluruhan / indeksFilter === null, hanya Kepala Ruangan saja)
+            // Blok Tanda Tangan
+            const signTitleRow = currRow;
+            const signSpace1 = currRow + 1;
+            const signSpace2 = currRow + 2;
+            const signNameRow = currRow + 3;
+
+            rowsHeight[signTitleRow] = { hpt: 18 };
+            rowsHeight[signSpace1] = { hpt: 18 };
+            rowsHeight[signSpace2] = { hpt: 18 };
+            rowsHeight[signNameRow] = { hpt: 20 };
+
+            const signStyle = {
+                font: { name: 'Calibri', sz: 10, bold: false },
+                alignment: { horizontal: 'center', vertical: 'center' }
+            };
+            const signBoldStyle = {
+                font: { name: 'Calibri', sz: 10, bold: true },
+                alignment: { horizontal: 'center', vertical: 'center' }
+            };
+
             if (indeksFilter === null) {
-                html += `<tr><td colspan="15"></td><td colspan="10" style="text-align:center;">Kepala Ruangan</td><td colspan="10"></td></tr>`;
-                html += `<tr><td colspan="35"></td></tr>`;
-                html += `<tr><td colspan="35"></td></tr>`;
-                html += `<tr><td colspan="12"></td><td colspan="15" style="text-align:center; font-weight:bold;">( Sinem S.Kep Ners )</td><td colspan="8"></td></tr>`;
-            } else {
-                let pic1 = daftarPerawatPIC[indeksFilter - 1][0];
-                let pic2 = daftarPerawatPIC[indeksFilter - 1][1];
+                // Tab Indikator Mutu Keseluruhan: hanya Kepala Ruangan
+                const midStart = Math.max(2, Math.floor(lastCol / 2) - 4);
+                const midEnd = Math.min(lastCol, midStart + 7);
 
-                html += `<tr><td colspan="5" style="text-align:center;">Kepala Ruangan</td><td colspan="22"></td><td colspan="8" style="text-align:center;">PIC</td></tr>`;
-                html += `<tr><td colspan="35"></td></tr>`;
-                html += `<tr><td colspan="35"></td></tr>`;
-                html += `<tr><td colspan="5" style="text-align:center; font-weight:bold;">( Sinem S.Kep Ners )</td><td colspan="17" style="text-align:center; font-weight:bold;">${pic1}</td><td colspan="13" style="text-align:center; font-weight:bold;">${pic2}</td></tr>`;
+                setCell(ws, signTitleRow, midStart, 'Kepala Ruangan', 's', signStyle);
+                mergeRange(ws, signTitleRow, midStart, signTitleRow, midEnd);
+                mergeRange(ws, signSpace1, midStart, signSpace2, midEnd);
+
+                setCell(ws, signNameRow, midStart, '( Sinem, S.Kep.Ners )', 's', signBoldStyle);
+                mergeRange(ws, signNameRow, midStart, signNameRow, midEnd);
+            } else {
+                // Tab per Indikator: Kepala Ruangan & 2 PIC
+                const kaEnd = Math.min(6, lastCol - 6);
+                const pic1Start = kaEnd + 1;
+                const pic1End = Math.max(pic1Start, Math.floor((pic1Start + lastCol) / 2) - 1);
+                const pic2Start = pic1End + 1;
+                const pic2End = lastCol;
+
+                const pic1 = daftarPerawatPIC[indeksFilter - 1][0];
+                const pic2 = daftarPerawatPIC[indeksFilter - 1][1];
+
+                setCell(ws, signTitleRow, 0, 'Kepala Ruangan', 's', signStyle);
+                mergeRange(ws, signTitleRow, 0, signTitleRow, kaEnd);
+                mergeRange(ws, signSpace1, 0, signSpace2, kaEnd);
+                setCell(ws, signNameRow, 0, '( Sinem, S.Kep.Ners )', 's', signBoldStyle);
+                mergeRange(ws, signNameRow, 0, signNameRow, kaEnd);
+
+                setCell(ws, signTitleRow, pic1Start, 'PIC 1', 's', signStyle);
+                mergeRange(ws, signTitleRow, pic1Start, signTitleRow, pic1End);
+                mergeRange(ws, signSpace1, pic1Start, signSpace2, pic1End);
+                setCell(ws, signNameRow, pic1Start, pic1, 's', signBoldStyle);
+                mergeRange(ws, signNameRow, pic1Start, signNameRow, pic1End);
+
+                setCell(ws, signTitleRow, pic2Start, 'PIC 2', 's', signStyle);
+                mergeRange(ws, signTitleRow, pic2Start, signTitleRow, pic2End);
+                mergeRange(ws, signSpace1, pic2Start, signSpace2, pic2End);
+                setCell(ws, signNameRow, pic2Start, pic2, 's', signBoldStyle);
+                mergeRange(ws, signNameRow, pic2Start, signNameRow, pic2End);
             }
 
-            html += `</table>`;
-            return html;
+            // Lebar kolom proporsional
+            const cols = [
+                { wch: 5 },   // NO
+                { wch: 36 },  // INDIKATOR
+                { wch: 8 }    // N/D
+            ];
+            for (let d = 1; d <= jmlHari; d++) {
+                cols.push({ wch: 6.2 });
+            }
+            cols.push({ wch: 10 }); // TOTAL
+
+            ws['!cols'] = cols;
+            ws['!rows'] = rowsHeight;
+            ws['!ref'] = XLSX.utils.encode_range({ r: 0, c: 0 }, { r: signNameRow, c: lastCol });
+            ws['!pageSetup'] = {
+                orientation: 'landscape',
+                paperSize: 9, // A4
+                fitToWidth: 1,
+                fitToHeight: 0
+            };
+            ws['!sheetViews'] = [{ showGridLines: true }];
+
+            return ws;
         }
 
         function exportMutuMultiTabExcel() {
@@ -1938,25 +2144,28 @@
             const namaBulan = bulanSelect.options[bulanSelect.selectedIndex].text.toUpperCase();
             const tahunVal = document.getElementById('filterTahun').value;
 
-            let wb = XLSX.utils.book_new();
+            const wb = XLSX.utils.book_new();
 
             // Tab 1: Indikator Mutu Keseluruhan
-            let divMaster = document.createElement('div');
-            divMaster.innerHTML = buatHtmlTabelMutu(null);
-            let wsMaster = XLSX.utils.table_to_sheet(divMaster.querySelector('table'), { raw: true });
-            XLSX.utils.book_append_sheet(wb, wsMaster, "Indikator Mutu Keseluruhan");
+            const wsMaster = buatSheetMutuRapi(null);
+            XLSX.utils.book_append_sheet(wb, wsMaster, 'Indikator Mutu Keseluruhan');
 
             // Tab 2 - 7: Per Indikator Mutu
-            const namaTabList = ["Identifikasi Pasien", "Hand Hygine", "Decubitus", "Kesalahan Obat", "Resiko pasien Jatuh", "Kepuasan Pasien"];
-            
+            const namaTabList = [
+                'Identifikasi Pasien',
+                'Hand Hygine',
+                'Decubitus',
+                'Kesalahan Obat',
+                'Resiko pasien Jatuh',
+                'Kepuasan Pasien'
+            ];
+
             daftarIndikatorMutu.forEach((indNama, idx) => {
-                let divTemp = document.createElement('div');
-                divTemp.innerHTML = buatHtmlTabelMutu(idx + 1);
-                let wsSub = XLSX.utils.table_to_sheet(divTemp.querySelector('table'), { raw: true });
+                const wsSub = buatSheetMutuRapi(idx + 1);
                 XLSX.utils.book_append_sheet(wb, wsSub, namaTabList[idx]);
             });
 
-            XLSX.writeFile(wb, `Indikator_Mutu_Ruang_Edelweis_${namaBulan}_${tahunVal}.xlsx`);
+            XLSX.writeFile(wb, `Indikator_Mutu_Ruang_Edelweis_${namaBulan}_${tahunVal}.xlsx`, { cellStyles: true });
         }
 
         function formatTglKetik(input) {
