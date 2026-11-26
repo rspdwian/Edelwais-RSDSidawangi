@@ -1088,18 +1088,12 @@
                     </div>
                 </div>
 
-                <!-- Rekap Beban / Jumlah Pasien per Dokter DPJP & Perawat PJ -->
-                <div class="section-title">🩺 Rekap Pasien per Dokter DPJP & Perawat PJ (<span id="lblPeriodePetugas">November 2026</span>)</div>
-                <div class="analytics-grid">
+                <!-- Rekap Jumlah Pasien per Dokter DPJP -->
+                <div class="section-title">🩺 Rekap Pasien per Dokter DPJP (<span id="lblPeriodePetugas">November 2026</span>)</div>
+                <div class="stats-grid-primary">
                     <div class="stat-card blue">
                         <h4>Jumlah Pasien per Dokter DPJP</h4>
                         <div id="rekapPerDPJP" style="margin-top: 8px;">
-                            <div class="rekap-list-item"><span>Belum ada data</span><span class="rekap-list-count">0</span></div>
-                        </div>
-                    </div>
-                    <div class="stat-card green">
-                        <h4>Jumlah Pasien per Penanggung Jawab (Perawat)</h4>
-                        <div id="rekapPerPJ" style="margin-top: 8px;">
                             <div class="rekap-list-item"><span>Belum ada data</span><span class="rekap-list-count">0</span></div>
                         </div>
                     </div>
@@ -1522,7 +1516,6 @@
                 hintTglKeluar.classList.remove('warning');
             }
 
-            // Jika Tanggal Keluar diisi dan Status Keluar masih "Masih di rawat", reset agar petugas wajib memilih status keluar baru
             if (tglKeluarVal) {
                 if (selectStatusKeluar.value === 'Masih di rawat') {
                     selectStatusKeluar.value = '';
@@ -1608,7 +1601,6 @@
             muatDataMutuBulananDariFirebase();
         }
 
-        // Sinkronisasi mutu hanya menimpa jika paksa=true atau belum ada data tersimpan di Firebase untuk periode tersebut
         function sinkronisasiMutuOtomatisDariPasien(paksa = false) {
             const bulanVal = parseInt(document.getElementById('filterBulan').value) || 1;
             const tahunVal = parseInt(document.getElementById('filterTahun').value) || 2026;
@@ -2116,7 +2108,6 @@
             URL.revokeObjectURL(url);
         }
 
-        // Helper membuat sel worksheet Excel dengan tipe & style rapi
         function setCell(ws, r, c, value, type = 's', style = {}) {
             const addr = XLSX.utils.encode_cell({ r, c });
             const cell = { v: value, t: type, s: style };
@@ -2141,7 +2132,6 @@
             }
         }
 
-        // Generator Worksheet Mutu yang rapi, terstruktur, dan akurat
         function buatSheetMutuRapi(indeksFilter = null) {
             const bulanSelect = document.getElementById('filterBulan');
             const namaBulan = bulanSelect.options[bulanSelect.selectedIndex].text.toUpperCase();
@@ -2644,7 +2634,6 @@
                 return;
             }
 
-            // Wajib mengganti Status Keluar apabila Tanggal Keluar diisi
             if (tglKeluarInput && (!statusKeluar || statusKeluar === 'Masih di rawat')) {
                 alert('Karena Tanggal Keluar sudah diisi, Status Keluar wajib diganti dari "Masih di rawat"!');
                 document.getElementById('pStatusKeluar').focus();
@@ -2792,7 +2781,6 @@
             let bayarBPJS = 0, bayarUmum = 0, bayarJPKM = 0, bayarLain = 0;
             const petaDiagnosa = {};
             const petaDPJP = {};
-            const petaPJ = {};
             let totalHariPerawatan = 0, totalPasienKeluar = 0, nomorUrut = 1;
 
             rows.forEach(row => {
@@ -2828,10 +2816,6 @@
                         petaDPJP[namaDPJP] = (petaDPJP[namaDPJP] || 0) + 1;
                     }
 
-                    const namaPJ = row.cells[13].textContent.trim();
-                    const keyPJ = (!namaPJ || namaPJ === '-') ? 'Belum Ditentukan' : namaPJ;
-                    petaPJ[keyPJ] = (petaPJ[keyPJ] || 0) + 1;
-
                     const statusKeluarTxt = row.cells[10].textContent.trim();
                     const rawLama = row.cells[11].textContent.trim().replace(/\D/g, '');
                     totalHariPerawatan += parseInt(rawLama) || 0;
@@ -2859,7 +2843,6 @@
             });
 
             renderRekapPetugas(petaDPJP, 'rekapPerDPJP');
-            renderRekapPetugas(petaPJ, 'rekapPerPJ');
             renderChartStatusBayar(bayarBPJS, bayarUmum, bayarJPKM, bayarLain);
             renderChartTopDiagnosa(petaDiagnosa);
             renderChartTrenBulanan1Tahun();
