@@ -533,6 +533,63 @@
             display: block;
         }
 
+        .analytics-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .analytics-card-top h4 {
+            margin-bottom: 0;
+        }
+
+        .chart-type-select {
+            padding: 4px 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #334155;
+            background-color: #f8fafc;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .chart-type-select:focus {
+            border-color: #0d9488;
+            background-color: #ffffff;
+        }
+
+        .analytics-numbers-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #e2e8f0;
+        }
+
+        .analytics-num-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 11.5px;
+            color: #334155;
+            font-weight: 600;
+        }
+
+        .analytics-num-chip strong {
+            color: #0f172a;
+            font-weight: 800;
+        }
+
         .rumus-info {
             margin-top: 8px;
             padding-top: 8px;
@@ -577,9 +634,9 @@
 
         .chart-container {
             position: relative;
-            height: 230px;
+            height: 210px;
             width: 100%;
-            margin-top: 8px;
+            margin-top: 6px;
         }
 
         .chart-container-large {
@@ -873,7 +930,7 @@
                 background-color: white;
                 color: black;
             }
-            .navbar, .filter-card, .btn-container, .header-actions, .nav-links, .user-info, .btn-excel, .btn-backup, .search-box, .quick-filter-select, .btn-print-action {
+            .navbar, .filter-card, .btn-container, .header-actions, .nav-links, .user-info, .btn-excel, .btn-backup, .search-box, .quick-filter-select, .chart-type-select, .btn-print-action {
                 display: none !important;
             }
             #mainApp {
@@ -1155,16 +1212,36 @@
                 <div class="section-title">📈 Analisis Visual Cara Bayar & Diagnosa (<span id="lblPeriodeAnalytics">November 2026</span>)</div>
                 <div class="analytics-grid">
                     <div class="stat-card teal">
-                        <h4>Distribusi Status Bayar</h4>
+                        <div class="analytics-card-top">
+                            <h4>Distribusi Status Bayar</h4>
+                            <select id="modelGrafikBayar" class="chart-type-select" onchange="refreshVisualBayar()">
+                                <option value="doughnut" selected>Donat (Doughnut)</option>
+                                <option value="pie">Lingkaran (Pie)</option>
+                                <option value="bar">Batang (Bar)</option>
+                                <option value="line">Garis (Line)</option>
+                            </select>
+                        </div>
+                        <p id="totalAngkaBayar">0 Pasien</p>
                         <div class="chart-container">
                             <canvas id="chartStatusBayar"></canvas>
                         </div>
+                        <div id="rincianAngkaBayar" class="analytics-numbers-box"></div>
                     </div>
                     <div class="stat-card indigo">
-                        <h4>5 Diagnosa Terbanyak (Top 5)</h4>
+                        <div class="analytics-card-top">
+                            <h4>5 Diagnosa Terbanyak (Top 5)</h4>
+                            <select id="modelGrafikDiagnosa" class="chart-type-select" onchange="refreshVisualDiagnosa()">
+                                <option value="bar" selected>Batang (Bar)</option>
+                                <option value="horizontalBar">Batang Mendatar</option>
+                                <option value="doughnut">Donat (Doughnut)</option>
+                                <option value="line">Garis (Line)</option>
+                            </select>
+                        </div>
+                        <p id="totalAngkaDiagnosa">0 Kasus</p>
                         <div class="chart-container">
                             <canvas id="chartTopDiagnosa"></canvas>
                         </div>
+                        <div id="rincianAngkaDiagnosa" class="analytics-numbers-box"></div>
                     </div>
                 </div>
 
@@ -1503,6 +1580,9 @@
         let chartDiagnosaInstance = null;
         let chartTrenInstance = null;
         let chartMutuInstances = {};
+
+        let dataBayarTerakhir = { bpjs: 0, umum: 0, jpkm: 0, lain: 0 };
+        let dataDiagnosaTerakhir = {};
 
         const daftarIndikatorMutu = [
             "1 Kepatuhan Identifikasi Pasien",
@@ -2523,7 +2603,7 @@
             return String(status).replace('Pasien baru IGD', 'Baru IGD').replace('Pasien Lama IGD', 'Lama IGD').replace('Pasien Baru Poliklinik', 'Baru Poli').replace('Pasien Lama Poliklinik', 'Lama Poli');
         }
 
-        // --- FILTER CEPAT TABEL PASIEN (NOMOR 3) ---
+        // --- FILTER CEPAT TABEL PASIEN ---
         function terapkanFilterCepatTabel() {
             const keyword = (document.getElementById('inputCariPasien').value || '').toLowerCase().trim();
             const filterRawat = document.getElementById('filterCepatStatusRawat').value;
@@ -2560,7 +2640,7 @@
             });
         }
 
-        // --- INDIKATOR WARNA AMBANG BATAS EFISIENSI (NOMOR 4) ---
+        // --- INDIKATOR WARNA AMBANG BATAS EFISIENSI ---
         function perbaruiIndikatorAmbangBatas(borNum, alosNum, toiNum) {
             const isBorIdeal = borNum >= 60 && borNum <= 85;
             const isAlosIdeal = alosNum >= 6 && alosNum <= 9;
@@ -2578,14 +2658,14 @@
             cardALOS.classList.remove('status-ideal', 'status-nonideal');
             cardALOS.classList.add(isAlosIdeal ? 'status-ideal' : 'status-nonideal');
             badgeALOS.className = 'ambang-badge ' + (isAlosIdeal ? 'ideal' : 'nonideal');
-            badgeALOS.textContent = isAlosIdeal ? '✓ Ideal (6 - 9 Hari)' : '! Di Luar Ideal (6 - 9 Hari)';
+            badgeALOS.textContent = isAlosIdeal ? '✓ Ideal (6 - 9 Hari)' : '! Di Luar Standar Ideal (6 - 9 Hari)';
 
             const cardTOI = document.getElementById('cardTOI');
             const badgeTOI = document.getElementById('statusAmbangTOI');
             cardTOI.classList.remove('status-ideal', 'status-nonideal');
             cardTOI.classList.add(isToiIdeal ? 'status-ideal' : 'status-nonideal');
             badgeTOI.className = 'ambang-badge ' + (isToiIdeal ? 'ideal' : 'nonideal');
-            badgeTOI.textContent = isToiIdeal ? '✓ Ideal (1 - 3 Hari)' : '! Di Luar Ideal (1 - 3 Hari)';
+            badgeTOI.textContent = isToiIdeal ? '✓ Ideal (1 - 3 Hari)' : '! Di Luar Standar Ideal (1 - 3 Hari)';
         }
 
         function hitungLamaRawatOtomatis() {
@@ -2960,10 +3040,13 @@
                 }
             });
 
+            dataBayarTerakhir = { bpjs: bayarBPJS, umum: bayarUmum, jpkm: bayarJPKM, lain: bayarLain };
+            dataDiagnosaTerakhir = petaDiagnosa;
+
             terapkanFilterCepatTabel();
             renderRekapPetugas(petaDPJP, 'rekapPerDPJP');
-            renderChartStatusBayar(bayarBPJS, bayarUmum, bayarJPKM, bayarLain);
-            renderChartTopDiagnosa(petaDiagnosa);
+            refreshVisualBayar();
+            refreshVisualDiagnosa();
             renderChartTrenBulanan1Tahun();
 
             document.getElementById('valTotal').textContent = total + ' Pasien';
@@ -3008,38 +3091,133 @@
             `;
         }
 
-        function renderChartStatusBayar(bpjs, umum, jpkm, lain) {
+        function refreshVisualBayar() {
+            const { bpjs, umum, jpkm, lain } = dataBayarTerakhir;
+            const totalBayar = bpjs + umum + jpkm + lain;
+            const pilihan = document.getElementById('modelGrafikBayar') ? document.getElementById('modelGrafikBayar').value : 'doughnut';
+
+            document.getElementById('totalAngkaBayar').textContent = `${totalBayar} Pasien`;
+
+            const rincianItems = [
+                { label: 'BPJS', val: bpjs },
+                { label: 'Umum', val: umum },
+                { label: 'JPKM', val: jpkm },
+                { label: 'Asuransi Lain', val: lain }
+            ];
+
+            document.getElementById('rincianAngkaBayar').innerHTML = rincianItems.map(item => `
+                <div class="analytics-num-chip">
+                    <span>${item.label}:</span>
+                    <strong>${item.val}</strong>
+                </div>
+            `).join('');
+
             const ctx = document.getElementById('chartStatusBayar').getContext('2d');
             if (chartBayarInstance) chartBayarInstance.destroy();
 
-            chartBayarInstance = new Chart(ctx, {
-                type: 'doughnut',
+            const labels = ['BPJS', 'Umum', 'JPKM', 'Asuransi Lain'];
+            const values = [bpjs, umum, jpkm, lain];
+            const colors = ['#0d9488', '#3b82f6', '#f59e0b', '#8b5cf6'];
+
+            const isCircular = pilihan === 'doughnut' || pilihan === 'pie';
+            const chartConfig = {
+                type: pilihan,
                 data: {
-                    labels: ['BPJS', 'Umum', 'JPKM', 'Asuransi Lain'],
+                    labels: labels,
                     datasets: [{
-                        data: [bpjs, umum, jpkm, lain],
-                        backgroundColor: ['#0d9488', '#3b82f6', '#f59e0b', '#8b5cf6'],
-                        borderWidth: 2,
-                        borderColor: '#ffffff'
+                        label: 'Jumlah Pasien',
+                        data: values,
+                        backgroundColor: isCircular ? colors : (pilihan === 'bar' ? colors : 'rgba(13, 148, 136, 0.18)'),
+                        borderColor: isCircular ? '#ffffff' : (pilihan === 'line' ? '#0d9488' : colors),
+                        borderWidth: isCircular ? 2 : 2.5,
+                        borderRadius: pilihan === 'bar' ? 6 : 0,
+                        fill: pilihan === 'line',
+                        tension: 0.35
                     }]
                 },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
-            });
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: isCircular, position: 'bottom' }
+                    },
+                    scales: isCircular ? {} : {
+                        y: { beginAtZero: true, ticks: { stepSize: 1 } }
+                    }
+                }
+            };
+
+            chartBayarInstance = new Chart(ctx, chartConfig);
         }
 
-        function renderChartTopDiagnosa(petaDiagnosa) {
-            const ctx = document.getElementById('chartTopDiagnosa').getContext('2d');
-            const sorted = Object.keys(petaDiagnosa).map(k => ({ nama: k, jumlah: petaDiagnosa[k] })).sort((a, b) => b.jumlah - a.jumlah).slice(0, 5);
+        function refreshVisualDiagnosa() {
+            const sorted = Object.keys(dataDiagnosaTerakhir)
+                .map(k => ({ nama: k, jumlah: dataDiagnosaTerakhir[k] }))
+                .sort((a, b) => b.jumlah - a.jumlah)
+                .slice(0, 5);
 
+            const totalKasusTop5 = sorted.reduce((acc, item) => acc + item.jumlah, 0);
+            const pilihan = document.getElementById('modelGrafikDiagnosa') ? document.getElementById('modelGrafikDiagnosa').value : 'bar';
+
+            document.getElementById('totalAngkaDiagnosa').textContent = `${totalKasusTop5} Kasus (Top 5)`;
+
+            if (sorted.length === 0) {
+                document.getElementById('rincianAngkaDiagnosa').innerHTML = `
+                    <div class="analytics-num-chip"><span>Belum ada diagnosa pada periode ini</span><strong>0</strong></div>
+                `;
+            } else {
+                document.getElementById('rincianAngkaDiagnosa').innerHTML = sorted.map((item, idx) => `
+                    <div class="analytics-num-chip">
+                        <span>${idx + 1}. ${item.nama}:</span>
+                        <strong>${item.jumlah}</strong>
+                    </div>
+                `).join('');
+            }
+
+            const ctx = document.getElementById('chartTopDiagnosa').getContext('2d');
             if (chartDiagnosaInstance) chartDiagnosaInstance.destroy();
 
+            const labels = sorted.length > 0 ? sorted.map(i => i.nama) : ['Tidak Ada Data'];
+            const values = sorted.length > 0 ? sorted.map(i => i.jumlah) : [0];
+            const palette = ['#6366f1', '#3b82f6', '#0d9488', '#f59e0b', '#ec4899'];
+
+            let chartType = pilihan;
+            let indexAxis = 'x';
+            let isCircular = false;
+
+            if (pilihan === 'horizontalBar') {
+                chartType = 'bar';
+                indexAxis = 'y';
+            } else if (pilihan === 'doughnut') {
+                isCircular = true;
+            }
+
             chartDiagnosaInstance = new Chart(ctx, {
-                type: 'bar',
+                type: chartType,
                 data: {
-                    labels: sorted.length > 0 ? sorted.map(i => i.nama) : ['Tidak Ada Data'],
-                    datasets: [{ label: 'Jumlah Pasien', data: sorted.length > 0 ? sorted.map(i => i.jumlah) : [0], backgroundColor: '#6366f1', borderRadius: 6 }]
+                    labels: labels,
+                    datasets: [{
+                        label: 'Jumlah Pasien',
+                        data: values,
+                        backgroundColor: isCircular ? palette : (chartType === 'bar' ? '#6366f1' : 'rgba(99, 102, 241, 0.18)'),
+                        borderColor: isCircular ? '#ffffff' : '#6366f1',
+                        borderWidth: isCircular ? 2 : 2.5,
+                        borderRadius: chartType === 'bar' ? 6 : 0,
+                        fill: chartType === 'line',
+                        tension: 0.35
+                    }]
                 },
-                options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }, plugins: { legend: { display: false } } }
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: isCircular ? 'x' : indexAxis,
+                    plugins: {
+                        legend: { display: isCircular, position: 'bottom' }
+                    },
+                    scales: isCircular ? {} : (indexAxis === 'y'
+                        ? { x: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                        : { y: { beginAtZero: true, ticks: { stepSize: 1 } } })
+                }
             });
         }
 
