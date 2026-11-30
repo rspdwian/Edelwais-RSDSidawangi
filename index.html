@@ -478,6 +478,37 @@
         .stat-card.teal { border-left-color: #14b8a6; }
         .stat-card.orange { border-left-color: #f97316; }
 
+        .stat-card.status-ideal {
+            border-left-color: #10b981;
+            background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+        }
+
+        .stat-card.status-nonideal {
+            border-left-color: #f59e0b;
+            background: linear-gradient(135deg, #ffffff 0%, #fffbeb 100%);
+        }
+
+        .ambang-badge {
+            display: inline-block;
+            margin-top: 6px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .ambang-badge.ideal {
+            background-color: #dcfce7;
+            color: #15803d;
+            border: 1px solid #86efac;
+        }
+
+        .ambang-badge.nonideal {
+            background-color: #fef3c7;
+            color: #b45309;
+            border: 1px solid #fcd34d;
+        }
+
         .stat-card h4 {
             color: #64748b;
             font-size: 12.5px;
@@ -596,9 +627,26 @@
             flex-wrap: wrap;
         }
 
+        .quick-filter-select {
+            padding: 7px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #334155;
+            background-color: #f8fafc;
+            outline: none;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        .quick-filter-select:focus {
+            border-color: #0d9488;
+            background-color: #ffffff;
+        }
+
         .search-box {
             position: relative;
-            width: 240px;
+            width: 220px;
         }
 
         .search-box input {
@@ -794,6 +842,7 @@
                 grid-template-columns: 1fr;
             }
 
+            .quick-filter-select,
             .search-box {
                 width: 100%;
             }
@@ -824,7 +873,7 @@
                 background-color: white;
                 color: black;
             }
-            .navbar, .filter-card, .btn-container, .header-actions, .nav-links, .user-info, .btn-excel, .btn-backup, .search-box, .btn-print-action {
+            .navbar, .filter-card, .btn-container, .header-actions, .nav-links, .user-info, .btn-excel, .btn-backup, .search-box, .quick-filter-select, .btn-print-action {
                 display: none !important;
             }
             #mainApp {
@@ -998,28 +1047,31 @@
                 <!-- URUTAN 1: Indikator Efisiensi Rawat Inap -->
                 <div class="section-title">📊 Indikator Efisiensi Rawat Inap (<span id="lblPeriode1">November 2026</span>)</div>
                 <div class="stats-grid-primary">
-                    <div class="stat-card blue">
+                    <div id="cardBOR" class="stat-card blue">
                         <h4>BOR (Bed Occupancy Rate)</h4>
                         <p id="valBOR">0 %</p>
                         <span>Kapasitas: 32 Tempat Tidur (Ideal: 60-85%)</span>
+                        <span id="statusAmbangBOR" class="ambang-badge nonideal">Di Luar Rentang Ideal (60-85%)</span>
                         <div class="rumus-info" id="rumusBOR">
                             Rumus: <code>(Hari Perawatan ÷ (TT × Hari)) × 100%</code><br>
                             Komponen: 0 ÷ (32 × 30) = 0 hari perawatan
                         </div>
                     </div>
-                    <div class="stat-card purple">
+                    <div id="cardALOS" class="stat-card purple">
                         <h4>ALOS (Avg Length of Stay)</h4>
                         <p id="valALOS">0 Hari</p>
                         <span>Standar Ideal: 6 - 9 Hari</span>
+                        <span id="statusAmbangALOS" class="ambang-badge nonideal">Di Luar Standar Ideal (6-9 Hari)</span>
                         <div class="rumus-info" id="rumusALOS">
                             Rumus: <code>Total Lama Rawat ÷ Pasien Keluar</code><br>
                             Komponen: 0 hari ÷ 0 pasien keluar
                         </div>
                     </div>
-                    <div class="stat-card amber">
+                    <div id="cardTOI" class="stat-card amber">
                         <h4>TOI (Turn Over Interval)</h4>
                         <p id="valTOI">0 Hari</p>
                         <span>Standar Ideal: 1 - 3 Hari</span>
+                        <span id="statusAmbangTOI" class="ambang-badge nonideal">Di Luar Standar Ideal (1-3 Hari)</span>
                         <div class="rumus-info" id="rumusTOI">
                             Rumus: <code>((TT × Hari) - Hari Perawatan) ÷ Pasien Keluar</code><br>
                             Komponen: (960 - 0) ÷ 0 pasien keluar
@@ -1291,6 +1343,20 @@
                     <div class="card-header">
                         <h3>📋 List Pasien Periode (<span id="lblPeriodeTabel">November 2026</span>)</h3>
                         <div class="header-actions">
+                            <select id="filterCepatStatusRawat" class="quick-filter-select" onchange="terapkanFilterCepatTabel()">
+                                <option value="ALL">Status: Semua</option>
+                                <option value="DIRAWAT">Masih di rawat</option>
+                                <option value="KELUAR">Sudah Keluar</option>
+                            </select>
+
+                            <select id="filterCepatBayar" class="quick-filter-select" onchange="terapkanFilterCepatTabel()">
+                                <option value="ALL">Bayar: Semua</option>
+                                <option value="BPJS">BPJS</option>
+                                <option value="Umum">Umum</option>
+                                <option value="JPKM">JPKM</option>
+                                <option value="Asuransi Lain">Asuransi Lain</option>
+                            </select>
+
                             <button type="button" class="btn-backup" onclick="backupDatabase()">💾 Backup JSON</button>
                             <button type="button" class="btn-backup" onclick="document.getElementById('inputRestoreFile').click()" style="background-color: #0284c7;">📂 Restore JSON</button>
                             <input type="file" id="inputRestoreFile" style="display: none;" accept=".json" onchange="restoreDatabase(event)">
@@ -1300,7 +1366,7 @@
                             </button>
                             <div class="search-box">
                                 <span class="search-icon">🔍</span>
-                                <input type="text" id="inputCariPasien" placeholder="Cari nama, RM..." onkeyup="cariPasien()">
+                                <input type="text" id="inputCariPasien" placeholder="Cari nama, RM..." onkeyup="terapkanFilterCepatTabel()">
                             </div>
                         </div>
                     </div>
@@ -1567,7 +1633,6 @@
             daftarIndikatorMutu.forEach((ind, idx) => {
                 let no = idx + 1;
 
-                // NUM
                 let trNum = document.createElement('tr');
                 let htmlNum = `<td rowspan="3">${no}</td><td rowspan="3" style="text-align: left; font-weight: 600;">${ind.substring(2)}</td><td>NUM</td>`;
                 for (let d = 1; d <= 31; d++) {
@@ -1577,7 +1642,6 @@
                 trNum.innerHTML = htmlNum;
                 tbody.appendChild(trNum);
 
-                // DENUM
                 let trDenum = document.createElement('tr');
                 let htmlDenum = `<td>DENUM</td>`;
                 for (let d = 1; d <= 31; d++) {
@@ -1587,7 +1651,6 @@
                 trDenum.innerHTML = htmlDenum;
                 tbody.appendChild(trDenum);
 
-                // PERSEN
                 let trPersen = document.createElement('tr');
                 let htmlPersen = `<td>%</td>`;
                 for (let d = 1; d <= 31; d++) {
@@ -2460,14 +2523,69 @@
             return String(status).replace('Pasien baru IGD', 'Baru IGD').replace('Pasien Lama IGD', 'Lama IGD').replace('Pasien Baru Poliklinik', 'Baru Poli').replace('Pasien Lama Poliklinik', 'Lama Poli');
         }
 
-        function cariPasien() {
-            const input = document.getElementById('inputCariPasien').value.toLowerCase();
+        // --- FILTER CEPAT TABEL PASIEN (NOMOR 3) ---
+        function terapkanFilterCepatTabel() {
+            const keyword = (document.getElementById('inputCariPasien').value || '').toLowerCase().trim();
+            const filterRawat = document.getElementById('filterCepatStatusRawat').value;
+            const filterBayar = document.getElementById('filterCepatBayar').value;
+
             const rows = document.querySelectorAll('#tabelPasienBody tr');
+            let urut = 1;
+
             rows.forEach(row => {
-                if (row.style.display !== 'none' || input === '') {
-                    row.style.display = row.textContent.toLowerCase().includes(input) ? '' : 'none';
+                const inPeriode = row.getAttribute('data-inperiode') === 'true';
+                if (!inPeriode) {
+                    row.style.display = 'none';
+                    return;
+                }
+
+                const statusKeluarTxt = row.cells[10].textContent.trim();
+                const isMasihDirawat = statusKeluarTxt === 'Masih di rawat' || statusKeluarTxt === '-';
+
+                let cocokRawat = true;
+                if (filterRawat === 'DIRAWAT') cocokRawat = isMasihDirawat;
+                else if (filterRawat === 'KELUAR') cocokRawat = !isMasihDirawat;
+
+                const bayarTxt = row.cells[6].textContent.trim();
+                const cocokBayar = (filterBayar === 'ALL') || (bayarTxt === filterBayar);
+
+                const cocokCari = !keyword || row.textContent.toLowerCase().includes(keyword);
+
+                if (cocokRawat && cocokBayar && cocokCari) {
+                    row.style.display = '';
+                    row.cells[0].textContent = urut++;
+                } else {
+                    row.style.display = 'none';
                 }
             });
+        }
+
+        // --- INDIKATOR WARNA AMBANG BATAS EFISIENSI (NOMOR 4) ---
+        function perbaruiIndikatorAmbangBatas(borNum, alosNum, toiNum) {
+            const isBorIdeal = borNum >= 60 && borNum <= 85;
+            const isAlosIdeal = alosNum >= 6 && alosNum <= 9;
+            const isToiIdeal = toiNum >= 1 && toiNum <= 3;
+
+            const cardBOR = document.getElementById('cardBOR');
+            const badgeBOR = document.getElementById('statusAmbangBOR');
+            cardBOR.classList.remove('status-ideal', 'status-nonideal');
+            cardBOR.classList.add(isBorIdeal ? 'status-ideal' : 'status-nonideal');
+            badgeBOR.className = 'ambang-badge ' + (isBorIdeal ? 'ideal' : 'nonideal');
+            badgeBOR.textContent = isBorIdeal ? '✓ Ideal (60% - 85%)' : '! Di Luar Ideal (60% - 85%)';
+
+            const cardALOS = document.getElementById('cardALOS');
+            const badgeALOS = document.getElementById('statusAmbangALOS');
+            cardALOS.classList.remove('status-ideal', 'status-nonideal');
+            cardALOS.classList.add(isAlosIdeal ? 'status-ideal' : 'status-nonideal');
+            badgeALOS.className = 'ambang-badge ' + (isAlosIdeal ? 'ideal' : 'nonideal');
+            badgeALOS.textContent = isAlosIdeal ? '✓ Ideal (6 - 9 Hari)' : '! Di Luar Ideal (6 - 9 Hari)';
+
+            const cardTOI = document.getElementById('cardTOI');
+            const badgeTOI = document.getElementById('statusAmbangTOI');
+            cardTOI.classList.remove('status-ideal', 'status-nonideal');
+            cardTOI.classList.add(isToiIdeal ? 'status-ideal' : 'status-nonideal');
+            badgeTOI.className = 'ambang-badge ' + (isToiIdeal ? 'ideal' : 'nonideal');
+            badgeTOI.textContent = isToiIdeal ? '✓ Ideal (1 - 3 Hari)' : '! Di Luar Ideal (1 - 3 Hari)';
         }
 
         function hitungLamaRawatOtomatis() {
@@ -2781,7 +2899,7 @@
             let bayarBPJS = 0, bayarUmum = 0, bayarJPKM = 0, bayarLain = 0;
             const petaDiagnosa = {};
             const petaDPJP = {};
-            let totalHariPerawatan = 0, totalPasienKeluar = 0, nomorUrut = 1;
+            let totalHariPerawatan = 0, totalPasienKeluar = 0;
 
             rows.forEach(row => {
                 const tglMasukTxt = row.cells[5].textContent.trim();
@@ -2798,8 +2916,7 @@
                 }
 
                 if (tglMasukDate <= akhirFilter && (tglKeluarDate === null || tglKeluarDate >= awalFilter)) {
-                    row.style.display = '';
-                    row.cells[0].textContent = nomorUrut++;
+                    row.setAttribute('data-inperiode', 'true');
                     total++;
 
                     const stBayar = row.cells[6].textContent.trim();
@@ -2838,10 +2955,12 @@
                         else if (statusKeluarTxt === 'Pindah Ke ICU') pindahICU++;
                     }
                 } else {
+                    row.setAttribute('data-inperiode', 'false');
                     row.style.display = 'none';
                 }
             });
 
+            terapkanFilterCepatTabel();
             renderRekapPetugas(petaDPJP, 'rekapPerDPJP');
             renderChartStatusBayar(bayarBPJS, bayarUmum, bayarJPKM, bayarLain);
             renderChartTopDiagnosa(petaDiagnosa);
@@ -2865,13 +2984,15 @@
             const selisihHari = Math.max(1, Math.round((akhirFilter - awalFilter) / (1000 * 60 * 60 * 24)) + 1);
             const kapasitasPeriode = KAPASITAS_TT * selisihHari;
             
-            const borVal = ((totalHariPerawatan / kapasitasPeriode) * 100).toFixed(2);
-            const alosVal = (totalPasienKeluar > 0 ? (totalHariPerawatan / totalPasienKeluar).toFixed(1) : 0);
-            const toiVal = (totalPasienKeluar > 0 ? ((kapasitasPeriode - totalHariPerawatan) / totalPasienKeluar).toFixed(1) : 0);
+            const borNum = parseFloat(((totalHariPerawatan / kapasitasPeriode) * 100).toFixed(2));
+            const alosNum = totalPasienKeluar > 0 ? parseFloat((totalHariPerawatan / totalPasienKeluar).toFixed(1)) : 0;
+            const toiNum = totalPasienKeluar > 0 ? parseFloat(((kapasitasPeriode - totalHariPerawatan) / totalPasienKeluar).toFixed(1)) : 0;
 
-            document.getElementById('valBOR').textContent = borVal + ' %';
-            document.getElementById('valALOS').textContent = alosVal + ' Hari';
-            document.getElementById('valTOI').textContent = toiVal + ' Hari';
+            document.getElementById('valBOR').textContent = borNum.toFixed(2) + ' %';
+            document.getElementById('valALOS').textContent = alosNum + ' Hari';
+            document.getElementById('valTOI').textContent = toiNum + ' Hari';
+
+            perbaruiIndikatorAmbangBatas(borNum, alosNum, toiNum);
 
             document.getElementById('rumusBOR').innerHTML = `
                 Rumus: <code>(Hari Perawatan ÷ (TT × Hari)) × 100%</code><br>
