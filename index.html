@@ -1959,7 +1959,13 @@
             if (target) target.classList.add('active');
             if (btn) btn.classList.add('active');
 
-            hitungTotalMutuHarian();
+            if (subId === 'subMutuGrafik') {
+                setTimeout(() => {
+                    hitungTotalMutuHarian();
+                }, 60);
+            } else {
+                hitungTotalMutuHarian();
+            }
         }
 
         function getPeriodeMutuAktif() {
@@ -2336,8 +2342,10 @@
                 backgroundColor: isFilled ? item.warna + '22' : item.warna,
                 fill: isFilled,
                 tension: 0.3,
-                borderWidth: 2.5,
-                pointRadius: 3
+                borderWidth: tipeChart === 'bar' ? 1 : 2.5,
+                pointRadius: 3,
+                barPercentage: 0.85,
+                categoryPercentage: 0.8
             }));
 
             chartMutuInstances['NasionalNUM'] = new Chart(ctx, {
@@ -2349,6 +2357,7 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    animation: false,
                     scales: {
                         y: {
                             beginAtZero: true,
@@ -2385,9 +2394,6 @@
             } else if (modelPilihan === 'area') {
                 tipeChart = 'line';
                 isFilled = true;
-            } else {
-                tipeChart = 'line';
-                isFilled = false;
             }
 
             chartMutuInstances[idKey] = new Chart(ctx, {
@@ -2402,25 +2408,30 @@
                             backgroundColor: isFilled ? warnaPrimary + '30' : warnaPrimary,
                             fill: isFilled,
                             tension: 0.3,
-                            borderWidth: 3,
-                            pointRadius: 3
+                            borderWidth: tipeChart === 'bar' ? 1 : 3,
+                            pointRadius: 3,
+                            barPercentage: 0.8,
+                            categoryPercentage: 0.75
                         },
                         {
                             label: 'DENUM',
                             data: dataDenum,
                             borderColor: '#64748b',
-                            backgroundColor: isFilled ? '#64748b20' : '#64748b',
+                            backgroundColor: isFilled ? '#64748b20' : '#94a3b8',
                             fill: isFilled,
                             tension: 0.3,
-                            borderWidth: 3,
+                            borderWidth: tipeChart === 'bar' ? 1 : 3,
                             pointRadius: 3,
-                            borderDash: [4, 4]
+                            borderDash: tipeChart === 'bar' ? [] : [4, 4],
+                            barPercentage: 0.8,
+                            categoryPercentage: 0.75
                         }
                     ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    animation: false,
                     scales: {
                         y: {
                             beginAtZero: true,
