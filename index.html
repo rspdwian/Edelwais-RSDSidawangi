@@ -1610,6 +1610,10 @@
                 <!-- Grafik Indikator Nasional Mutu -->
                 <div class="section-title">📈 Grafik Indikator Nasional Mutu</div>
                 <div class="card">
+                    <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">Rekap Hasil NUM Harian (6 Indikator Nasional Mutu: N1 - N6)</h3>
+                    <div class="chart-container-large"><canvas id="chartMutuNasionalNUM"></canvas></div>
+                </div>
+                <div class="card">
                     <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N1. Kepatuhan Identifikasi Pasien</h3>
                     <div class="chart-container-large"><canvas id="chartMutuN1"></canvas></div>
                 </div>
@@ -1966,6 +1970,13 @@
             const { bulanVal, tahunVal } = getPeriodeMutuAktif();
             const jmlHari = new Date(tahunVal, bulanVal, 0).getDate();
 
+            let labelHari = [];
+            for (let d = 1; d <= jmlHari; d++) {
+                labelHari.push(d.toString());
+            }
+
+            let seriNumNasional = [];
+
             semuaIndikatorMutu.forEach(ind => {
                 const idKey = ind.id;
                 const isKejadian = ind.tipe === 'kejadian';
@@ -1974,10 +1985,8 @@
                 let sumDenumTotal = 0;
                 let dataNumHarian = [];
                 let dataDenumHarian = [];
-                let labelHari = [];
 
                 for (let d = 1; d <= jmlHari; d++) {
-                    labelHari.push(d.toString());
                     const inputNum = document.getElementById(`mutu-${idKey}-${d}-NUM`);
                     const inputDenum = document.getElementById(`mutu-${idKey}-${d}-DENUM`);
                     const tdPersen = document.getElementById(`val-${idKey}-${d}`);
@@ -2005,6 +2014,15 @@
                     if (tdPersen) tdPersen.textContent = p + '%';
                 }
 
+                if (daftarIndikatorNasional.some(item => item.id === idKey)) {
+                    seriNumNasional.push({
+                        id: ind.id,
+                        nama: ind.nama,
+                        warna: ind.warna,
+                        data: dataNumHarian
+                    });
+                }
+
                 const elTotNum = document.getElementById(`total-num-${idKey}`);
                 const elTotDenum = document.getElementById(`total-denum-${idKey}`);
                 const elTotPersen = document.getElementById(`total-persen-${idKey}`);
@@ -2026,6 +2044,64 @@
                 if (elTotPersen) elTotPersen.textContent = totalP + '%';
 
                 renderGrafikMutuIndikator(idKey, labelHari, dataNumHarian, dataDenumHarian, ind.warna);
+            });
+
+            renderGrafikNasionalGabunganNUM(labelHari, seriNumNasional);
+        }
+
+        function renderGrafikNasionalGabunganNUM(labels, seriNumList) {
+            const canvasEl = document.getElementById('chartMutuNasionalNUM');
+            if (!canvasEl) return;
+            const ctx = canvasEl.getContext('2d');
+
+            if (chartMutuInstances['NasionalNUM']) {
+                chartMutuInstances['NasionalNUM'].destroy();
+            }
+
+            const modelPilihan = document.getElementById('pilihanModelGrafik').value;
+            let tipeChart = 'line';
+            let isFilled = false;
+
+            if (modelPilihan === 'bar') {
+                tipeChart = 'bar';
+            } else if (modelPilihan === 'area') {
+                tipeChart = 'line';
+                isFilled = true;
+            }
+
+            const datasets = seriNumList.map(item => ({
+                label: `${item.id} - ${item.nama} (NUM)`,
+                data: item.data,
+                borderColor: item.warna,
+                backgroundColor: isFilled ? item.warna + '22' : item.warna,
+                fill: isFilled,
+                tension: 0.3,
+                borderWidth: 2.5,
+                pointRadius: 3
+            }));
+
+            chartMutuInstances['NasionalNUM'] = new Chart(ctx, {
+                type: tipeChart,
+                data: {
+                    labels: labels,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1, font: { size: 11 } }
+                        },
+                        x: {
+                            ticks: { font: { size: 11 } }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 14, font: { size: 11 } } }
+                    }
+                }
             });
         }
 
