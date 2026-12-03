@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mutu - Ruang Edelweis RSD Sidawangi</title>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body>
+    <div id="mainApp" class="show">
+        <div class="navbar">
+            <div>
+                <h1>Ruang Edelweis</h1>
+                <p>Rumah Sakit Daerah Sidawangi</p>
+            </div>
+            <div class="nav-links">
+                <a href="halamanutama.html" class="nav-btn " style="text-decoration:none;">🏠 Halaman Utama</a>
+                <a href="datapasien.html" class="nav-btn " style="text-decoration:none;">👥 Data Pasien</a>
+                <a href="mutu.html" class="nav-btn active" style="text-decoration:none;">🛡️ Mutu</a>
+            </div>
+            <div class="user-info">
+                <span>Halo, <strong id="loggedInUser">Petugas</strong></span>
+                <button class="btn-logout" onclick="handleLogout()">Keluar</button>
+            </div>
+        </div>
+
+        <div class="dashboard-container">
+            <div class="filter-card">
+                <div class="filter-title">
+                    <span>📅 Filter Periode Laporan & Tabel:</span>
+                    <span id="badgeModeFilter" class="filter-mode-pill">🗓️ Mode Bulanan</span>
+                </div>
+                <div class="filter-controls">
+                    <select id="filterMode" class="filter-select" onchange="gantiModeFilter()">
+                        <option value="bulan" selected>Mode Bulanan</option>
+                        <option value="triwulan">Mode Triwulan</option>
+                        <option value="custom">Mode Rentang Tanggal</option>
+                    </select>
+
+                    <div id="wrapperFilterBulan" style="display: flex; gap: 8px;">
+                        <select id="filterBulan" class="filter-select" onchange="updateDataBulan()">
+                            <option value="1">Januari</option>
+                            <option value="2">Februari</option>
+                            <option value="3">Maret</option>
+                            <option value="4">April</option>
+                            <option value="5">Mei</option>
+                            <option value="6">Juni</option>
+                            <option value="7">Juli</option>
+                            <option value="8">Agustus</option>
+                            <option value="9">September</option>
+                            <option value="10">Oktober</option>
+                            <option value="11" selected>November</option>
+                            <option value="12">Desember</option>
+                        </select>
+
+                        <select id="filterTahun" class="filter-select" onchange="updateDataBulan()">
+                            <option value="2026" selected>2026</option>
+                            <option value="2025">2025</option>
+                            <option value="2024">2024</option>
+                        </select>
+                    </div>
+
+                    <div id="wrapperFilterTriwulan" style="display: none; gap: 8px;">
+                        <select id="filterTriwulan" class="filter-select" onchange="updateDataBulan()">
+                            <option value="1">Triwulan I (Jan - Mar)</option>
+                            <option value="2">Triwulan II (Apr - Jun)</option>
+                            <option value="3">Triwulan III (Jul - Sep)</option>
+                            <option value="4" selected>Triwulan IV (Okt - Des)</option>
+                        </select>
+                    </div>
+
+                    <div id="wrapperFilterCustom" style="display: none; align-items: center; gap: 6px;">
+                        <input type="date" id="filterTglAwal" class="filter-date" onchange="updateDataBulan()">
+                        <span style="font-size: 12px; font-weight: 600;">s/d</span>
+                        <input type="date" id="filterTglAkhir" class="filter-date" onchange="updateDataBulan()">
+                    </div>
+
+                    
+                </div>
+            </div>
+<!-- ================= HALAMAN 3: MUTU ================= -->
+            <div id="pageMutu" class="app-page">
+                <div class="section-title">🛡️ Mutu - Ruang Edelweis (<span id="lblPeriodeMutu">November 2026</span>)</div>
+
+                <!-- Sub-menu Tab Mutu: 1. Data | 2. Grafik | 3. Kesimpulan -->
+                <div class="mutu-subnav">
+                    <button type="button" id="btnSubMutuData" class="mutu-subnav-btn active" onclick="switchSubMutu('subMutuData', this)">📋 1. Data</button>
+                    <button type="button" id="btnSubMutuGrafik" class="mutu-subnav-btn" onclick="switchSubMutu('subMutuGrafik', this)">📈 2. Grafik</button>
+                    <button type="button" id="btnSubMutuKesimpulan" class="mutu-subnav-btn" onclick="switchSubMutu('subMutuKesimpulan', this)">📝 3. Kesimpulan</button>
+                </div>
+
+                <!-- SUB-MENU 1: DATA -->
+                <div id="subMutuData" class="mutu-subpage active">
+                    <div class="card" style="margin-bottom: 18px; padding: 14px 20px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                                <span style="font-size: 13px; font-weight: 700; color: #0f172a;">Pengaturan Data Mutu:</span>
+                                <button type="button" class="btn-backup" onclick="sinkronisasiMutuOtomatisDariPasien(true); alert('Data mutu berhasil disinkronkan ulang dengan data pasien!');" style="background-color: #3b82f6;">🔄 Sinkronisasi Ulang Mutu</button>
+                                <button type="button" class="btn-excel" onclick="exportMutuMultiTabExcel()">📊 Export Mutu ke Excel (Multi-Tab)</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KELOMPOK 1: Indikator Nasional Mutu -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>📊 Indikator Nasional Mutu <span class="mutu-group-badge">6 Indikator</span></h3>
+                        </div>
+                        <div class="table-responsive table-mutu">
+                            <table id="tabelMutuNasional">
+                                <thead>
+                                    <tr>
+                                        <th rowspan="2" width="35">NO</th>
+                                        <th rowspan="2" style="min-width: 220px;">INDIKATOR</th>
+                                        <th rowspan="2" width="45">N/D</th>
+                                        <th colspan="31" class="header-tgl-mutu">TANGGAL</th>
+                                        <th rowspan="2" width="55">TOTAL</th>
+                                    </tr>
+                                    <tr class="sub-header-tgl-mutu"></tr>
+                                </thead>
+                                <tbody id="tbodyMutuNasional"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- KELOMPOK 2: Indikator Mutu Unit -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>🏥 Indikator Mutu Unit <span class="mutu-group-badge unit">1 Indikator</span></h3>
+                        </div>
+                        <div class="table-responsive table-mutu">
+                            <table id="tabelMutuUnit">
+                                <thead>
+                                    <tr>
+                                        <th rowspan="2" width="35">NO</th>
+                                        <th rowspan="2" style="min-width: 220px;">INDIKATOR</th>
+                                        <th rowspan="2" width="45">N/D</th>
+                                        <th colspan="31" class="header-tgl-mutu">TANGGAL</th>
+                                        <th rowspan="2" width="55">TOTAL</th>
+                                    </tr>
+                                    <tr class="sub-header-tgl-mutu"></tr>
+                                </thead>
+                                <tbody id="tbodyMutuUnit"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- KELOMPOK 3: Indikator Mutu Prioritas Rumah Sakit -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>⭐ Indikator Mutu Prioritas Rumah Sakit <span class="mutu-group-badge prioritas">3 Indikator</span></h3>
+                        </div>
+                        <div class="table-responsive table-mutu">
+                            <table id="tabelMutuPrioritas">
+                                <thead>
+                                    <tr>
+                                        <th rowspan="2" width="35">NO</th>
+                                        <th rowspan="2" style="min-width: 220px;">INDIKATOR</th>
+                                        <th rowspan="2" width="45">N/D</th>
+                                        <th colspan="31" class="header-tgl-mutu">TANGGAL</th>
+                                        <th rowspan="2" width="55">TOTAL</th>
+                                    </tr>
+                                    <tr class="sub-header-tgl-mutu"></tr>
+                                </thead>
+                                <tbody id="tbodyMutuPrioritas"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; justify-content: flex-end; margin-top: 30px;">
+                        <div style="text-align: center; width: 250px;">
+                            <p>Kepala Ruangan</p>
+                            <br><br><br>
+                            <p><b>( Sinem, S.Kep.Ners )</b></p>
+                            <p>NIP. 19720918 199312 2 001</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB-MENU 2: GRAFIK -->
+                <div id="subMutuGrafik" class="mutu-subpage">
+                    <div class="card" style="margin-bottom: 18px; padding: 14px 20px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                            <span style="font-size: 13px; font-weight: 700; color: #0f172a;">📈 Seluruh Grafik Indikator Mutu Ruang Edelweis</span>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <label style="font-size: 13px; font-weight: 600;">Model Grafik:</label>
+                                <select id="pilihanModelGrafik" class="filter-select" onchange="hitungTotalMutuHarian()">
+                                    <option value="line" selected>Garis (Line)</option>
+                                    <option value="bar">Batang (Bar)</option>
+                                    <option value="area">Area Berisi (Filled Area)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-title">📈 Grafik Indikator Nasional Mutu</div>
+                    <div class="card">
+                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">Rekap Hasil NUM Harian (6 Indikator Nasional Mutu: N1 - N6)</h3>
+                        <div class="chart-container-large"><canvas id="chartMutuNasionalNUM"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N1. Kepatuhan Identifikasi Pasien</h3>
+                        <div class="chart-container-large"><canvas id="chartMutuN1"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N2. Kepatuhan Hand Higiene</h3>
+                        <div class="chart-container-large"><canvas id="chartMutuN2"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N3. Teridentifikasinya Kejadian Dekubitus</h3>
+                        <div class="chart-container-large"><canvas id="chartMutuN3"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N4. Kesalahan Pemberian Obat</h3>
+                        <div class="chart-container-large"><canvas id="chartMutuN4"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N5. Kepatuhan Upaya Pencegahan Risiko Pasien Jatuh</h3>
+                        <div class="chart-container-large"><canvas id="chartMutuN5"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N6. Kepuasan Pasien</h3>
+                        <div class="chart-container-large"><canvas id="chartMutuN6"></canvas></div>
+                    </div>
+
+                    <div class="section-title">📈 Grafik Indikator Mutu Unit</div>
+                    <div class="card">
+                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">U1. Kejadian Pulang Paksa</h3>
+                        <div class="chart-container-large"><canvas id="chartMutuU1"></canvas></div>
+                    </div>
+
+                    <div class="section-title">📈 Grafik Indikator Mutu Prioritas Rumah Sakit</div>
+                    <div class="card">
+                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">P1. Kepatuhan Identifikasi Pasien</h3>
+                        <div class="chart-container-large"><canvas id="chartMutuP1"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">P2. Meningkatkan Komunikasi Efektif dengan Metode SBAR dan TBAK yang Ditandatangani oleh Dokter 1x24 Jam</h3>
+                        <div class="chart-container-large"><canvas id="chartMutuP2"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">P3. Kepatuhan Upaya Resiko Pasien Jatuh</h3>
+                        <div class="chart-container-large"><canvas id="chartMutuP3"></canvas></div>
+                    </div>
+                </div>
+
+                <!-- SUB-MENU 3: KESIMPULAN -->
+                <div id="subMutuKesimpulan" class="mutu-subpage">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>📝 Kesimpulan & Ringkasan Capaian Mutu (<span id="lblPeriodeKesimpulanMutu">November 2026</span>)</h3>
+                        </div>
+
+                        <div class="kesimpulan-summary-grid">
+                            <div class="kesimpulan-stat-box">
+                                <h5>Total Indikator Dipantau</h5>
+                                <p id="kesTotalIndikator">10 Indikator</p>
+                            </div>
+                            <div class="kesimpulan-stat-box" style="border-left-color: #10b981;">
+                                <h5>Rata-rata Capaian Nasional (N1-N6)</h5>
+                                <p id="kesRataNasional">0.00%</p>
+                            </div>
+                            <div class="kesimpulan-stat-box" style="border-left-color: #f97316;">
+                                <h5>Capaian Mutu Unit (U1)</h5>
+                                <p id="kesCapaianUnit">0.00%</p>
+                            </div>
+                            <div class="kesimpulan-stat-box" style="border-left-color: #6366f1;">
+                                <h5>Rata-rata Mutu Prioritas (P1-P3)</h5>
+                                <p id="kesRataPrioritas">0.00%</p>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table-kesimpulan">
+                                <thead>
+                                    <tr>
+                                        <th width="45">Kode</th>
+                                        <th>Kelompok</th>
+                                        <th style="text-align: left;">Nama Indikator</th>
+                                        <th>Total NUM</th>
+                                        <th>Total DENUM</th>
+                                        <th>Capaian (%)</th>
+                                        <th>Keterangan</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyKesimpulanMutu"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="kesimpulan-catatan-box">
+                            <h4>📌 Catatan Kesimpulan Otomatis</h4>
+                            <ul id="listCatatanKesimpulanMutu">
+                                <li>Memuat ringkasan capaian mutu...</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="app-shared.js"></script>
+    <script>
+        let subMutuAktif = 'subMutuData';
+        let chartMutuInstances = {};
+
+        const daftarIndikatorNasional = [
+            { id: 'N1', nama: 'Kepatuhan Identifikasi Pasien', tipe: 'kepatuhan', warna: '#2563eb' },
+            { id: 'N2', nama: 'Kepatuhan Hand Higiene', tipe: 'kepatuhan', warna: '#16a34a' },
+            { id: 'N3', nama: 'Teridentifikasinya Kejadian Dekubitus', tipe: 'kejadian', warna: '#f59e0b' },
+            { id: 'N4', nama: 'Kesalahan Pemberian Obat', tipe: 'kejadian', warna: '#dc2626' },
+            { id: 'N5', nama: 'Kepatuhan Upaya Pencegahan Risiko Pasien Jatuh', tipe: 'kepatuhan', warna: '#7c3aed' },
+            { id: 'N6', nama: 'Kepuasan Pasien', tipe: 'kepatuhan', warna: '#db2777' }
+        ];
+
+        const daftarIndikatorUnit = [
+            { id: 'U1', nama: 'Kejadian Pulang Paksa', tipe: 'kejadian', warna: '#f97316' }
+        ];
+
+        const daftarIndikatorPrioritas = [
+            { id: 'P1', nama: 'Kepatuhan Identifikasi Pasien', tipe: 'kepatuhan', warna: '#6366f1' },
+            { id: 'P2', nama: 'Meningkatkan Komunikasi Efektif dengan Metode SBAR dan TBAK yang Ditandatangani oleh Dokter 1x24 Jam', tipe: 'kepatuhan', warna: '#0284c7' },
+            { id: 'P3', nama: 'Kepatuhan Upaya Resiko Pasien Jatuh', tipe: 'kepatuhan', warna: '#ec4899' }
+        ];
+
+        const semuaIndikatorMutu = [
+            ...daftarIndikatorNasional,
+            ...daftarIndikatorUnit,
+            ...daftarIndikatorPrioritas
+        ];
+
+        const daftarPerawatPIC = [
+            ["Ida Yuyun Yuningsih, S.Kep.Ners", "Turini, S.Kep.Ns"],
+            ["Nurwulan Ika, A.Md.Kep", "Saeful Munawar, S.Kep.Ners"],
+            ["Ceceh Adam, A.Md.Kep", "Sri Widaningsih, A.Md.Kep"],
+            ["Fuji Firmansyah, A.Md.Kep", "Dwian Sidik Nugraha, A.Md.Kep"],
+            ["Alkarim, A.Md.Kep", "Khabibatul Maula, A.Md.Kep"],
+            ["Wulan Sondari, A.Md.Kep", "Iis Aisyah, A.Md.Kep"]
+        ];
+
+        window.onload = function() {
+            cekLoginHalaman();
+            initFilterPeriode();
+            updateDataBulan();
+        };
+
+        function updateDataBulan() {
+            const { teksPeriode } = getRentangPeriodeAktif();
+            document.getElementById('lblPeriodeMutu').textContent = teksPeriode;
+            if (document.getElementById('lblPeriodeKesimpulanMutu')) {
+                document.getElementById('lblPeriodeKesimpulanMutu').textContent = teksPeriode;
+            }
+            inisialisasiTabelMutuHarian();
+        }
+
+        function switchSubMutu(subId, btn) {
+            subMutuAktif = subId;
+            document.querySelectorAll('.mutu-subpage').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.mutu-subnav-btn').forEach(b => b.classList.remove('active'));
+
+            const target = document.getElementById(subId);
+            if (target) target.classList.add('active');
+            if (btn) btn.classList.add('active');
+
+            if (subId === 'subMutuGrafik') {
+                setTimeout(() => {
+                    hitungTotalMutuHarian();
+                }, 60);
+            } else {
+                hitungTotalMutuHarian();
+            }
+        }
+
+        function getPeriodeMutuAktif() {
+            const mode = document.getElementById('filterMode').value;
+            const tahunVal = parseInt(document.getElementById('filterTahun').value) || 2026;
+            if (mode === 'triwulan') {
+                const tw = parseInt(document.getElementById('filterTriwulan').value) || 1;
+                const bulanAwalTw = (tw - 1) * 3 + 1;
+                return { bulanVal: bulanAwalTw, tahunVal };
+            }
+            const bulanVal = parseInt(document.getElementById('filterBulan').value) || 1;
+            return { bulanVal, tahunVal };
+        }
+
+        function renderKelompokMutuKeTbody(tbodyId, daftarItem, jmlHari) {
+            const tbody = document.getElementById(tbodyId);
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            daftarItem.forEach((ind, idx) => {
+                const noUrut = idx + 1;
+                const idKey = ind.id;
+
+                let trNum = document.createElement('tr');
+                let htmlNum = `<td rowspan="3">${noUrut}</td><td rowspan="3" style="text-align: left; font-weight: 600;">${ind.nama}</td><td>NUM</td>`;
+                for (let d = 1; d <= 31; d++) {
+                    htmlNum += `<td class="col-tgl-${d}" style="${d > jmlHari ? 'display:none;' : ''}"><input type="number" id="mutu-${idKey}-${d}-NUM" data-ind="${idKey}" data-tgl="${d}" data-jenis="NUM" value="0" oninput="simpanDataMutuBulanan()"></td>`;
+                }
+                htmlNum += `<td id="total-num-${idKey}" style="font-weight: 700; background: #f8fafc;">0</td>`;
+                trNum.innerHTML = htmlNum;
+                tbody.appendChild(trNum);
+
+                let trDenum = document.createElement('tr');
+                let htmlDenum = `<td>DENUM</td>`;
+                for (let d = 1; d <= 31; d++) {
+                    htmlDenum += `<td class="col-tgl-${d}" style="${d > jmlHari ? 'display:none;' : ''}"><input type="number" id="mutu-${idKey}-${d}-DENUM" data-ind="${idKey}" data-tgl="${d}" data-jenis="DENUM" value="0" oninput="simpanDataMutuBulanan()"></td>`;
+                }
+                htmlDenum += `<td id="total-denum-${idKey}" style="font-weight: 700; background: #f8fafc;">0</td>`;
+                trDenum.innerHTML = htmlDenum;
+                tbody.appendChild(trDenum);
+
+                let trPersen = document.createElement('tr');
+                let htmlPersen = `<td>%</td>`;
+                for (let d = 1; d <= 31; d++) {
+                    htmlPersen += `<td class="col-tgl-${d}" id="val-${idKey}-${d}" style="${d > jmlHari ? 'display:none;' : ''}; font-size: 10px; font-weight: 600; color: #0d9488;">0%</td>`;
+                }
+                htmlPersen += `<td id="total-persen-${idKey}" style="font-weight: 800; background: #f0fdfa; color: #0d9488;">0%</td>`;
+                trPersen.innerHTML = htmlPersen;
+                tbody.appendChild(trPersen);
+            });
+        }
+
+        function inisialisasiTabelMutuHarian() {
+            const { bulanVal, tahunVal } = getPeriodeMutuAktif();
+            const jmlHari = new Date(tahunVal, bulanVal, 0).getDate();
+
+            document.querySelectorAll('.header-tgl-mutu').forEach(th => th.setAttribute('colspan', jmlHari));
+
+            let subHeaderHtml = '';
+            for (let d = 1; d <= 31; d++) {
+                subHeaderHtml += `<th class="th-tgl-${d}" width="28" style="${d > jmlHari ? 'display:none;' : ''}">${d}</th>`;
+            }
+            document.querySelectorAll('.sub-header-tgl-mutu').forEach(tr => tr.innerHTML = subHeaderHtml);
+
+            renderKelompokMutuKeTbody('tbodyMutuNasional', daftarIndikatorNasional, jmlHari);
+            renderKelompokMutuKeTbody('tbodyMutuUnit', daftarIndikatorUnit, jmlHari);
+            renderKelompokMutuKeTbody('tbodyMutuPrioritas', daftarIndikatorPrioritas, jmlHari);
+
+            muatDataMutuBulananDariFirebase();
+        }
+
+        function sinkronisasiMutuOtomatisDariPasien(paksa = false) {
+            const { bulanVal, tahunVal } = getPeriodeMutuAktif();
+            const jmlHari = new Date(tahunVal, bulanVal, 0).getDate();
+            const keyPeriode = `${tahunVal}_Bulan_${bulanVal}`;
+
+            database.ref(`mutuBulananEdelweis/${keyPeriode}`).once('value', (mutuSnap) => {
+                const sudahAdaDataMutu = mutuSnap.exists() && mutuSnap.val() !== null;
+                if (sudahAdaDataMutu && !paksa) {
+                    hitungTotalMutuHarian();
+                    return;
+                }
+
+                database.ref('pasienEdelweis').once('value', (snapshot) => {
+                    const listPasien = snapshot.val() || [];
+
+                    for (let d = 1; d <= jmlHari; d++) {
+                        let tglTarget = new Date(tahunVal, bulanVal - 1, d);
+                        let jmlPasienTercatatHariIni = 0;
+                        let jmlPulangPaksaHariIni = 0;
+
+                        listPasien.forEach(p => {
+                            const tglMasukTxt = p.tglMasuk;
+                            const tglKeluarTxt = p.tglKeluar;
+                            if (!tglMasukTxt || tglMasukTxt === '-') return;
+
+                            const pMasuk = tglMasukTxt.split('/');
+                            const tMasuk = new Date(pMasuk[2], pMasuk[1] - 1, pMasuk[0]);
+
+                            let tKeluar = null;
+                            if (tglKeluarTxt && tglKeluarTxt !== '-') {
+                                const pKel = tglKeluarTxt.split('/');
+                                tKeluar = new Date(pKel[2], pKel[1] - 1, pKel[0]);
+                            }
+
+                            if (tMasuk <= tglTarget && (tKeluar === null || tKeluar >= tglTarget)) {
+                                jmlPasienTercatatHariIni++;
+                            }
+
+                            if (tKeluar !== null && tKeluar.getTime() === tglTarget.getTime() && String(p.statusKeluar) === 'Pulang Paksa') {
+                                jmlPulangPaksaHariIni++;
+                            }
+                        });
+
+                        semuaIndikatorMutu.forEach(ind => {
+                            const inputNum = document.getElementById(`mutu-${ind.id}-${d}-NUM`);
+                            const inputDenum = document.getElementById(`mutu-${ind.id}-${d}-DENUM`);
+
+                            if (inputNum && inputDenum) {
+                                inputDenum.value = jmlPasienTercatatHariIni;
+                                if (ind.id === 'U1') inputNum.value = jmlPulangPaksaHariIni;
+                                else if (ind.tipe === 'kejadian') inputNum.value = 0;
+                                else inputNum.value = jmlPasienTercatatHariIni;
+                            }
+                        });
+                    }
+                    hitungTotalMutuHarian();
+                    simpanDataMutuBulanan();
+                });
+            });
+        }
+
+        function updateKesimpulanMutu(rekapList) {
+            const tbodyKes = document.getElementById('tbodyKesimpulanMutu');
+            if (!tbodyKes) return;
+
+            const lblKes = document.getElementById('lblPeriodeKesimpulanMutu');
+            const lblMutu = document.getElementById('lblPeriodeMutu');
+            if (lblKes && lblMutu) lblKes.textContent = lblMutu.textContent;
+
+            tbodyKes.innerHTML = rekapList.map(item => {
+                const badgeClass = item.persenNum >= 80 ? 'badge-success' : (item.persenNum >= 50 ? 'badge-warning' : 'badge-danger');
+                const ketText = item.tipe === 'kejadian'
+                    ? (item.sumNum === 0 ? '0 Kejadian (Bebas Insiden)' : `${item.sumNum} Kejadian Tercatat`)
+                    : (item.persenNum >= 80 ? 'Capaian Tinggi' : 'Perlu Evaluasi');
+
+                return `
+                    <tr>
+                        <td><strong>${item.id}</strong></td>
+                        <td><span class="badge badge-info">${item.kelompokSingkat}</span></td>
+                        <td style="text-align: left; font-weight: 600;">${item.nama}</td>
+                        <td><strong>${item.sumNum}</strong></td>
+                        <td>${item.sumDenum}</td>
+                        <td><strong style="color: #0f766e;">${item.persenStr}%</strong></td>
+                        <td><span class="badge ${badgeClass}">${ketText}</span></td>
+                    </tr>
+                `;
+            }).join('');
+
+            const nasionalItems = rekapList.filter(i => i.kelompok === 'nasional');
+            const unitItems = rekapList.filter(i => i.kelompok === 'unit');
+            const prioritasItems = rekapList.filter(i => i.kelompok === 'prioritas');
+            const avg = arr => arr.length ? (arr.reduce((s, x) => s + x.persenNum, 0) / arr.length).toFixed(2) : '0.00';
+
+            document.getElementById('kesRataNasional').textContent = avg(nasionalItems) + '%';
+            document.getElementById('kesCapaianUnit').textContent = avg(unitItems) + '%';
+            document.getElementById('kesRataPrioritas').textContent = avg(prioritasItems) + '%';
+
+            const listCatatan = document.getElementById('listCatatanKesimpulanMutu');
+            if (listCatatan) {
+                const catatan = [];
+                catatan.push(`Indikator Nasional Mutu (N1–N6) mencatat rata-rata capaian <strong>${avg(nasionalItems)}%</strong>.`);
+                const totalKejadian = rekapList.filter(i => i.tipe === 'kejadian').reduce((s, i) => s + i.sumNum, 0);
+                catatan.push(`Total akumulasi insiden/kejadian (Dekubitus, Kesalahan Pemberian Obat, dan Pulang Paksa) pada periode ini sebanyak <strong>${totalKejadian}</strong> kejadian.`);
+                const terendah = [...rekapList].sort((a, b) => a.persenNum - b.persenNum)[0];
+                if (terendah) {
+                    catatan.push(`Capaian terendah berada pada <strong>${terendah.id} - ${terendah.nama}</strong> dengan nilai <strong>${terendah.persenStr}%</strong>.`);
+                }
+                listCatatan.innerHTML = catatan.map(c => `<li>${c}</li>`).join('');
+            }
+        }
+
+        function hitungTotalMutuHarian() {
+            const { bulanVal, tahunVal } = getPeriodeMutuAktif();
+            const jmlHari = new Date(tahunVal, bulanVal, 0).getDate();
+
+            let labelHari = [];
+            for (let d = 1; d <= jmlHari; d++) labelHari.push(d.toString());
+
+            let seriNumNasional = [];
+            let rekapKesimpulan = [];
+
+            semuaIndikatorMutu.forEach(ind => {
+                const idKey = ind.id;
+                const isKejadian = ind.tipe === 'kejadian';
+
+                let sumNumTotal = 0;
+                let sumDenumTotal = 0;
+                let dataNumHarian = [];
+                let dataDenumHarian = [];
+
+                for (let d = 1; d <= jmlHari; d++) {
+                    const inputNum = document.getElementById(`mutu-${idKey}-${d}-NUM`);
+                    const inputDenum = document.getElementById(`mutu-${idKey}-${d}-DENUM`);
+                    const tdPersen = document.getElementById(`val-${idKey}-${d}`);
+
+                    const valNum = parseFloat(inputNum ? inputNum.value : 0) || 0;
+                    const valDenum = parseFloat(inputDenum ? inputDenum.value : 0) || 0;
+
+                    sumNumTotal += valNum;
+                    sumDenumTotal += valDenum;
+                    dataNumHarian.push(valNum);
+                    dataDenumHarian.push(valDenum);
+
+                    let p = 0;
+                    if (valDenum > 0) {
+                        if (isKejadian) {
+                            let kejadian = valNum > valDenum ? valDenum : valNum;
+                            p = Math.round(((valDenum - kejadian) / valDenum) * 100);
+                        } else {
+                            p = Math.round((valNum / valDenum) * 100);
+                        }
+                    } else if (isKejadian) {
+                        p = 100;
+                    }
+                    if (tdPersen) tdPersen.textContent = p + '%';
+                }
+
+                const isNasional = daftarIndikatorNasional.some(item => item.id === idKey);
+                const isUnit = daftarIndikatorUnit.some(item => item.id === idKey);
+
+                if (isNasional) {
+                    seriNumNasional.push({ id: ind.id, nama: ind.nama, warna: ind.warna, data: dataNumHarian });
+                }
+
+                document.getElementById(`total-num-${idKey}`).textContent = sumNumTotal;
+                document.getElementById(`total-denum-${idKey}`).textContent = sumDenumTotal;
+
+                let totalP = 0;
+                if (sumDenumTotal > 0) {
+                    if (isKejadian) {
+                        let totalKejadian = sumNumTotal > sumDenumTotal ? sumDenumTotal : sumNumTotal;
+                        totalP = (((sumDenumTotal - totalKejadian) / sumDenumTotal) * 100).toFixed(2);
+                    } else {
+                        totalP = ((sumNumTotal / sumDenumTotal) * 100).toFixed(2);
+                    }
+                } else if (isKejadian) {
+                    totalP = (100).toFixed(2);
+                } else {
+                    totalP = (0).toFixed(2);
+                }
+                document.getElementById(`total-persen-${idKey}`).textContent = totalP + '%';
+
+                rekapKesimpulan.push({
+                    id: ind.id,
+                    nama: ind.nama,
+                    tipe: ind.tipe,
+                    kelompok: isNasional ? 'nasional' : (isUnit ? 'unit' : 'prioritas'),
+                    kelompokSingkat: isNasional ? 'Nasional' : (isUnit ? 'Unit' : 'Prioritas RS'),
+                    sumNum: sumNumTotal,
+                    sumDenum: sumDenumTotal,
+                    persenNum: parseFloat(totalP) || 0,
+                    persenStr: totalP
+                });
+
+                renderGrafikMutuIndikator(idKey, labelHari, dataNumHarian, dataDenumHarian, ind.warna);
+            });
+
+            renderGrafikNasionalGabunganNUM(labelHari, seriNumNasional);
+            updateKesimpulanMutu(rekapKesimpulan);
+        }
+
+        function renderGrafikNasionalGabunganNUM(labels, seriNumList) {
+            const canvasEl = document.getElementById('chartMutuNasionalNUM');
+            if (!canvasEl) return;
+            const ctx = canvasEl.getContext('2d');
+            if (chartMutuInstances['NasionalNUM']) chartMutuInstances['NasionalNUM'].destroy();
+
+            const modelPilihan = document.getElementById('pilihanModelGrafik').value;
+            let tipeChart = modelPilihan === 'bar' ? 'bar' : 'line';
+            let isFilled = modelPilihan === 'area';
+
+            const datasets = seriNumList.map(item => ({
+                label: `${item.id} - ${item.nama} (NUM)`,
+                data: item.data,
+                borderColor: item.warna,
+                backgroundColor: isFilled ? item.warna + '22' : item.warna,
+                fill: isFilled,
+                tension: 0.3,
+                borderWidth: tipeChart === 'bar' ? 1 : 2.5,
+                pointRadius: 3,
+                barPercentage: 0.85,
+                categoryPercentage: 0.8
+            }));
+
+            chartMutuInstances['NasionalNUM'] = new Chart(ctx, {
+                type: tipeChart,
+                data: { labels: labels, datasets: datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    scales: {
+                        y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 11 } } },
+                        x: { ticks: { font: { size: 11 } } }
+                    },
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 14, font: { size: 11 } } } }
+                }
+            });
+        }
+
+        function renderGrafikMutuIndikator(idKey, labels, dataNum, dataDenum, warnaPrimary = '#3b82f6') {
+            const canvasEl = document.getElementById(`chartMutu${idKey}`);
+            if (!canvasEl) return;
+            const ctx = canvasEl.getContext('2d');
+            if (chartMutuInstances[idKey]) chartMutuInstances[idKey].destroy();
+
+            const modelPilihan = document.getElementById('pilihanModelGrafik').value;
+            let tipeChart = modelPilihan === 'bar' ? 'bar' : 'line';
+            let isFilled = modelPilihan === 'area';
+
+            chartMutuInstances[idKey] = new Chart(ctx, {
+                type: tipeChart,
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'NUM',
+                            data: dataNum,
+                            borderColor: warnaPrimary,
+                            backgroundColor: isFilled ? warnaPrimary + '30' : warnaPrimary,
+                            fill: isFilled,
+                            tension: 0.3,
+                            borderWidth: tipeChart === 'bar' ? 1 : 3,
+                            pointRadius: 3,
+                            barPercentage: 0.8,
+                            categoryPercentage: 0.75
+                        },
+                        {
+                            label: 'DENUM',
+                            data: dataDenum,
+                            borderColor: '#64748b',
+                            backgroundColor: isFilled ? '#64748b20' : '#94a3b8',
+                            fill: isFilled,
+                            tension: 0.3,
+                            borderWidth: tipeChart === 'bar' ? 1 : 3,
+                            pointRadius: 3,
+                            borderDash: tipeChart === 'bar' ? [] : [4, 4],
+                            barPercentage: 0.8,
+                            categoryPercentage: 0.75
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    scales: {
+                        y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 11 } } },
+                        x: { ticks: { font: { size: 11 } } }
+                    },
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 15, font: { size: 12 } } } }
+                }
+            });
+        }
+
+        function simpanDataMutuBulanan() {
+            hitungTotalMutuHarian();
+            const { bulanVal, tahunVal } = getPeriodeMutuAktif();
+            const keyPeriode = `${tahunVal}_Bulan_${bulanVal}`;
+            const inputs = document.querySelectorAll('#pageMutu input[data-ind]');
+            const mutuData = {};
+            inputs.forEach(input => {
+                mutuData[`${input.getAttribute('data-ind')}_${input.getAttribute('data-tgl')}_${input.getAttribute('data-jenis')}`] = input.value;
+            });
+            database.ref(`mutuBulananEdelweis/${keyPeriode}`).set(mutuData);
+        }
+
+        function muatDataMutuBulananDariFirebase() {
+            const { bulanVal, tahunVal } = getPeriodeMutuAktif();
+            const keyPeriode = `${tahunVal}_Bulan_${bulanVal}`;
+            database.ref(`mutuBulananEdelweis/${keyPeriode}`).once('value', (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    const inputs = document.querySelectorAll('#pageMutu input[data-ind]');
+                    inputs.forEach(input => {
+                        const key = `${input.getAttribute('data-ind')}_${input.getAttribute('data-tgl')}_${input.getAttribute('data-jenis')}`;
+                        if (data[key] !== undefined) input.value = data[key];
+                    });
+                    hitungTotalMutuHarian();
+                } else {
+                    sinkronisasiMutuOtomatisDariPasien(false);
+                }
+            });
+        }
+
+        function setCell(ws, r, c, value, type = 's', style = {}) {
+            const addr = XLSX.utils.encode_cell({ r, c });
+            ws[addr] = { v: value, t: type, s: style };
+            return ws[addr];
+        }
+        function mergeRange(ws, r1, c1, r2, c2) {
+            if (!ws['!merges']) ws['!merges'] = [];
+            ws['!merges'].push({ s: { r: r1, c: c1 }, e: { r: r2, c: c2 } });
+        }
+        function applyBorderToRange(ws, r1, c1, r2, c2, borderObj, extraStyle = {}) {
+            for (let r = r1; r <= r2; r++) {
+                for (let c = c1; c <= c2; c++) {
+                    const addr = XLSX.utils.encode_cell({ r, c });
+                    if (!ws[addr]) ws[addr] = { v: '', t: 's', s: {} };
+                    ws[addr].s = Object.assign({}, ws[addr].s || {}, extraStyle, { border: borderObj });
+                }
+            }
+        }
+
+        function buatSheetMutuRapi(indeksFilter = null) {
+            const { bulanVal, tahunVal } = getPeriodeMutuAktif();
+            const namaBulanList = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
+            const namaBulan = namaBulanList[bulanVal - 1] || 'NOVEMBER';
+            const jmlHari = new Date(tahunVal, bulanVal, 0).getDate();
+            const colTotal = 3 + jmlHari;
+            const lastCol = colTotal;
+
+            const thinBorder = {
+                top: { style: 'thin', color: { rgb: '334155' } },
+                bottom: { style: 'thin', color: { rgb: '334155' } },
+                left: { style: 'thin', color: { rgb: '334155' } },
+                right: { style: 'thin', color: { rgb: '334155' } }
+            };
+            const titleStyle = { font: { name: 'Calibri', sz: 13, bold: true, color: { rgb: '0F172A' } }, alignment: { horizontal: 'center', vertical: 'center' } };
+            const metaLabelStyle = { font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: '0F172A' } }, alignment: { horizontal: 'left', vertical: 'center' }, fill: { fgColor: { rgb: 'F1F5F9' } } };
+            const metaValStyle = { font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: '0F172A' } }, alignment: { horizontal: 'left', vertical: 'center' } };
+            const headerStyle = { font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: '0F172A' } }, alignment: { horizontal: 'center', vertical: 'center', wrapText: true }, fill: { fgColor: { rgb: 'E2E8F0' } } };
+            const numDenumStyle = { font: { name: 'Calibri', sz: 10, bold: false, color: { rgb: '1E293B' } }, alignment: { horizontal: 'center', vertical: 'center' } };
+            const persenStyle = { font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: '0F766E' } }, alignment: { horizontal: 'center', vertical: 'center' }, fill: { fgColor: { rgb: 'F0FDFA' } } };
+            const totalStyle = { font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: '0F172A' } }, alignment: { horizontal: 'center', vertical: 'center' }, fill: { fgColor: { rgb: 'F8FAFC' } } };
+
+            const ws = {};
+            const rowsHeight = [];
+            setCell(ws, 0, 0, 'INDIKATOR MUTU UNIT', 's', titleStyle);
+            mergeRange(ws, 0, 0, 0, lastCol);
+            rowsHeight[0] = { hpt: 22 };
+            setCell(ws, 1, 0, 'R. EDELWEIS', 's', titleStyle);
+            mergeRange(ws, 1, 0, 1, lastCol);
+            rowsHeight[1] = { hpt: 20 };
+            rowsHeight[2] = { hpt: 10 };
+
+            [{ r: 3, label: 'RUANG', val: 'EDELWEIS' }, { r: 4, label: 'BULAN', val: namaBulan }, { r: 5, label: 'TAHUN', val: String(tahunVal) }].forEach(m => {
+                setCell(ws, m.r, 0, m.label, 's', metaLabelStyle);
+                mergeRange(ws, m.r, 0, m.r, 1);
+                setCell(ws, m.r, 2, m.val, 's', metaValStyle);
+                mergeRange(ws, m.r, 2, m.r, 6);
+                applyBorderToRange(ws, m.r, 0, m.r, 6, thinBorder);
+                rowsHeight[m.r] = { hpt: 18 };
+            });
+
+            rowsHeight[6] = { hpt: 10 };
+            const rHdr1 = 7, rHdr2 = 8;
+            rowsHeight[rHdr1] = { hpt: 20 };
+            rowsHeight[rHdr2] = { hpt: 18 };
+
+            setCell(ws, rHdr1, 0, 'NO', 's', headerStyle); mergeRange(ws, rHdr1, 0, rHdr2, 0);
+            setCell(ws, rHdr1, 1, 'INDIKATOR', 's', headerStyle); mergeRange(ws, rHdr1, 1, rHdr2, 1);
+            setCell(ws, rHdr1, 2, 'N/D', 's', headerStyle); mergeRange(ws, rHdr1, 2, rHdr2, 2);
+            setCell(ws, rHdr1, 3, 'TANGGAL', 's', headerStyle); mergeRange(ws, rHdr1, 3, rHdr1, 3 + jmlHari - 1);
+            for (let d = 1; d <= jmlHari; d++) setCell(ws, rHdr2, 2 + d, d, 'n', headerStyle);
+            setCell(ws, rHdr1, colTotal, 'TOTAL', 's', headerStyle); mergeRange(ws, rHdr1, colTotal, rHdr2, colTotal);
+            applyBorderToRange(ws, rHdr1, 0, rHdr2, lastCol, thinBorder, headerStyle);
+
+            let indikatorLoop = indeksFilter !== null ? [semuaIndikatorMutu[indeksFilter - 1]] : semuaIndikatorMutu;
+            let currRow = 9;
+
+            indikatorLoop.forEach((ind, idx) => {
+                let realNo = indeksFilter !== null ? indeksFilter : (idx + 1);
+                let idKey = ind.id;
+                let rNum = currRow, rDen = currRow + 1, rPct = currRow + 2;
+                rowsHeight[rNum] = { hpt: 18 }; rowsHeight[rDen] = { hpt: 18 }; rowsHeight[rPct] = { hpt: 18 };
+
+                setCell(ws, rNum, 0, realNo, 'n', { font: { name: 'Calibri', sz: 10, bold: true }, alignment: { horizontal: 'center', vertical: 'center' } });
+                mergeRange(ws, rNum, 0, rPct, 0);
+                setCell(ws, rNum, 1, `${ind.id} - ${ind.nama}`, 's', { font: { name: 'Calibri', sz: 10, bold: true }, alignment: { horizontal: 'left', vertical: 'center', wrapText: true } });
+                mergeRange(ws, rNum, 1, rPct, 1);
+                setCell(ws, rNum, 2, 'NUM', 's', { font: { name: 'Calibri', sz: 9.5, bold: true }, alignment: { horizontal: 'center', vertical: 'center' } });
+                setCell(ws, rDen, 2, 'DENUM', 's', { font: { name: 'Calibri', sz: 9.5, bold: true }, alignment: { horizontal: 'center', vertical: 'center' } });
+                setCell(ws, rPct, 2, '%', 's', persenStyle);
+
+                let sumNum = 0, sumDenum = 0;
+                for (let d = 1; d <= jmlHari; d++) {
+                    const colIdx = 2 + d;
+                    const vNum = parseFloat(document.getElementById(`mutu-${idKey}-${d}-NUM`)?.value || 0) || 0;
+                    const vDen = parseFloat(document.getElementById(`mutu-${idKey}-${d}-DENUM`)?.value || 0) || 0;
+                    const vPctStr = document.getElementById(`val-${idKey}-${d}`)?.textContent.trim() || '0%';
+                    sumNum += vNum; sumDenum += vDen;
+                    setCell(ws, rNum, colIdx, vNum, 'n', numDenumStyle);
+                    setCell(ws, rDen, colIdx, vDen, 'n', numDenumStyle);
+                    setCell(ws, rPct, colIdx, vPctStr, 's', persenStyle);
+                }
+
+                const totalPctStr = document.getElementById(`total-persen-${idKey}`)?.textContent.trim() || '0%';
+                setCell(ws, rNum, colTotal, sumNum, 'n', totalStyle);
+                setCell(ws, rDen, colTotal, sumDenum, 'n', totalStyle);
+                setCell(ws, rPct, colTotal, totalPctStr, 's', persenStyle);
+                applyBorderToRange(ws, rNum, 0, rPct, lastCol, thinBorder);
+                currRow += 3;
+            });
+
+            currRow += 1;
+            rowsHeight[currRow - 1] = { hpt: 12 };
+            const signTitleRow = currRow, signSpace1 = currRow + 1, signSpace2 = currRow + 2, signNameRow = currRow + 3;
+            rowsHeight[signTitleRow] = { hpt: 18 }; rowsHeight[signSpace1] = { hpt: 18 }; rowsHeight[signSpace2] = { hpt: 18 }; rowsHeight[signNameRow] = { hpt: 20 };
+
+            const signStyle = { font: { name: 'Calibri', sz: 10 }, alignment: { horizontal: 'center', vertical: 'center' } };
+            const signBoldStyle = { font: { name: 'Calibri', sz: 10, bold: true }, alignment: { horizontal: 'center', vertical: 'center' } };
+
+            if (indeksFilter === null) {
+                const midStart = Math.max(2, Math.floor(lastCol / 2) - 4);
+                const midEnd = Math.min(lastCol, midStart + 7);
+                setCell(ws, signTitleRow, midStart, 'Kepala Ruangan', 's', signStyle);
+                mergeRange(ws, signTitleRow, midStart, signTitleRow, midEnd);
+                mergeRange(ws, signSpace1, midStart, signSpace2, midEnd);
+                setCell(ws, signNameRow, midStart, '( Sinem, S.Kep.Ners )', 's', signBoldStyle);
+                mergeRange(ws, signNameRow, midStart, signNameRow, midEnd);
+            } else {
+                const kaEnd = Math.min(6, lastCol - 6);
+                const pic1Start = kaEnd + 1;
+                const pic1End = Math.max(pic1Start, Math.floor((pic1Start + lastCol) / 2) - 1);
+                const pic2Start = pic1End + 1;
+                const pic2End = lastCol;
+                const pasanganPIC = daftarPerawatPIC[(indeksFilter - 1) % daftarPerawatPIC.length];
+
+                setCell(ws, signTitleRow, 0, 'Kepala Ruangan', 's', signStyle); mergeRange(ws, signTitleRow, 0, signTitleRow, kaEnd);
+                mergeRange(ws, signSpace1, 0, signSpace2, kaEnd);
+                setCell(ws, signNameRow, 0, '( Sinem, S.Kep.Ners )', 's', signBoldStyle); mergeRange(ws, signNameRow, 0, signNameRow, kaEnd);
+
+                setCell(ws, signTitleRow, pic1Start, 'PIC 1', 's', signStyle); mergeRange(ws, signTitleRow, pic1Start, signTitleRow, pic1End);
+                mergeRange(ws, signSpace1, pic1Start, signSpace2, pic1End);
+                setCell(ws, signNameRow, pic1Start, pasanganPIC[0], 's', signBoldStyle); mergeRange(ws, signNameRow, pic1Start, signNameRow, pic1End);
+
+                setCell(ws, signTitleRow, pic2Start, 'PIC 2', 's', signStyle); mergeRange(ws, signTitleRow, pic2Start, signTitleRow, pic2End);
+                mergeRange(ws, signSpace1, pic2Start, signSpace2, pic2End);
+                setCell(ws, signNameRow, pic2Start, pasanganPIC[1], 's', signBoldStyle); mergeRange(ws, signNameRow, pic2Start, signNameRow, pic2End);
+            }
+
+            const cols = [{ wch: 5 }, { wch: 44 }, { wch: 8 }];
+            for (let d = 1; d <= jmlHari; d++) cols.push({ wch: 6.2 });
+            cols.push({ wch: 10 });
+
+            ws['!cols'] = cols;
+            ws['!rows'] = rowsHeight;
+            ws['!ref'] = XLSX.utils.encode_range({ r: 0, c: 0 }, { r: signNameRow, c: lastCol });
+            ws['!pageSetup'] = { orientation: 'landscape', paperSize: 9, fitToWidth: 1, fitToHeight: 0 };
+            ws['!sheetViews'] = [{ showGridLines: true }];
+            return ws;
+        }
+
+        function exportMutuMultiTabExcel() {
+            const { bulanVal, tahunVal } = getPeriodeMutuAktif();
+            const namaBulanList = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
+            const namaBulan = namaBulanList[bulanVal - 1] || 'NOVEMBER';
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, buatSheetMutuRapi(null), 'Indikator Mutu Keseluruhan');
+            const namaTabList = [
+                'N1 Identifikasi Pasien', 'N2 Hand Hygine', 'N3 Decubitus', 'N4 Kesalahan Obat',
+                'N5 Resiko Jatuh', 'N6 Kepuasan Pasien', 'U1 Pulang Paksa', 'P1 Prioritas Identifikasi',
+                'P2 SBAR TBAK 1x24 Jam', 'P3 Prioritas Jatuh'
+            ];
+            semuaIndikatorMutu.forEach((indObj, idx) => {
+                XLSX.utils.book_append_sheet(wb, buatSheetMutuRapi(idx + 1), namaTabList[idx] || indObj.id);
+            });
+            XLSX.writeFile(wb, `Indikator_Mutu_Ruang_Edelweis_${namaBulan}_${tahunVal}.xlsx`, { cellStyles: true });
+        }
+    </script>
+</body>
+</html>
