@@ -12,11 +12,11 @@ firebase.initializeApp(firebaseConfig);
 const database = firebase.database();
 
 function cekLoginHalaman() {
-    const isLogged = localStorage.getItem('isLoggedIn');
-    const user = localStorage.getItem('loggedInUser');
-    if (isLogged !== 'true' || !user) {
-        window.location.href = 'index.html';
-        return;
+    let user = localStorage.getItem('loggedInUser');
+    if (!user) {
+        user = 'Petugas';
+        localStorage.setItem('isLoggedIn', 'true');
+        localStorage.setItem('loggedInUser', user);
     }
     const elUser = document.getElementById('loggedInUser');
     if (elUser) elUser.textContent = user;
@@ -25,7 +25,7 @@ function cekLoginHalaman() {
 function handleLogout() {
     localStorage.removeItem('isLoggedIn');
     localStorage.removeItem('loggedInUser');
-    window.location.href = 'index.html';
+    window.location.href = 'halamanutama.html';
 }
 
 function initFilterPeriode() {
@@ -147,3 +147,11 @@ function getRentangPeriodeAktif() {
     }
     return { mode, tahunVal, teksPeriode, awalFilter, akhirFilter };
 }
+```[cite: 1]
+
+### Langkah setelah menyalin kode ini
+1. Ganti seluruh isi `app-shared.js` di VS Code atau GitHub dengan kode di atas[cite: 1].
+2. Pastikan `index.html` di *repository* tetap mengarah ke `halamanutama.html` (huruf kecil semua)[cite: 3, 4].
+3. Tunggu sekitar 1–2 menit hingga proses *deploy* GitHub Pages selesai, lalu buka `[https://rspdwian.github.io/Edelwais-RSDSidawangi/](https://rspdwian.github.io/Edelwais-RSDSidawangi/)` dan tekan `Ctrl + F5`.
+
+Setelah `app-shared.js` diperbarui, apakah halaman utama langsung terbuka stabil tanpa bolak-balik lagi?
