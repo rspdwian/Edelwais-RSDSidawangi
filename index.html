@@ -1452,6 +1452,126 @@
                 height: 230px;
             }
         }
+    
+        /* --- FORM RENCANA PENGUMPULAN DATA (MUTU AKHIR) --- */
+        .form-rencana-wrapper {
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 18px;
+        }
+
+        .form-rencana-judul {
+            text-align: center;
+            font-size: 15px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 14px;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+
+        .table-form-rencana {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .table-form-rencana th {
+            background-color: #e2e8f0;
+            color: #0f172a;
+            font-weight: 700;
+            border: 1px solid #64748b;
+            padding: 8px 10px;
+            text-align: center;
+        }
+
+        .table-form-rencana td {
+            border: 1px solid #64748b;
+            padding: 7px 10px;
+            color: #0f172a;
+            vertical-align: middle;
+        }
+
+        .table-form-rencana td.col-no {
+            text-align: center;
+            font-weight: 700;
+            width: 44px;
+        }
+
+        .table-form-rencana td.col-item {
+            text-align: left;
+            font-weight: 600;
+            width: 31%;
+            background-color: #f8fafc;
+        }
+
+        .table-form-rencana td.col-yatidak {
+            text-align: center;
+            width: 95px;
+        }
+
+        .table-form-rencana td.col-ket {
+            text-align: left;
+        }
+
+        .rencana-select,
+        .rencana-input {
+            width: 100%;
+            padding: 6px 9px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 12px;
+            color: #0f172a;
+            background-color: #ffffff;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .rencana-select:focus,
+        .rencana-input:focus {
+            border-color: #0d9488;
+            box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.12);
+        }
+
+        .rencana-yatidak-select {
+            width: 74px;
+            padding: 4px 6px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+            color: #0f172a;
+            background-color: #ffffff;
+        }
+
+        .rencana-static-val {
+            font-weight: 700;
+            color: #0f172a;
+            padding: 4px 2px;
+        }
+
+        .rencana-numdenum-box {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 12px;
+            line-height: 1.45;
+        }
+
+        .rencana-numdenum-row {
+            padding: 4px 8px;
+            background-color: #f0fdfa;
+            border: 1px solid #99f6e4;
+            border-radius: 5px;
+            color: #0f172a;
+        }
+
+        .rencana-numdenum-row strong {
+            color: #0f766e;
+        }
+
     </style>
 
     <!-- Firebase App (Core SDK) & Realtime Database SDK -->
@@ -2258,45 +2378,189 @@
                         <div class="card">
                             <div class="card-header">
                                 <h3>🗂️ Rencana Pengumpulan Data Mutu (<span class="lblPeriodeAkhir">November 2026</span>)</h3>
-                                <button type="button" class="btn-backup" onclick="simpanRencanaPengumpulanData(true)">💾 Simpan Rencana Data</button>
-                            </div>
-                            <div class="mutu-akhir-info-grid">
-                                <div class="mutu-akhir-info-card">
-                                    <label>Unit Kerja / Ruangan</label>
-                                    <div class="val">Ruang Edelweis - RSD Sidawangi</div>
-                                </div>
-                                <div class="mutu-akhir-info-card">
-                                    <label>Periode Pelaporan Aktif</label>
-                                    <div class="val lblPeriodeAkhir">November 2026</div>
-                                </div>
-                                <div class="mutu-akhir-info-card">
-                                    <label>Frekuensi Pencatatan</label>
-                                    <div class="val">Harian (Setiap Shift / Hari)</div>
-                                </div>
-                                <div class="mutu-akhir-info-card">
-                                    <label>Kepala Ruangan</label>
-                                    <div class="val">Sinem, S.Kep.Ners</div>
+                                <div class="header-actions">
+                                    <button type="button" class="btn-backup" onclick="simpanRencanaPengumpulanData(true)">💾 Simpan Form Rencana</button>
                                 </div>
                             </div>
-                            <div class="table-responsive">
-                                <table class="table-profil-indikator">
-                                    <thead>
-                                        <tr>
-                                            <th width="42">No</th>
-                                            <th width="70">Kode</th>
-                                            <th>Nama Indikator</th>
-                                            <th width="120">Kategori</th>
-                                            <th>Sumber Data & Instrumen</th>
-                                            <th width="140">Frekuensi</th>
-                                            <th width="190">PIC / Penanggung Jawab</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="tbodyRencanaPengumpulanData"></tbody>
-                                </table>
-                            </div>
-                            <div class="form-group" style="margin-top: 16px;">
-                                <label for="rencanaCatatanUmum">Catatan Metodologi & Validasi Pengumpulan Data</label>
-                                <textarea id="rencanaCatatanUmum" rows="3" placeholder="Tuliskan catatan validasi data, alur rekapitulasi harian, atau kesepakatan tim mutu Ruang Edelweis..."></textarea>
+
+                            <div class="form-rencana-wrapper">
+                                <div class="form-rencana-judul">FORM RENCANA PENGUMPULAN DATA</div>
+                                <div class="table-responsive">
+                                    <table class="table-form-rencana">
+                                        <thead>
+                                            <tr>
+                                                <th width="44">No</th>
+                                                <th width="31%">Rencana Pengumpulan</th>
+                                                <th width="95">Ya / Tidak</th>
+                                                <th>Keterangan</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <!-- Baris 1: Judul Indikator -->
+                                            <tr>
+                                                <td class="col-no">1</td>
+                                                <td class="col-item">Judul Indikator</td>
+                                                <td class="col-yatidak">
+                                                    <select id="rencanaYT_1" class="rencana-yatidak-select">
+                                                        <option value="Ya" selected>Ya</option>
+                                                        <option value="Tidak">Tidak</option>
+                                                    </select>
+                                                </td>
+                                                <td class="col-ket">
+                                                    <select id="rencanaJudulIndikator" class="rencana-select" onchange="onGantiIndikatorRencanaData()"></select>
+                                                </td>
+                                            </tr>
+
+                                            <!-- Baris 2: Sumber data -->
+                                            <tr>
+                                                <td class="col-no">2</td>
+                                                <td class="col-item">Sumber data</td>
+                                                <td class="col-yatidak">
+                                                    <select id="rencanaYT_2" class="rencana-yatidak-select">
+                                                        <option value="Ya" selected>Ya</option>
+                                                        <option value="Tidak">Tidak</option>
+                                                    </select>
+                                                </td>
+                                                <td class="col-ket">
+                                                    <div id="rencanaSumberData" class="rencana-static-val">Pasien</div>
+                                                </td>
+                                            </tr>
+
+                                            <!-- Baris 3: Elemen data untuk agregasi (Num :... Denum :...) -->
+                                            <tr>
+                                                <td class="col-no">3</td>
+                                                <td class="col-item">Elemen data untuk agregasi (Num :... Denum :...)</td>
+                                                <td class="col-yatidak">
+                                                    <select id="rencanaYT_3" class="rencana-yatidak-select">
+                                                        <option value="Ya" selected>Ya</option>
+                                                        <option value="Tidak">Tidak</option>
+                                                    </select>
+                                                </td>
+                                                <td class="col-ket">
+                                                    <div class="rencana-numdenum-box">
+                                                        <div class="rencana-numdenum-row">
+                                                            <strong>Num :</strong> <span id="rencanaElemenNum">0 (Jumlah Data 1 Tahun: 0)</span>
+                                                        </div>
+                                                        <div class="rencana-numdenum-row">
+                                                            <strong>Denum :</strong> <span id="rencanaElemenDenum">0 (Jumlah Data 1 Tahun: 0)</span>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                            <!-- Baris 4: Besar sampel, (Jumlah sampel) -->
+                                            <tr>
+                                                <td class="col-no">4</td>
+                                                <td class="col-item">Besar sampel, (Jumlah sampel)</td>
+                                                <td class="col-yatidak">
+                                                    <select id="rencanaYT_4" class="rencana-yatidak-select">
+                                                        <option value="Ya" selected>Ya</option>
+                                                        <option value="Tidak">Tidak</option>
+                                                    </select>
+                                                </td>
+                                                <td class="col-ket">
+                                                    <input type="text" id="rencanaBesarSampel" class="rencana-input" placeholder="">
+                                                </td>
+                                            </tr>
+
+                                            <!-- Baris 5: Form pengumpulan data -->
+                                            <tr>
+                                                <td class="col-no">5</td>
+                                                <td class="col-item">Form pengumpulan data</td>
+                                                <td class="col-yatidak">
+                                                    <select id="rencanaYT_5" class="rencana-yatidak-select">
+                                                        <option value="Ya" selected>Ya</option>
+                                                        <option value="Tidak">Tidak</option>
+                                                    </select>
+                                                </td>
+                                                <td class="col-ket">
+                                                    <input type="text" id="rencanaFormPengumpulan" class="rencana-input" placeholder="">
+                                                </td>
+                                            </tr>
+
+                                            <!-- Baris 6: Frekuensi pengumpulan data -->
+                                            <tr>
+                                                <td class="col-no">6</td>
+                                                <td class="col-item">Frekuensi pengumpulan data</td>
+                                                <td class="col-yatidak">
+                                                    <select id="rencanaYT_6" class="rencana-yatidak-select">
+                                                        <option value="Ya" selected>Ya</option>
+                                                        <option value="Tidak">Tidak</option>
+                                                    </select>
+                                                </td>
+                                                <td class="col-ket">
+                                                    <input type="text" id="rencanaFrekuensi" class="rencana-input" placeholder="">
+                                                </td>
+                                            </tr>
+
+                                            <!-- Baris 7: Proses entri data (siapa & bagaimana caranya?) -->
+                                            <tr>
+                                                <td class="col-no">7</td>
+                                                <td class="col-item">Proses entri data (siapa &amp; bagaimana caranya?)</td>
+                                                <td class="col-yatidak">
+                                                    <select id="rencanaYT_7" class="rencana-yatidak-select">
+                                                        <option value="Ya" selected>Ya</option>
+                                                        <option value="Tidak">Tidak</option>
+                                                    </select>
+                                                </td>
+                                                <td class="col-ket">
+                                                    <input type="text" id="rencanaProsesEntri" class="rencana-input" placeholder="">
+                                                </td>
+                                            </tr>
+
+                                            <!-- Baris 8: Metode validasi data ((KPK / MCA atau (KED / DEA) -->
+                                            <tr>
+                                                <td class="col-no">8</td>
+                                                <td class="col-item">Metode validasi data ((KPK / MCA atau (KED / DEA)</td>
+                                                <td class="col-yatidak">
+                                                    <select id="rencanaYT_8" class="rencana-yatidak-select">
+                                                        <option value="Ya" selected>Ya</option>
+                                                        <option value="Tidak">Tidak</option>
+                                                    </select>
+                                                </td>
+                                                <td class="col-ket">
+                                                    <select id="rencanaMetodeValidasi" class="rencana-select">
+                                                        <option value="KPK / MCA">KPK / MCA</option>
+                                                        <option value="KED / DEA">KED / DEA</option>
+                                                    </select>
+                                                </td>
+                                            </tr>
+
+                                            <!-- Baris 9: Staf pengumpul data (siapa & sudah dilatih ?) -->
+                                            <tr>
+                                                <td class="col-no">9</td>
+                                                <td class="col-item">Staf pengumpul data (siapa &amp; sudah dilatih ?)</td>
+                                                <td class="col-yatidak">
+                                                    <select id="rencanaYT_9" class="rencana-yatidak-select">
+                                                        <option value="Ya" selected>Ya</option>
+                                                        <option value="Tidak">Tidak</option>
+                                                    </select>
+                                                </td>
+                                                <td class="col-ket">
+                                                    <select id="rencanaStafPengumpul" class="rencana-select"></select>
+                                                </td>
+                                            </tr>
+
+                                            <!-- Baris 10: Uji coba pengumpulan data -->
+                                            <tr>
+                                                <td class="col-no">10</td>
+                                                <td class="col-item">Uji coba pengumpulan data</td>
+                                                <td class="col-yatidak">
+                                                    <select id="rencanaYT_10" class="rencana-yatidak-select">
+                                                        <option value="Ya" selected>Ya</option>
+                                                        <option value="Tidak">Tidak</option>
+                                                    </select>
+                                                </td>
+                                                <td class="col-ket">
+                                                    <select id="rencanaUjiCoba" class="rencana-select">
+                                                        <option value="Ya">Ya</option>
+                                                        <option value="Tidak" selected>Tidak</option>
+                                                    </select>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -2778,74 +3042,187 @@
             };
         }
 
-        function renderRencanaDanProfilAkhir() {
-            const tbodyRencana = document.getElementById('tbodyRencanaPengumpulanData');
-            const tbodyProfil = document.getElementById('tbodyProfilIndikator');
-            if (!tbodyRencana || !tbodyProfil) return;
+        const daftarPerawatRencana = [
+            "Sinem, S.Kep.Ners",
+            "Ida Yuyun Yuningsih, S.Kep.Ners",
+            "Ratna Wati, A.Md.Kep",
+            "Tuti Herlina, S.Kep",
+            "Turini, S.Kep.Ns",
+            "Nurwulan Ika, A.Md.Kep",
+            "Wulan Sondari, A.Md.Kep",
+            "Ceceh Adam, A.Md.Kep",
+            "Sri Widaningsih, A.Md.Kep",
+            "Saeful Munawar, S.Kep.Ners",
+            "Dwian Sidik Nugraha, A.Md.Kep",
+            "Iis Aisyah, A.Md.Kep",
+            "Khabibatul Maula, A.Md.Kep",
+            "Fuji Firmansyah, A.Md.Kep",
+            "Alkarim, A.Md.Kep"
+        ];
 
-            let htmlRencana = '';
-            let htmlProfil = '';
+        let rekapTahunanRencanaCache = {};
+        let tokenRencanaTahunan = 0;
 
-            semuaIndikatorMutu.forEach((ind, idx) => {
-                const isNas = daftarIndikatorNasional.some(x => x.id === ind.id);
-                const isUnit = daftarIndikatorUnit.some(x => x.id === ind.id);
-                const kategori = isNas ? 'INM (Nasional)' : (isUnit ? 'IMU (Unit)' : 'IMP-RS (Prioritas)');
-                const picPair = daftarPerawatPIC[idx % daftarPerawatPIC.length];
-                const picText = `${picPair[0]} & ${picPair[1]}`;
+        function inisialisasiDropdownFormRencana() {
+            const selInd = document.getElementById('rencanaJudulIndikator');
+            if (selInd && selInd.options.length === 0) {
+                semuaIndikatorMutu.forEach(ind => {
+                    const opt = document.createElement('option');
+                    opt.value = ind.id;
+                    opt.textContent = `${ind.id} - ${ind.nama}`;
+                    selInd.appendChild(opt);
+                });
+                const defaultU1 = semuaIndikatorMutu.find(x => x.id === 'U1');
+                if (defaultU1) selInd.value = 'U1';
+            }
 
-                htmlRencana += `
-                    <tr>
-                        <td>${idx + 1}</td>
-                        <td><strong>${ind.id}</strong></td>
-                        <td style="text-align: left; font-weight: 600;">${ind.nama}</td>
-                        <td>${kategori}</td>
-                        <td style="text-align: left;">${ind.sumber} (${ind.instrumen})</td>
-                        <td>Harian</td>
-                        <td style="text-align: left;">${picText}</td>
-                    </tr>
-                `;
-
-                const rumusText = ind.tipe === 'kejadian'
-                    ? '((DENUM - Kejadian NUM) ÷ DENUM) × 100%'
-                    : '(NUM ÷ DENUM) × 100%';
-
-                htmlProfil += `
-                    <tr>
-                        <td>${idx + 1}</td>
-                        <td><strong>${ind.id}</strong></td>
-                        <td style="font-weight: 700;">${ind.nama}</td>
-                        <td>${ind.definisi}</td>
-                        <td style="text-align: center; font-weight: 700;">${ind.target}%</td>
-                        <td>${ind.numDesc}</td>
-                        <td>${ind.denumDesc}</td>
-                        <td>${rumusText}</td>
-                    </tr>
-                `;
-            });
-
-            tbodyRencana.innerHTML = htmlRencana;
-            tbodyProfil.innerHTML = htmlProfil;
-
-            const keyPeriode = getKeyPeriodeMutuAkhir();
-            database.ref(`mutuAkhirRencana/${keyPeriode}`).once('value', (snap) => {
-                const val = snap.val();
-                const ta = document.getElementById('rencanaCatatanUmum');
-                if (ta) {
-                    ta.value = (val && typeof val.catatan === 'string') ? val.catatan : '';
+            const selStaf = document.getElementById('rencanaStafPengumpul');
+            if (selStaf && selStaf.options.length === 0) {
+                // Ambil juga nama perawat tambahan jika ada di datalist listOpsiPJ
+                const sumberList = [...daftarPerawatRencana];
+                const dl = document.getElementById('listOpsiPJ');
+                if (dl) {
+                    dl.querySelectorAll('option').forEach(o => {
+                        const v = (o.value || '').trim();
+                        if (v && !sumberList.includes(v)) sumberList.push(v);
+                    });
                 }
+                sumberList.forEach(nama => {
+                    const opt = document.createElement('option');
+                    opt.value = nama;
+                    opt.textContent = nama;
+                    selStaf.appendChild(opt);
+                });
+                if (sumberList.includes('Nurwulan Ika, A.Md.Kep')) {
+                    selStaf.value = 'Nurwulan Ika, A.Md.Kep';
+                }
+            }
+        }
+
+        function perbaruiTampilanElemenAgregasiRencana() {
+            const selInd = document.getElementById('rencanaJudulIndikator');
+            const elNum = document.getElementById('rencanaElemenNum');
+            const elDenum = document.getElementById('rencanaElemenDenum');
+            if (!selInd || !elNum || !elDenum) return;
+
+            const kodeInd = selInd.value || (semuaIndikatorMutu[0] ? semuaIndikatorMutu[0].id : 'N1');
+            const indObj = semuaIndikatorMutu.find(x => x.id === kodeInd) || semuaIndikatorMutu[0];
+            const tahunVal = parseInt(document.getElementById('filterTahun').value) || 2026;
+            const dataInd = rekapTahunanRencanaCache[kodeInd] || { sumNum: 0, sumDenum: 0 };
+
+            elNum.textContent = `${dataInd.sumNum} — ${indObj.numDesc} (Total 1 Tahun ${tahunVal}: ${dataInd.sumNum})`;
+            elDenum.textContent = `${dataInd.sumDenum} — ${indObj.denumDesc} (Total 1 Tahun ${tahunVal}: ${dataInd.sumDenum})`;
+        }
+
+        function onGantiIndikatorRencanaData() {
+            perbaruiTampilanElemenAgregasiRencana();
+            muatIsianFormRencanaDariFirebase();
+        }
+
+        function muatIsianFormRencanaDariFirebase() {
+            const selInd = document.getElementById('rencanaJudulIndikator');
+            const kodeInd = selInd ? (selInd.value || 'U1') : 'U1';
+            const tahunVal = parseInt(document.getElementById('filterTahun').value) || 2026;
+            const keySave = `${tahunVal}_${kodeInd}`;
+
+            database.ref(`mutuAkhirRencanaForm/${keySave}`).once('value', (snap) => {
+                const val = snap.val() || {};
+
+                for (let i = 1; i <= 10; i++) {
+                    const ytEl = document.getElementById(`rencanaYT_${i}`);
+                    if (ytEl) ytEl.value = val[`yt_${i}`] || 'Ya';
+                }
+
+                const elSampel = document.getElementById('rencanaBesarSampel');
+                const elForm = document.getElementById('rencanaFormPengumpulan');
+                const elFrek = document.getElementById('rencanaFrekuensi');
+                const elEntri = document.getElementById('rencanaProsesEntri');
+                const elMetode = document.getElementById('rencanaMetodeValidasi');
+                const elStaf = document.getElementById('rencanaStafPengumpul');
+                const elUji = document.getElementById('rencanaUjiCoba');
+
+                if (elSampel) elSampel.value = val.besarSampel !== undefined ? val.besarSampel : '';
+                if (elForm) elForm.value = val.formPengumpulan !== undefined ? val.formPengumpulan : '';
+                if (elFrek) elFrek.value = val.frekuensi !== undefined ? val.frekuensi : '';
+                if (elEntri) elEntri.value = val.prosesEntri !== undefined ? val.prosesEntri : '';
+                if (elMetode) elMetode.value = val.metodeValidasi || 'KPK / MCA';
+                if (elStaf && val.stafPengumpul) elStaf.value = val.stafPengumpul;
+                if (elUji) elUji.value = val.ujiCoba || 'Tidak';
             });
         }
 
+        function renderRencanaDanProfilAkhir() {
+            inisialisasiDropdownFormRencana();
+
+            const tbodyProfil = document.getElementById('tbodyProfilIndikator');
+            if (tbodyProfil) {
+                let htmlProfil = '';
+                semuaIndikatorMutu.forEach((ind, idx) => {
+                    const rumusText = ind.tipe === 'kejadian'
+                        ? '((DENUM - Kejadian NUM) ÷ DENUM) × 100%'
+                        : '(NUM ÷ DENUM) × 100%';
+
+                    htmlProfil += `
+                        <tr>
+                            <td>${idx + 1}</td>
+                            <td><strong>${ind.id}</strong></td>
+                            <td style="font-weight: 700;">${ind.nama}</td>
+                            <td>${ind.definisi}</td>
+                            <td style="text-align: center; font-weight: 700;">${ind.target}%</td>
+                            <td>${ind.numDesc}</td>
+                            <td>${ind.denumDesc}</td>
+                            <td>${rumusText}</td>
+                        </tr>
+                    `;
+                });
+                tbodyProfil.innerHTML = htmlProfil;
+            }
+
+            const tahunVal = parseInt(document.getElementById('filterTahun').value) || 2026;
+            const currentToken = ++tokenRencanaTahunan;
+
+            ambilRekapTahunanDariFirebase(tahunVal).then((tahunan) => {
+                if (currentToken !== tokenRencanaTahunan) return;
+                const mapBaru = {};
+                [...tahunan.nasional, ...tahunan.unit, ...tahunan.prioritas].forEach(item => {
+                    mapBaru[item.id] = item;
+                });
+                rekapTahunanRencanaCache = mapBaru;
+                perbaruiTampilanElemenAgregasiRencana();
+            });
+
+            muatIsianFormRencanaDariFirebase();
+        }
+
         function simpanRencanaPengumpulanData(tampilkanAlert = false) {
-            const keyPeriode = getKeyPeriodeMutuAkhir();
-            const ta = document.getElementById('rencanaCatatanUmum');
-            const catatan = ta ? ta.value : '';
-            database.ref(`mutuAkhirRencana/${keyPeriode}`).set({
-                catatan,
+            const selInd = document.getElementById('rencanaJudulIndikator');
+            const kodeInd = selInd ? (selInd.value || 'U1') : 'U1';
+            const indObj = semuaIndikatorMutu.find(x => x.id === kodeInd) || semuaIndikatorMutu[0];
+            const tahunVal = parseInt(document.getElementById('filterTahun').value) || 2026;
+            const keySave = `${tahunVal}_${kodeInd}`;
+
+            const payload = {
+                kodeIndikator: kodeInd,
+                judulIndikator: indObj ? indObj.nama : '',
+                sumberData: 'Pasien',
+                besarSampel: (document.getElementById('rencanaBesarSampel') || {}).value || '',
+                formPengumpulan: (document.getElementById('rencanaFormPengumpulan') || {}).value || '',
+                frekuensi: (document.getElementById('rencanaFrekuensi') || {}).value || '',
+                prosesEntri: (document.getElementById('rencanaProsesEntri') || {}).value || '',
+                metodeValidasi: (document.getElementById('rencanaMetodeValidasi') || {}).value || 'KPK / MCA',
+                stafPengumpul: (document.getElementById('rencanaStafPengumpul') || {}).value || '',
+                ujiCoba: (document.getElementById('rencanaUjiCoba') || {}).value || 'Tidak',
                 diperbaruiPada: new Date().toISOString()
-            }).then(() => {
+            };
+
+            for (let i = 1; i <= 10; i++) {
+                const ytEl = document.getElementById(`rencanaYT_${i}`);
+                payload[`yt_${i}`] = ytEl ? ytEl.value : 'Ya';
+            }
+
+            database.ref(`mutuAkhirRencanaForm/${keySave}`).set(payload).then(() => {
                 if (tampilkanAlert) {
-                    alert('Rencana pengumpulan data berhasil disimpan ke Firebase!');
+                    alert(`Form Rencana Pengumpulan Data untuk ${kodeInd} (${tahunVal}) berhasil disimpan ke Firebase!`);
                 }
             });
         }
