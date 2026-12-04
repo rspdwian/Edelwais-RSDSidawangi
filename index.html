@@ -99,7 +99,7 @@
             align-items: center;
         }
 
-        .form-group input, .form-group select, .form-group textarea {
+        .form-group input, .form-group select {
             width: 100%;
             padding: 9px 12px;
             border: 1px solid #cbd5e1;
@@ -108,12 +108,6 @@
             outline: none;
             background-color: #fff;
             transition: border-color 0.3s;
-            font-family: inherit;
-        }
-
-        .form-group textarea {
-            min-height: 68px;
-            resize: vertical;
         }
 
         .form-group input[readonly] {
@@ -126,7 +120,7 @@
             padding-right: 40px;
         }
 
-        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+        .form-group input:focus, .form-group select:focus {
             border-color: #0d9488;
         }
 
@@ -164,42 +158,6 @@
             background-color: #0f766e;
             transform: translateY(-1px);
         }
-
-        .btn-action-sm {
-            padding: 7px 13px;
-            border: none;
-            border-radius: 6px;
-            font-size: 12.5px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.25s, transform 0.2s;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            color: #ffffff;
-        }
-
-        .btn-action-sm:hover {
-            transform: translateY(-1px);
-        }
-
-        .btn-teal-sm { background-color: #0d9488; }
-        .btn-teal-sm:hover { background-color: #0f766e; }
-
-        .btn-blue-sm { background-color: #2563eb; }
-        .btn-blue-sm:hover { background-color: #1d4ed8; }
-
-        .btn-indigo-sm { background-color: #4f46e5; }
-        .btn-indigo-sm:hover { background-color: #4338ca; }
-
-        .btn-amber-sm { background-color: #d97706; }
-        .btn-amber-sm:hover { background-color: #b45309; }
-
-        .btn-red-sm { background-color: #ef4444; }
-        .btn-red-sm:hover { background-color: #dc2626; }
-
-        .btn-slate-sm { background-color: #64748b; }
-        .btn-slate-sm:hover { background-color: #475569; }
 
         .btn-excel {
             padding: 7px 14px;
@@ -379,69 +337,10 @@
             transform: translateY(0);
         }
 
-        /* --- NAVIGASI UTAMA MUTU: 1. MUTU AWAL | 2. MUTU AKHIR --- */
-        .mutu-main-switcher {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 14px;
-            margin-bottom: 16px;
-        }
-
-        .mutu-main-card {
-            background-color: #ffffff;
-            border: 2px solid #cbd5e1;
-            border-radius: 12px;
-            padding: 14px 18px;
-            cursor: pointer;
-            text-align: left;
-            transition: all 0.25s ease;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
-        }
-
-        .mutu-main-card:hover {
-            border-color: #0d9488;
-            background-color: #f0fdfa;
-            transform: translateY(-2px);
-        }
-
-        .mutu-main-card.active {
-            background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
-            border-color: #0f766e;
-            color: #ffffff;
-            box-shadow: 0 6px 16px rgba(13, 148, 136, 0.25);
-        }
-
-        .mutu-main-card-title {
-            font-size: 15px;
-            font-weight: 800;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-        }
-
-        .mutu-main-card-desc {
-            font-size: 12px;
-            opacity: 0.88;
-            line-height: 1.4;
-        }
-
-        .mutu-bagian-panel {
-            display: none;
-        }
-
-        .mutu-bagian-panel.active {
-            display: block;
-            animation: fadeIn 0.3s ease;
-        }
-
-        /* --- SUB-NAVIGASI MENU MUTU --- */
+        /* --- SUB-NAVIGASI MENU MUTU (1. DATA | 2. GRAFIK | 3. KESIMPULAN) --- */
         .mutu-subnav {
             display: flex;
-            gap: 8px;
+            gap: 10px;
             margin-bottom: 20px;
             background-color: #ffffff;
             padding: 10px 14px;
@@ -452,12 +351,12 @@
         }
 
         .mutu-subnav-btn {
-            padding: 8px 14px;
+            padding: 9px 18px;
             border: 1px solid #cbd5e1;
             background-color: #f8fafc;
             color: #475569;
             border-radius: 8px;
-            font-size: 12.5px;
+            font-size: 13px;
             font-weight: 700;
             cursor: pointer;
             transition: all 0.25s ease;
@@ -483,28 +382,6 @@
         .mutu-subpage.active {
             display: block;
             animation: fadeIn 0.3s ease;
-        }
-
-        .mutu-akhir-subpage {
-            display: none;
-        }
-
-        .mutu-akhir-subpage.active {
-            display: block;
-            animation: fadeIn 0.3s ease;
-        }
-
-        .status-sync-banner {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 11.5px;
-            font-weight: 700;
-            padding: 4px 10px;
-            border-radius: 999px;
-            background-color: #f0fdfa;
-            color: #0f766e;
-            border: 1px solid #99f6e4;
         }
 
         .kesimpulan-summary-grid {
@@ -997,13 +874,6 @@
             margin-bottom: 15px;
         }
 
-        .form-grid-2 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 14px;
-            margin-bottom: 14px;
-        }
-
         .field-hint {
             display: block;
             margin-top: 4px;
@@ -1044,18 +914,6 @@
             font-size: 10.5px;
         }
 
-        .table-mutu-akhir th,
-        .table-mutu-akhir td {
-            padding: 8px 8px;
-            font-size: 11.5px;
-            text-align: left;
-        }
-
-        .table-mutu-akhir th.center,
-        .table-mutu-akhir td.center {
-            text-align: center;
-        }
-
         .table-mutu input {
             width: 42px;
             padding: 3px;
@@ -1091,10 +949,10 @@
 
         .badge {
             display: inline-block;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-size: 10px;
-            font-weight: 700;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-size: 9.5px;
+            font-weight: 600;
             text-align: center;
         }
 
@@ -1102,37 +960,6 @@
         .badge-success { background-color: #d1fae5; color: #059669; }
         .badge-warning { background-color: #fef3c7; color: #d97706; }
         .badge-danger { background-color: #fee2e2; color: #dc2626; }
-        .badge-purple { background-color: #ede9fe; color: #5b21b6; }
-
-        .runcart-kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 14px;
-            margin-bottom: 18px;
-        }
-
-        .runcart-kpi-card {
-            background-color: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-left: 5px solid #0d9488;
-            border-radius: 10px;
-            padding: 12px 14px;
-        }
-
-        .runcart-kpi-card span {
-            display: block;
-            font-size: 11px;
-            font-weight: 700;
-            color: #64748b;
-            text-transform: uppercase;
-            margin-bottom: 4px;
-        }
-
-        .runcart-kpi-card strong {
-            font-size: 20px;
-            font-weight: 800;
-            color: #0f172a;
-        }
 
         @keyframes fadeIn {
             from { opacity: 0; transform: scale(0.98); }
@@ -1217,8 +1044,7 @@
             }
 
             .btn-excel,
-            .btn-backup,
-            .btn-action-sm {
+            .btn-backup {
                 flex: 1 1 auto;
                 justify-content: center;
                 font-size: 12px;
@@ -1239,14 +1065,14 @@
                 background-color: white;
                 color: black;
             }
-            .navbar, .filter-card, .btn-container, .header-actions, .nav-links, .user-info, .btn-excel, .btn-backup, .btn-action-sm, .search-box, .quick-filter-select, .chart-type-select, .btn-print-action, .mutu-subnav, .mutu-main-switcher {
+            .navbar, .filter-card, .btn-container, .header-actions, .nav-links, .user-info, .btn-excel, .btn-backup, .search-box, .quick-filter-select, .chart-type-select, .btn-print-action, .mutu-subnav {
                 display: none !important;
             }
             #mainApp {
                 display: block !important;
                 opacity: 1 !important;
             }
-            .app-page, .mutu-bagian-panel, .mutu-subpage, .mutu-akhir-subpage {
+            .app-page, .mutu-subpage {
                 display: block !important;
                 opacity: 1 !important;
                 transform: none !important;
@@ -1285,8 +1111,7 @@
         #mainApp,
         .dashboard-container,
         .app-page,
-        .mutu-subpage,
-        .mutu-akhir-subpage {
+        .mutu-subpage {
             width: 100%;
             max-width: 100%;
             overflow-x: hidden;
@@ -1296,7 +1121,6 @@
         .rekap-grid,
         .analytics-grid,
         .form-grid,
-        .form-grid-2,
         .kesimpulan-summary-grid,
         .filter-card,
         .card,
@@ -1973,750 +1797,258 @@
 
             <!-- ================= HALAMAN 3: MUTU ================= -->
             <div id="pageMutu" class="app-page">
-                <div class="section-title">
-                    <span>🛡️ Mutu - Ruang Edelweis (<span id="lblPeriodeMutu">November 2026</span>)</span>
-                    <span id="statusSyncMutuAkhir" class="status-sync-banner">☁️ Terhubung Firebase: mutuAkhirEdelweis</span>
+                <div class="section-title">🛡️ Mutu - Ruang Edelweis (<span id="lblPeriodeMutu">November 2026</span>)</div>
+
+                <!-- Sub-menu Tab Mutu: 1. Data | 2. Grafik | 3. Kesimpulan -->
+                <div class="mutu-subnav">
+                    <button type="button" id="btnSubMutuData" class="mutu-subnav-btn active" onclick="switchSubMutu('subMutuData', this)">📋 1. Data</button>
+                    <button type="button" id="btnSubMutuGrafik" class="mutu-subnav-btn" onclick="switchSubMutu('subMutuGrafik', this)">📈 2. Grafik</button>
+                    <button type="button" id="btnSubMutuKesimpulan" class="mutu-subnav-btn" onclick="switchSubMutu('subMutuKesimpulan', this)">📝 3. Kesimpulan</button>
                 </div>
 
-                <!-- PEMILIH 2 SUB BAGIAN UTAMA MUTU: 1. MUTU AWAL | 2. MUTU AKHIR -->
-                <div class="mutu-main-switcher">
-                    <button type="button" id="btnBagianMutuAwal" class="mutu-main-card active" onclick="switchBagianMutu('mutuAwal', this)">
-                        <div class="mutu-main-card-title">
-                            <span>1. Mutu Awal</span>
-                            <span class="badge badge-info">Data • Grafik • Kesimpulan</span>
-                        </div>
-                        <div class="mutu-main-card-desc">Input harian NUM/DENUM, grafik harian per indikator, dan rekap kesimpulan tahunan.</div>
-                    </button>
-
-                    <button type="button" id="btnBagianMutuAkhir" class="mutu-main-card" onclick="switchBagianMutu('mutuAkhir', this)">
-                        <div class="mutu-main-card-title">
-                            <span>2. Mutu Akhir</span>
-                            <span class="badge badge-success">7 Modul Evaluasi Mutu</span>
-                        </div>
-                        <div class="mutu-main-card-desc">Rencana Pengumpulan Data, Profile Indikator, RAW Data, Agrasi & Tabulasi, Run Cart, Analisa & Grafik.</div>
-                    </button>
-                </div>
-
-                <!-- ==================== SUB BAGIAN 1: MUTU AWAL ==================== -->
-                <div id="panelMutuAwal" class="mutu-bagian-panel active">
-                    <!-- Sub-menu Tab Mutu Awal: 1. Data | 2. Grafik | 3. Kesimpulan -->
-                    <div class="mutu-subnav">
-                        <button type="button" id="btnSubMutuData" class="mutu-subnav-btn active" onclick="switchSubMutu('subMutuData', this)">📋 1. Data</button>
-                        <button type="button" id="btnSubMutuGrafik" class="mutu-subnav-btn" onclick="switchSubMutu('subMutuGrafik', this)">📈 2. Grafik</button>
-                        <button type="button" id="btnSubMutuKesimpulan" class="mutu-subnav-btn" onclick="switchSubMutu('subMutuKesimpulan', this)">📝 3. Kesimpulan</button>
-                    </div>
-
-                    <!-- SUB-MENU 1: DATA -->
-                    <div id="subMutuData" class="mutu-subpage active">
-                        <div class="card" style="margin-bottom: 18px; padding: 14px 20px;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-                                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                                    <span style="font-size: 13px; font-weight: 700; color: #0f172a;">Pengaturan Data Mutu:</span>
-                                    <button type="button" class="btn-backup" onclick="sinkronisasiMutuOtomatisDariPasien(true); alert('Data mutu berhasil disinkronkan ulang dengan data pasien!');" style="background-color: #3b82f6;">🔄 Sinkronisasi Ulang Mutu</button>
-                                    <button type="button" class="btn-excel" onclick="exportMutuMultiTabExcel()">📊 Export Mutu ke Excel (Multi-Tab)</button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- KELOMPOK 1: Indikator Nasional Mutu -->
-                        <div class="card">
-                            <div class="card-header">
-                                <h3>📊 Indikator Nasional Mutu <span class="mutu-group-badge">6 Indikator</span></h3>
-                            </div>
-                            <div class="table-responsive table-mutu">
-                                <table id="tabelMutuNasional">
-                                    <thead>
-                                        <tr>
-                                            <th rowspan="2" width="35">NO</th>
-                                            <th rowspan="2" style="min-width: 220px;">INDIKATOR</th>
-                                            <th rowspan="2" width="45">N/D</th>
-                                            <th colspan="31" class="header-tgl-mutu">TANGGAL</th>
-                                            <th rowspan="2" width="55">TOTAL</th>
-                                        </tr>
-                                        <tr class="sub-header-tgl-mutu"></tr>
-                                    </thead>
-                                    <tbody id="tbodyMutuNasional"></tbody>
-                                </table>
-                            </div>
-                        </div>
-
-                        <!-- KELOMPOK 2: Indikator Mutu Unit -->
-                        <div class="card">
-                            <div class="card-header">
-                                <h3>🏥 Indikator Mutu Unit <span class="mutu-group-badge unit">1 Indikator</span></h3>
-                            </div>
-                            <div class="table-responsive table-mutu">
-                                <table id="tabelMutuUnit">
-                                    <thead>
-                                        <tr>
-                                            <th rowspan="2" width="35">NO</th>
-                                            <th rowspan="2" style="min-width: 220px;">INDIKATOR</th>
-                                            <th rowspan="2" width="45">N/D</th>
-                                            <th colspan="31" class="header-tgl-mutu">TANGGAL</th>
-                                            <th rowspan="2" width="55">TOTAL</th>
-                                        </tr>
-                                        <tr class="sub-header-tgl-mutu"></tr>
-                                    </thead>
-                                    <tbody id="tbodyMutuUnit"></tbody>
-                                </table>
-                            </div>
-                        </div>
-
-                        <!-- KELOMPOK 3: Indikator Mutu Prioritas Rumah Sakit -->
-                        <div class="card">
-                            <div class="card-header">
-                                <h3>⭐ Indikator Mutu Prioritas Rumah Sakit <span class="mutu-group-badge prioritas">3 Indikator</span></h3>
-                            </div>
-                            <div class="table-responsive table-mutu">
-                                <table id="tabelMutuPrioritas">
-                                    <thead>
-                                        <tr>
-                                            <th rowspan="2" width="35">NO</th>
-                                            <th rowspan="2" style="min-width: 220px;">INDIKATOR</th>
-                                            <th rowspan="2" width="45">N/D</th>
-                                            <th colspan="31" class="header-tgl-mutu">TANGGAL</th>
-                                            <th rowspan="2" width="55">TOTAL</th>
-                                        </tr>
-                                        <tr class="sub-header-tgl-mutu"></tr>
-                                    </thead>
-                                    <tbody id="tbodyMutuPrioritas"></tbody>
-                                </table>
-                            </div>
-                        </div>
-
-                        <div style="display: flex; justify-content: flex-end; margin-top: 30px;">
-                            <div style="text-align: center; width: 250px;">
-                                <p>Kepala Ruangan</p>
-                                <br><br><br>
-                                <p><b>( Sinem, S.Kep.Ners )</b></p>
-                                <p>NIP. 19720918 199312 2 001</p>
+                <!-- SUB-MENU 1: DATA -->
+                <div id="subMutuData" class="mutu-subpage active">
+                    <div class="card" style="margin-bottom: 18px; padding: 14px 20px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                                <span style="font-size: 13px; font-weight: 700; color: #0f172a;">Pengaturan Data Mutu:</span>
+                                <button type="button" class="btn-backup" onclick="sinkronisasiMutuOtomatisDariPasien(true); alert('Data mutu berhasil disinkronkan ulang dengan data pasien!');" style="background-color: #3b82f6;">🔄 Sinkronisasi Ulang Mutu</button>
+                                <button type="button" class="btn-excel" onclick="exportMutuMultiTabExcel()">📊 Export Mutu ke Excel (Multi-Tab)</button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- SUB-MENU 2: GRAFIK -->
-                    <div id="subMutuGrafik" class="mutu-subpage">
-                        <div class="card" style="margin-bottom: 18px; padding: 14px 20px;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-                                <span style="font-size: 13px; font-weight: 700; color: #0f172a;">📈 Seluruh Grafik Indikator Mutu Ruang Edelweis</span>
-                                <div style="display: flex; align-items: center; gap: 8px;">
-                                    <label style="font-size: 13px; font-weight: 600;">Model Grafik:</label>
-                                    <select id="pilihanModelGrafik" class="filter-select" onchange="hitungTotalMutuHarian()">
-                                        <option value="line" selected>Garis (Line)</option>
-                                        <option value="bar">Batang (Bar)</option>
-                                        <option value="area">Area Berisi (Filled Area)</option>
-                                    </select>
-                                </div>
-                            </div>
+                    <!-- KELOMPOK 1: Indikator Nasional Mutu -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>📊 Indikator Nasional Mutu <span class="mutu-group-badge">6 Indikator</span></h3>
                         </div>
-
-                        <div class="section-title">📈 Grafik Indikator Nasional Mutu</div>
-                        <div class="card">
-                            <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">Rekap Hasil NUM Harian (6 Indikator Nasional Mutu: N1 - N6)</h3>
-                            <div class="chart-container-large"><canvas id="chartMutuNasionalNUM"></canvas></div>
-                        </div>
-                        <div class="card">
-                            <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N1. Kepatuhan Identifikasi Pasien</h3>
-                            <div class="chart-container-large"><canvas id="chartMutuN1"></canvas></div>
-                        </div>
-                        <div class="card">
-                            <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N2. Kepatuhan Hand Higiene</h3>
-                            <div class="chart-container-large"><canvas id="chartMutuN2"></canvas></div>
-                        </div>
-                        <div class="card">
-                            <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N3. Teridentifikasinya Kejadian Dekubitus</h3>
-                            <div class="chart-container-large"><canvas id="chartMutuN3"></canvas></div>
-                        </div>
-                        <div class="card">
-                            <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N4. Kesalahan Pemberian Obat</h3>
-                            <div class="chart-container-large"><canvas id="chartMutuN4"></canvas></div>
-                        </div>
-                        <div class="card">
-                            <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N5. Kepatuhan Upaya Pencegahan Risiko Pasien Jatuh</h3>
-                            <div class="chart-container-large"><canvas id="chartMutuN5"></canvas></div>
-                        </div>
-                        <div class="card">
-                            <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N6. Kepuasan Pasien</h3>
-                            <div class="chart-container-large"><canvas id="chartMutuN6"></canvas></div>
-                        </div>
-
-                        <div class="section-title">📈 Grafik Indikator Mutu Unit</div>
-                        <div class="card">
-                            <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">U1. Kejadian Pulang Paksa</h3>
-                            <div class="chart-container-large"><canvas id="chartMutuU1"></canvas></div>
-                        </div>
-
-                        <div class="section-title">📈 Grafik Indikator Mutu Prioritas Rumah Sakit</div>
-                        <div class="card">
-                            <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">P1. Kepatuhan Identifikasi Pasien</h3>
-                            <div class="chart-container-large"><canvas id="chartMutuP1"></canvas></div>
-                        </div>
-                        <div class="card">
-                            <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">P2. Meningkatkan Komunikasi Efektif dengan Metode SBAR dan TBAK yang Ditandatangani oleh Dokter 1x24 Jam</h3>
-                            <div class="chart-container-large"><canvas id="chartMutuP2"></canvas></div>
-                        </div>
-                        <div class="card">
-                            <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">P3. Kepatuhan Upaya Resiko Pasien Jatuh</h3>
-                            <div class="chart-container-large"><canvas id="chartMutuP3"></canvas></div>
+                        <div class="table-responsive table-mutu">
+                            <table id="tabelMutuNasional">
+                                <thead>
+                                    <tr>
+                                        <th rowspan="2" width="35">NO</th>
+                                        <th rowspan="2" style="min-width: 220px;">INDIKATOR</th>
+                                        <th rowspan="2" width="45">N/D</th>
+                                        <th colspan="31" class="header-tgl-mutu">TANGGAL</th>
+                                        <th rowspan="2" width="55">TOTAL</th>
+                                    </tr>
+                                    <tr class="sub-header-tgl-mutu"></tr>
+                                </thead>
+                                <tbody id="tbodyMutuNasional"></tbody>
+                            </table>
                         </div>
                     </div>
 
-                    <!-- SUB-MENU 3: KESIMPULAN -->
-                    <div id="subMutuKesimpulan" class="mutu-subpage">
-                        <div class="kesimpulan-sheet-card">
-                            <div class="kesimpulan-sheet-judul">
-                                GRAFIK KESIMPULAN - <span id="lblPeriodeKesimpulanMutu">NOVEMBER 2026</span>
-                            </div>
+                    <!-- KELOMPOK 2: Indikator Mutu Unit -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>🏥 Indikator Mutu Unit <span class="mutu-group-badge unit">1 Indikator</span></h3>
+                        </div>
+                        <div class="table-responsive table-mutu">
+                            <table id="tabelMutuUnit">
+                                <thead>
+                                    <tr>
+                                        <th rowspan="2" width="35">NO</th>
+                                        <th rowspan="2" style="min-width: 220px;">INDIKATOR</th>
+                                        <th rowspan="2" width="45">N/D</th>
+                                        <th colspan="31" class="header-tgl-mutu">TANGGAL</th>
+                                        <th rowspan="2" width="55">TOTAL</th>
+                                    </tr>
+                                    <tr class="sub-header-tgl-mutu"></tr>
+                                </thead>
+                                <tbody id="tbodyMutuUnit"></tbody>
+                            </table>
+                        </div>
+                    </div>
 
-                            <!-- 1. INDIKATOR MUTU NASIONAL -->
-                            <div class="kesimpulan-block">
-                                <div class="kesimpulan-split-grid">
-                                    <div class="table-responsive">
-                                        <table class="table-kesimpulan-excel">
-                                            <thead>
-                                                <tr class="kes-section-row">
-                                                    <th colspan="5">INDIKATOR MUTU NASIONAL</th>
-                                                </tr>
-                                                <tr>
-                                                    <th width="36">No</th>
-                                                    <th style="text-align: left;">Indikator</th>
-                                                    <th colspan="2">Total</th>
-                                                    <th width="66">Persentase</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody id="tbodyKesimpulanNasional"></tbody>
-                                        </table>
-                                    </div>
-                                    <div class="kesimpulan-chart-panel">
-                                        <div class="kesimpulan-chart-title">GRAFIK INDIKATOR MUTU NASIONAL</div>
-                                        <div class="kesimpulan-chart-canvas-wrap">
-                                            <canvas id="chartKesimpulanNasional"></canvas>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                    <!-- KELOMPOK 3: Indikator Mutu Prioritas Rumah Sakit -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>⭐ Indikator Mutu Prioritas Rumah Sakit <span class="mutu-group-badge prioritas">3 Indikator</span></h3>
+                        </div>
+                        <div class="table-responsive table-mutu">
+                            <table id="tabelMutuPrioritas">
+                                <thead>
+                                    <tr>
+                                        <th rowspan="2" width="35">NO</th>
+                                        <th rowspan="2" style="min-width: 220px;">INDIKATOR</th>
+                                        <th rowspan="2" width="45">N/D</th>
+                                        <th colspan="31" class="header-tgl-mutu">TANGGAL</th>
+                                        <th rowspan="2" width="55">TOTAL</th>
+                                    </tr>
+                                    <tr class="sub-header-tgl-mutu"></tr>
+                                </thead>
+                                <tbody id="tbodyMutuPrioritas"></tbody>
+                            </table>
+                        </div>
+                    </div>
 
-                            <!-- 2. INDIKATOR MUTU PRIORITAS RUMAH SAKIT -->
-                            <div class="kesimpulan-block">
-                                <div class="kesimpulan-split-grid">
-                                    <div class="table-responsive">
-                                        <table class="table-kesimpulan-excel">
-                                            <thead>
-                                                <tr class="kes-section-row">
-                                                    <th colspan="5">INDIKATOR MUTU PRIORITAS RUMAH SAKIT</th>
-                                                </tr>
-                                                <tr>
-                                                    <th width="36">No</th>
-                                                    <th style="text-align: left;">Indikator</th>
-                                                    <th colspan="2">Total</th>
-                                                    <th width="66">Persentase</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody id="tbodyKesimpulanPrioritas"></tbody>
-                                        </table>
-                                    </div>
-                                    <div class="kesimpulan-chart-panel">
-                                        <div class="kesimpulan-chart-title">GRAFIK INDIKATOR MUTU PRIORITAS RS</div>
-                                        <div class="kesimpulan-chart-canvas-wrap">
-                                            <canvas id="chartKesimpulanPrioritas"></canvas>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- 3. INDIKATOR MUTU UNIT -->
-                            <div class="kesimpulan-block">
-                                <div class="kesimpulan-split-grid">
-                                    <div class="table-responsive">
-                                        <table class="table-kesimpulan-excel">
-                                            <thead>
-                                                <tr class="kes-section-row">
-                                                    <th colspan="5">INDIKATOR MUTU UNIT</th>
-                                                </tr>
-                                                <tr>
-                                                    <th width="36">No</th>
-                                                    <th style="text-align: left;">Indikator</th>
-                                                    <th colspan="2">Total</th>
-                                                    <th width="66">Persentase</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody id="tbodyKesimpulanUnit"></tbody>
-                                        </table>
-                                    </div>
-                                    <div class="kesimpulan-chart-panel">
-                                        <div class="kesimpulan-chart-title">GRAFIK INDIKATOR MUTU UNIT</div>
-                                        <div class="kesimpulan-chart-canvas-wrap">
-                                            <canvas id="chartKesimpulanUnit"></canvas>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                    <div style="display: flex; justify-content: flex-end; margin-top: 30px;">
+                        <div style="text-align: center; width: 250px;">
+                            <p>Kepala Ruangan</p>
+                            <br><br><br>
+                            <p><b>( Sinem, S.Kep.Ners )</b></p>
+                            <p>NIP. 19720918 199312 2 001</p>
                         </div>
                     </div>
                 </div>
 
-                <!-- ==================== SUB BAGIAN 2: MUTU AKHIR ==================== -->
-                <div id="panelMutuAkhir" class="mutu-bagian-panel">
-                    <!-- Sub-menu 7 Modul Mutu Akhir -->
-                    <div class="mutu-subnav">
-                        <button type="button" id="btnAkhirRencana" class="mutu-subnav-btn active" onclick="switchSubMutuAkhir('akhirRencana', this)">🗂️ Rencana Pengumpulan Data</button>
-                        <button type="button" id="btnAkhirProfil" class="mutu-subnav-btn" onclick="switchSubMutuAkhir('akhirProfil', this)">📘 Profile Indikator</button>
-                        <button type="button" id="btnAkhirRaw" class="mutu-subnav-btn" onclick="switchSubMutuAkhir('akhirRaw', this)">📥 RAW Data</button>
-                        <button type="button" id="btnAkhirAgrasi" class="mutu-subnav-btn" onclick="switchSubMutuAkhir('akhirAgrasi', this)">🧮 Agrasi dan Tabulasi Data</button>
-                        <button type="button" id="btnAkhirRunCart" class="mutu-subnav-btn" onclick="switchSubMutuAkhir('akhirRunCart', this)">〰️ Run Cart</button>
-                        <button type="button" id="btnAkhirAnalisa" class="mutu-subnav-btn" onclick="switchSubMutuAkhir('akhirAnalisa', this)">🔎 Analisa Indikator Data</button>
-                        <button type="button" id="btnAkhirGrafik" class="mutu-subnav-btn" onclick="switchSubMutuAkhir('akhirGrafik', this)">📊 Grafik</button>
-                    </div>
-
-                    <!-- MODUL 1: RENCANA PENGUMPULAN DATA -->
-                    <div id="akhirRencana" class="mutu-akhir-subpage active">
-                        <div class="card">
-                            <div class="card-header">
-                                <h3>🗂️ Form & Rencana Pengumpulan Data Mutu (<span class="lbl-periode-mutu-akhir">November 2026</span>)</h3>
-                                <div class="header-actions">
-                                    <button type="button" class="btn-action-sm btn-teal-sm" onclick="simpanMutuAkhirKeFirebase(true)">💾 Simpan Rencana</button>
-                                    <button type="button" class="btn-action-sm btn-slate-sm" onclick="resetRencanaDefault()">↺ Muat Standar RS</button>
-                                    <button type="button" class="btn-excel" onclick="exportMutuAkhirExcel('Rencana_Pengumpulan_Data')">📊 Export Excel</button>
-                                    <button type="button" class="btn-action-sm btn-blue-sm" onclick="cetakLaporanRuangan()">🖨️ Cetak</button>
-                                </div>
-                            </div>
-
-                            <form id="formRencanaPengumpulan" onsubmit="simpanItemRencana(event)">
-                                <div class="form-grid">
-                                    <div class="form-group">
-                                        <label>Indikator Mutu (N1-N6, U1, P1-P3)</label>
-                                        <select id="rencanaIndikatorId" onchange="isiFormRencanaDariIndikator(this.value)" required></select>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Sumber Data</label>
-                                        <input type="text" id="rencanaSumberData" placeholder="Contoh: Rekam Medis, Sensus Harian, Form Observasi" required>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Metode / Instrumen Pengumpulan</label>
-                                        <input type="text" id="rencanaMetode" placeholder="Contoh: Observasi langsung & checklist harian" required>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Frekuensi & Periode</label>
-                                        <input type="text" id="rencanaFrekuensi" placeholder="Contoh: Harian (Rekap Bulanan & Triwulan)" required>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Penanggung Jawab / PIC</label>
-                                        <input type="text" id="rencanaPIC" placeholder="Contoh: Kepala Ruang & PIC Mutu Edelweis" required>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Target Capaian (%)</label>
-                                        <input type="number" step="0.1" min="0" max="100" id="rencanaTarget" placeholder="Contoh: 100 atau 0" required>
-                                    </div>
-                                </div>
-                                <div class="form-grid-2">
-                                    <div class="form-group">
-                                        <label>Dasar Pemikiran / Tujuan</label>
-                                        <textarea id="rencanaTujuan" placeholder="Tujuan pemantauan indikator di Ruang Edelweis..." required></textarea>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Kriteria Inklusi & Eksklusi</label>
-                                        <textarea id="rencanaKriteria" placeholder="Inklusi: ... | Eksklusi: ..." required></textarea>
-                                    </div>
-                                </div>
-                                <div class="btn-container">
-                                    <button type="submit" class="btn-action-sm btn-teal-sm" style="padding: 10px 18px;">✅ Perbarui Rencana Indikator Ini</button>
-                                </div>
-                            </form>
-                        </div>
-
-                        <div class="card">
-                            <div class="card-header">
-                                <h3>📋 Tabel Rencana Pengumpulan Data Ruang Edelweis</h3>
-                            </div>
-                            <div class="table-responsive">
-                                <table class="table-mutu-akhir" id="tabelRencanaPengumpulan">
-                                    <thead>
-                                        <tr>
-                                            <th class="center" width="45">Kode</th>
-                                            <th width="175">Indikator & Tujuan</th>
-                                            <th width="165">Kriteria Inklusi / Eksklusi</th>
-                                            <th width="135">Sumber Data</th>
-                                            <th width="145">Metode / Instrumen</th>
-                                            <th width="125">Frekuensi</th>
-                                            <th width="130">PIC</th>
-                                            <th class="center" width="75">Target</th>
-                                            <th class="center" width="75">Aksi</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="tbodyRencanaPengumpulan"></tbody>
-                                </table>
+                <!-- SUB-MENU 2: GRAFIK -->
+                <div id="subMutuGrafik" class="mutu-subpage">
+                    <div class="card" style="margin-bottom: 18px; padding: 14px 20px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                            <span style="font-size: 13px; font-weight: 700; color: #0f172a;">📈 Seluruh Grafik Indikator Mutu Ruang Edelweis</span>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <label style="font-size: 13px; font-weight: 600;">Model Grafik:</label>
+                                <select id="pilihanModelGrafik" class="filter-select" onchange="hitungTotalMutuHarian()">
+                                    <option value="line" selected>Garis (Line)</option>
+                                    <option value="bar">Batang (Bar)</option>
+                                    <option value="area">Area Berisi (Filled Area)</option>
+                                </select>
                             </div>
                         </div>
                     </div>
 
-                    <!-- MODUL 2: PROFILE INDIKATOR -->
-                    <div id="akhirProfil" class="mutu-akhir-subpage">
-                        <div class="card">
-                            <div class="card-header">
-                                <h3>📘 Kamus & Profile Indikator Mutu (<span class="lbl-periode-mutu-akhir">November 2026</span>)</h3>
-                                <div class="header-actions">
-                                    <button type="button" class="btn-action-sm btn-teal-sm" onclick="simpanMutuAkhirKeFirebase(true)">💾 Simpan Profile</button>
-                                    <button type="button" class="btn-action-sm btn-slate-sm" onclick="resetProfilDefault()">↺ Muat Profile Standar</button>
-                                    <button type="button" class="btn-excel" onclick="exportMutuAkhirExcel('Profile_Indikator')">📊 Export Excel</button>
-                                </div>
-                            </div>
-
-                            <form id="formProfileIndikator" onsubmit="simpanItemProfil(event)">
-                                <div class="form-grid">
-                                    <div class="form-group">
-                                        <label>Pilih Indikator</label>
-                                        <select id="profilIndikatorId" onchange="isiFormProfilDariIndikator(this.value)" required></select>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Kategori Indikator</label>
-                                        <input type="text" id="profilKategori" readonly required>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Standar / Target (%)</label>
-                                        <input type="number" step="0.1" min="0" max="100" id="profilTarget" required>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Frekuensi Pelaporan</label>
-                                        <input type="text" id="profilFrekuensi" placeholder="Contoh: Bulanan / Triwulan" required>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Penanggung Jawab</label>
-                                        <input type="text" id="profilPIC" placeholder="Nama PIC / Kepala Ruang" required>
-                                    </div>
-                                </div>
-                                <div class="form-grid-2">
-                                    <div class="form-group">
-                                        <label>Definisi Operasional</label>
-                                        <textarea id="profilDefinisi" placeholder="Definisi operasional indikator..." required></textarea>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Formula / Rumus Perhitungan (NUM & DENUM)</label>
-                                        <textarea id="profilFormula" placeholder="Rumus numerator dan denominator..." required></textarea>
-                                    </div>
-                                </div>
-                                <div class="btn-container">
-                                    <button type="submit" class="btn-action-sm btn-indigo-sm" style="padding: 10px 18px;">💾 Simpan Perubahan Profile Indikator</button>
-                                </div>
-                            </form>
-                        </div>
-
-                        <div class="card">
-                            <div class="card-header">
-                                <h3>📖 Daftar Profile Indikator Ruang Edelweis</h3>
-                            </div>
-                            <div class="table-responsive">
-                                <table class="table-mutu-akhir" id="tabelProfileIndikator">
-                                    <thead>
-                                        <tr>
-                                            <th class="center" width="50">Kode</th>
-                                            <th width="180">Judul Indikator</th>
-                                            <th class="center" width="110">Kategori</th>
-                                            <th width="210">Definisi Operasional</th>
-                                            <th width="210">Formula (NUM / DENUM)</th>
-                                            <th class="center" width="80">Target</th>
-                                            <th width="115">Frekuensi</th>
-                                            <th width="130">PJ</th>
-                                            <th class="center" width="70">Edit</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="tbodyProfileIndikator"></tbody>
-                                </table>
-                            </div>
-                        </div>
+                    <div class="section-title">📈 Grafik Indikator Nasional Mutu</div>
+                    <div class="card">
+                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">Rekap Hasil NUM Harian (6 Indikator Nasional Mutu: N1 - N6)</h3>
+                        <div class="chart-container-large"><canvas id="chartMutuNasionalNUM"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N1. Kepatuhan Identifikasi Pasien</h3>
+                        <div class="chart-container-large"><canvas id="chartMutuN1"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N2. Kepatuhan Hand Higiene</h3>
+                        <div class="chart-container-large"><canvas id="chartMutuN2"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N3. Teridentifikasinya Kejadian Dekubitus</h3>
+                        <div class="chart-container-large"><canvas id="chartMutuN3"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N4. Kesalahan Pemberian Obat</h3>
+                        <div class="chart-container-large"><canvas id="chartMutuN4"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N5. Kepatuhan Upaya Pencegahan Risiko Pasien Jatuh</h3>
+                        <div class="chart-container-large"><canvas id="chartMutuN5"></canvas></div>
+                    </div>
+                    <div class="card">
+                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N6. Kepuasan Pasien</h3>
+                        <div class="chart-container-large"><canvas id="chartMutuN6"></canvas></div>
                     </div>
 
-                    <!-- MODUL 3: RAW DATA -->
-                    <div id="akhirRaw" class="mutu-akhir-subpage">
-                        <div class="card">
-                            <div class="card-header">
-                                <h3>📥 Input & Kelola RAW Data Observasi Mutu (<span class="lbl-periode-mutu-akhir">November 2026</span>)</h3>
-                                <div class="header-actions">
-                                    <button type="button" class="btn-action-sm btn-blue-sm" onclick="tarikRawDataDariMutuHarian(true)">⚡ Tarik dari Mutu Harian</button>
-                                    <button type="button" class="btn-action-sm btn-indigo-sm" onclick="tarikRawDataDariDataPasien(true)">👥 Tarik dari Data Pasien</button>
-                                    <button type="button" class="btn-excel" onclick="exportMutuAkhirExcel('RAW_Data_Mutu')">📊 Export Excel</button>
-                                </div>
-                            </div>
-
-                            <form id="formRawData" onsubmit="simpanItemRawData(event)">
-                                <input type="hidden" id="rawEditIndex" value="-1">
-                                <div class="form-grid">
-                                    <div class="form-group">
-                                        <label>Tanggal Observasi</label>
-                                        <input type="date" id="rawTanggal" required>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>No RM / Kode Observasi</label>
-                                        <input type="text" id="rawNoRM" placeholder="Contoh: RM-10293 atau OBS-01" required>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Nama / Kode Pasien</label>
-                                        <input type="text" id="rawPasien" placeholder="Contoh: Tn. Ahmad / Pasien #1" required>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Indikator Mutu</label>
-                                        <select id="rawIndikatorId" required></select>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Nilai NUM / Kejadian</label>
-                                        <input type="number" min="0" id="rawNum" value="1" required>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Nilai DENUM / Sasaran</label>
-                                        <input type="number" min="0" id="rawDenum" value="1" required>
-                                    </div>
-                                    <div class="form-group" style="grid-column: span 2;">
-                                        <label>Keterangan / Catatan Observasi</label>
-                                        <input type="text" id="rawKeterangan" placeholder="Catatan hasil observasi / sumber data...">
-                                    </div>
-                                </div>
-                                <div class="btn-container">
-                                    <button type="submit" id="btnSimpanRaw" class="btn-action-sm btn-teal-sm" style="padding: 10px 18px;">➕ Tambah ke RAW Data</button>
-                                    <button type="button" id="btnBatalRaw" class="btn-action-sm btn-slate-sm" style="display: none; padding: 10px 14px;" onclick="batalEditRawData()">Batal Edit</button>
-                                </div>
-                            </form>
-                        </div>
-
-                        <div class="card">
-                            <div class="card-header">
-                                <h3>📄 Tabel RAW Data Periode Aktif (<span id="jumlahBarisRawData">0 baris</span>)</h3>
-                                <div class="header-actions">
-                                    <select id="filterRawIndikator" class="quick-filter-select" onchange="renderTabelRawData()">
-                                        <option value="ALL">Semua Indikator</option>
-                                    </select>
-                                    <div class="search-box">
-                                        <span class="search-icon">🔍</span>
-                                        <input type="text" id="cariRawData" placeholder="Cari RM, pasien, catatan..." onkeyup="renderTabelRawData()">
-                                    </div>
-                                    <button type="button" class="btn-action-sm btn-red-sm" onclick="hapusSemuaRawDataPeriode()">🗑️ Hapus Semua RAW Periode</button>
-                                </div>
-                            </div>
-                            <div class="table-responsive">
-                                <table class="table-mutu-akhir" id="tabelRawDataMutu">
-                                    <thead>
-                                        <tr>
-                                            <th class="center" width="40">No</th>
-                                            <th class="center" width="95">Tanggal</th>
-                                            <th width="105">No RM / ID</th>
-                                            <th width="140">Nama / Kode Pasien</th>
-                                            <th width="210">Indikator</th>
-                                            <th class="center" width="75">NUM</th>
-                                            <th class="center" width="80">DENUM</th>
-                                            <th width="190">Keterangan</th>
-                                            <th class="center" width="110">Aksi</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="tbodyRawDataMutu"></tbody>
-                                </table>
-                            </div>
-                        </div>
+                    <div class="section-title">📈 Grafik Indikator Mutu Unit</div>
+                    <div class="card">
+                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">U1. Kejadian Pulang Paksa</h3>
+                        <div class="chart-container-large"><canvas id="chartMutuU1"></canvas></div>
                     </div>
 
-                    <!-- MODUL 4: AGRASI DAN TABULASI DATA -->
-                    <div id="akhirAgrasi" class="mutu-akhir-subpage">
-                        <div class="card">
-                            <div class="card-header">
-                                <h3>🧮 Agrasi dan Tabulasi Data Indikator Mutu (<span class="lbl-periode-mutu-akhir">November 2026</span>)</h3>
-                                <div class="header-actions">
-                                    <select id="sumberAgrasiMode" class="quick-filter-select" onchange="renderAgrasiDanTabulasi()">
-                                        <option value="gabungan" selected>Sumber: RAW Data + Mutu Harian</option>
-                                        <option value="raw">Sumber: Khusus RAW Data Periode</option>
-                                        <option value="harian">Sumber: Khusus Mutu Harian Periode</option>
-                                    </select>
-                                    <button type="button" class="btn-action-sm btn-blue-sm" onclick="renderAgrasiDanTabulasi()">🔄 Hitung Ulang Agrasi</button>
-                                    <button type="button" class="btn-excel" onclick="exportMutuAkhirExcel('Agrasi_Tabulasi_Mutu')">📊 Export Excel</button>
-                                </div>
-                            </div>
-
-                            <div class="kesimpulan-summary-grid" id="ringkasanAgrasiCards"></div>
-
-                            <div class="table-responsive">
-                                <table class="table-mutu-akhir" id="tabelAgrasiMutu">
-                                    <thead>
-                                        <tr>
-                                            <th class="center" width="40">No</th>
-                                            <th class="center" width="55">Kode</th>
-                                            <th width="210">Nama Indikator</th>
-                                            <th class="center" width="100">Kategori</th>
-                                            <th class="center" width="75">Baris RAW</th>
-                                            <th class="center" width="80">Total NUM</th>
-                                            <th class="center" width="85">Total DENUM</th>
-                                            <th class="center" width="85">Capaian %</th>
-                                            <th class="center" width="80">Target %</th>
-                                            <th class="center" width="115">Status Capaian</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="tbodyAgrasiMutu"></tbody>
-                                </table>
-                            </div>
-                        </div>
-
-                        <div class="card">
-                            <div class="card-header">
-                                <h3>📑 Tabulasi Silang per Kategori Mutu</h3>
-                            </div>
-                            <div class="table-responsive">
-                                <table class="table-mutu-akhir" id="tabelTabulasiKategori">
-                                    <thead>
-                                        <tr>
-                                            <th>Kategori Mutu</th>
-                                            <th class="center">Jumlah Indikator</th>
-                                            <th class="center">Total NUM</th>
-                                            <th class="center">Total DENUM</th>
-                                            <th class="center">Rata-rata Capaian %</th>
-                                            <th class="center">Indikator Tercapai</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="tbodyTabulasiKategori"></tbody>
-                                </table>
-                            </div>
-                        </div>
+                    <div class="section-title">📈 Grafik Indikator Mutu Prioritas Rumah Sakit</div>
+                    <div class="card">
+                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">P1. Kepatuhan Identifikasi Pasien</h3>
+                        <div class="chart-container-large"><canvas id="chartMutuP1"></canvas></div>
                     </div>
-
-                    <!-- MODUL 5: RUN CART (RUN CHART) -->
-                    <div id="akhirRunCart" class="mutu-akhir-subpage">
-                        <div class="card">
-                            <div class="card-header">
-                                <h3>〰️ Run Cart (Run Chart) Tren Harian / Periode (<span class="lbl-periode-mutu-akhir">November 2026</span>)</h3>
-                                <div class="header-actions">
-                                    <select id="runCartIndikatorId" class="quick-filter-select" onchange="renderRunCart()">
-                                    </select>
-                                    <select id="runCartMetrik" class="quick-filter-select" onchange="renderRunCart()">
-                                        <option value="persen" selected>Metrik: Capaian (%)</option>
-                                        <option value="num">Metrik: Nilai NUM / Kejadian</option>
-                                    </select>
-                                    <button type="button" class="btn-action-sm btn-teal-sm" onclick="renderRunCart()">🔄 Refresh Run Cart</button>
-                                </div>
-                            </div>
-
-                            <div class="runcart-kpi-grid" id="runCartKpiBox"></div>
-
-                            <div class="chart-container-large" style="height: 330px;">
-                                <canvas id="chartRunCartMutu"></canvas>
-                            </div>
-
-                            <div class="kesimpulan-catatan-box" id="runCartInterpretasiBox">
-                                <h4>📌 Interpretasi Run Cart</h4>
-                                <ul id="runCartInterpretasiList">
-                                    <li>Memuat analisis run chart...</li>
-                                </ul>
-                            </div>
-                        </div>
+                    <div class="card">
+                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">P2. Meningkatkan Komunikasi Efektif dengan Metode SBAR dan TBAK yang Ditandatangani oleh Dokter 1x24 Jam</h3>
+                        <div class="chart-container-large"><canvas id="chartMutuP2"></canvas></div>
                     </div>
-
-                    <!-- MODUL 6: ANALISA INDIKATOR DATA -->
-                    <div id="akhirAnalisa" class="mutu-akhir-subpage">
-                        <div class="card">
-                            <div class="card-header">
-                                <h3>🔎 Lembar Analisa Indikator Data & Rencana Tindak Lanjut (<span class="lbl-periode-mutu-akhir">November 2026</span>)</h3>
-                                <div class="header-actions">
-                                    <button type="button" class="btn-action-sm btn-teal-sm" onclick="simpanMutuAkhirKeFirebase(true)">💾 Simpan Semua Analisa</button>
-                                    <button type="button" class="btn-excel" onclick="exportMutuAkhirExcel('Analisa_Indikator_Mutu')">📊 Export Excel</button>
-                                </div>
-                            </div>
-
-                            <form id="formAnalisaIndikator" onsubmit="simpanItemAnalisa(event)">
-                                <div class="form-grid">
-                                    <div class="form-group">
-                                        <label>Pilih Indikator</label>
-                                        <select id="analisaIndikatorId" onchange="isiFormAnalisaDariIndikator(this.value)" required></select>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Capaian Aktual (%)</label>
-                                        <input type="text" id="analisaCapaianAktual" readonly>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Target (%)</label>
-                                        <input type="text" id="analisaTargetNilai" readonly>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>PIC Tindak Lanjut</label>
-                                        <input type="text" id="analisaPIC" placeholder="Nama penanggung jawab RTL" required>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Batas Waktu (Due Date)</label>
-                                        <input type="date" id="analisaBatasWaktu">
-                                    </div>
-                                </div>
-                                <div class="form-grid-2">
-                                    <div class="form-group">
-                                        <label>Identifikasi Masalah / Gap Capaian</label>
-                                        <textarea id="analisaMasalah" placeholder="Uraikan gap atau temuan pada periode berjalan..." required></textarea>
-                                    </div>
-                                    <div class="form-group">
-                                        <label>Root Cause / Analisis Penyebab</label>
-                                        <textarea id="analisaPenyebab" placeholder="Analisis akar penyebab masalah (SDM, metode, sarana, alur)..." required></textarea>
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <label>Rencana Tindak Lanjut (RTL) & Perbaikan</label>
-                                    <textarea id="analisaRTL" placeholder="Langkah perbaikan konkret dan jadwal evaluasi berikutnya..." required></textarea>
-                                </div>
-                                <div class="btn-container">
-                                    <button type="submit" class="btn-action-sm btn-teal-sm" style="padding: 10px 18px;">💾 Simpan Analisa Indikator Ini</button>
-                                </div>
-                            </form>
-                        </div>
-
-                        <div class="card">
-                            <div class="card-header">
-                                <h3>📋 Rekap Analisa & Rencana Tindak Lanjut (RTL)</h3>
-                            </div>
-                            <div class="table-responsive">
-                                <table class="table-mutu-akhir" id="tabelAnalisaMutu">
-                                    <thead>
-                                        <tr>
-                                            <th class="center" width="50">Kode</th>
-                                            <th width="165">Indikator</th>
-                                            <th class="center" width="80">Capaian</th>
-                                            <th class="center" width="75">Target</th>
-                                            <th width="175">Masalah / Gap</th>
-                                            <th width="175">Root Cause</th>
-                                            <th width="185">Rencana Tindak Lanjut (RTL)</th>
-                                            <th width="120">PIC & Batas</th>
-                                            <th class="center" width="70">Edit</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="tbodyAnalisaMutu"></tbody>
-                                </table>
-                            </div>
-                        </div>
+                    <div class="card">
+                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">P3. Kepatuhan Upaya Resiko Pasien Jatuh</h3>
+                        <div class="chart-container-large"><canvas id="chartMutuP3"></canvas></div>
                     </div>
+                </div>
 
-                    <!-- MODUL 7: GRAFIK MUTU AKHIR -->
-                    <div id="akhirGrafik" class="mutu-akhir-subpage">
-                        <div class="card" style="margin-bottom: 18px; padding: 14px 20px;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-                                <span style="font-size: 13px; font-weight: 700; color: #0f172a;">📊 Grafik Komparasi & Performa Mutu Akhir (<span class="lbl-periode-mutu-akhir">November 2026</span>)</span>
-                                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                    <label style="font-size: 12.5px; font-weight: 600;">Tipe Grafik:</label>
-                                    <select id="modelGrafikMutuAkhir" class="filter-select" onchange="renderGrafikMutuAkhir()">
-                                        <option value="bar" selected>Batang (Bar)</option>
-                                        <option value="line">Garis (Line)</option>
-                                    </select>
-                                    <button type="button" class="btn-action-sm btn-teal-sm" onclick="renderGrafikMutuAkhir()">🔄 Refresh Grafik</button>
+                <!-- SUB-MENU 3: KESIMPULAN -->
+                <div id="subMutuKesimpulan" class="mutu-subpage">
+                    <div class="kesimpulan-sheet-card">
+                        <div class="kesimpulan-sheet-judul">
+                            GRAFIK KESIMPULAN - <span id="lblPeriodeKesimpulanMutu">NOVEMBER 2026</span>
+                        </div>
+
+                        <!-- 1. INDIKATOR MUTU NASIONAL -->
+                        <div class="kesimpulan-block">
+                            <div class="kesimpulan-split-grid">
+                                <div class="table-responsive">
+                                    <table class="table-kesimpulan-excel">
+                                        <thead>
+                                            <tr class="kes-section-row">
+                                                <th colspan="5">INDIKATOR MUTU NASIONAL</th>
+                                            </tr>
+                                            <tr>
+                                                <th width="36">No</th>
+                                                <th style="text-align: left;">Indikator</th>
+                                                <th colspan="2">Total</th>
+                                                <th width="66">Persentase</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tbodyKesimpulanNasional"></tbody>
+                                    </table>
+                                </div>
+                                <div class="kesimpulan-chart-panel">
+                                    <div class="kesimpulan-chart-title">GRAFIK INDIKATOR MUTU NASIONAL</div>
+                                    <div class="kesimpulan-chart-canvas-wrap">
+                                        <canvas id="chartKesimpulanNasional"></canvas>
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="analytics-grid">
-                            <div class="card">
-                                <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">Capaian (%) vs Target (%) Seluruh Indikator</h3>
-                                <div class="chart-container-large">
-                                    <canvas id="chartAkhirKomparasiSemua"></canvas>
+                        <!-- 2. INDIKATOR MUTU PRIORITAS RUMAH SAKIT -->
+                        <div class="kesimpulan-block">
+                            <div class="kesimpulan-split-grid">
+                                <div class="table-responsive">
+                                    <table class="table-kesimpulan-excel">
+                                        <thead>
+                                            <tr class="kes-section-row">
+                                                <th colspan="5">INDIKATOR MUTU PRIORITAS RUMAH SAKIT</th>
+                                            </tr>
+                                            <tr>
+                                                <th width="36">No</th>
+                                                <th style="text-align: left;">Indikator</th>
+                                                <th colspan="2">Total</th>
+                                                <th width="66">Persentase</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tbodyKesimpulanPrioritas"></tbody>
+                                    </table>
                                 </div>
-                            </div>
-                            <div class="card">
-                                <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">Rata-rata Capaian (%) per Kategori Mutu</h3>
-                                <div class="chart-container-large">
-                                    <canvas id="chartAkhirPerKategori"></canvas>
+                                <div class="kesimpulan-chart-panel">
+                                    <div class="kesimpulan-chart-title">GRAFIK INDIKATOR MUTU PRIORITAS RS</div>
+                                    <div class="kesimpulan-chart-canvas-wrap">
+                                        <canvas id="chartKesimpulanPrioritas"></canvas>
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="card">
-                            <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">Perbandingan Capaian (%) Indikator Nasional, Prioritas RS & Unit</h3>
-                            <div class="chart-container-large" style="height: 320px;">
-                                <canvas id="chartAkhirDetailKelompok"></canvas>
+                        <!-- 3. INDIKATOR MUTU UNIT -->
+                        <div class="kesimpulan-block">
+                            <div class="kesimpulan-split-grid">
+                                <div class="table-responsive">
+                                    <table class="table-kesimpulan-excel">
+                                        <thead>
+                                            <tr class="kes-section-row">
+                                                <th colspan="5">INDIKATOR MUTU UNIT</th>
+                                            </tr>
+                                            <tr>
+                                                <th width="36">No</th>
+                                                <th style="text-align: left;">Indikator</th>
+                                                <th colspan="2">Total</th>
+                                                <th width="66">Persentase</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tbodyKesimpulanUnit"></tbody>
+                                    </table>
+                                </div>
+                                <div class="kesimpulan-chart-panel">
+                                    <div class="kesimpulan-chart-title">GRAFIK INDIKATOR MUTU UNIT</div>
+                                    <div class="kesimpulan-chart-canvas-wrap">
+                                        <canvas id="chartKesimpulanUnit"></canvas>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -2744,10 +2076,7 @@
         let barisSedangDiedit = null;
         const KAPASITAS_TT = 32;
         let isInitialLoadDone = false;
-
-        let bagianMutuAktif = 'mutuAwal';
         let subMutuAktif = 'subMutuData';
-        let subMutuAkhirAktif = 'akhirRencana';
 
         let chartBayarInstance = null;
         let chartDiagnosaInstance = null;
@@ -2791,1155 +2120,6 @@
             ["Wulan Sondari, A.Md.Kep", "Iis Aisyah, A.Md.Kep"]
         ];
 
-        // --- STATE DATA MUTU AKHIR PER PERIODE ---
-        let stateMutuAkhir = {
-            rencana: {},
-            profil: {},
-            rawData: [],
-            analisa: {}
-        };
-
-        function getKategoriLabelIndikator(id) {
-            if (daftarIndikatorNasional.some(x => x.id === id)) return 'Nasional';
-            if (daftarIndikatorUnit.some(x => x.id === id)) return 'Unit';
-            return 'Prioritas RS';
-        }
-
-        function buatRencanaDefault() {
-            const map = {};
-            semuaIndikatorMutu.forEach(ind => {
-                const isKejadian = ind.tipe === 'kejadian';
-                map[ind.id] = {
-                    indikatorId: ind.id,
-                    tujuan: isKejadian
-                        ? `Menekan dan memantau kejadian ${ind.nama.toLowerCase()} di Ruang Edelweis secara akurat.`
-                        : `Meningkatkan dan memastikan tercapainya ${ind.nama.toLowerCase()} di Ruang Edelweis.`,
-                    kriteria: isKejadian
-                        ? 'Inklusi: Seluruh pasien rawat inap di Ruang Edelweis yang terpantau selama periode. Eksklusi: Pasien yang sudah tercatat kejadian pada kasus berulang yang sama.'
-                        : 'Inklusi: Seluruh pasien rawat inap/tindakan sesuai standar di Ruang Edelweis. Eksklusi: Pasien dengan kondisi kontraindikasi medis terdokumentasi.',
-                    sumberData: 'Sensus Harian Pasien, Rekam Medis & Form Observasi Ruangan',
-                    metode: 'Observasi langsung harian & rekapitulasi petugas ruangan',
-                    frekuensi: 'Harian (Rekap Bulanan & Triwulan)',
-                    pic: 'Kepala Ruang Edelweis & PIC Mutu',
-                    target: isKejadian ? 100 : 100
-                };
-            });
-            return map;
-        }
-
-        function buatProfilDefault() {
-            const map = {};
-            semuaIndikatorMutu.forEach(ind => {
-                const kat = getKategoriLabelIndikator(ind.id);
-                const isKejadian = ind.tipe === 'kejadian';
-                map[ind.id] = {
-                    indikatorId: ind.id,
-                    nama: ind.nama,
-                    kategori: kat,
-                    definisi: isKejadian
-                        ? `Pemantauan indikator ${ind.nama} pada pasien rawat inap di Ruang Edelweis RSD Sidawangi.`
-                        : `Tingkat kepatuhan/capaian indikator ${ind.nama} sesuai standar pelayanan Ruang Edelweis RSD Sidawangi.`,
-                    formula: isKejadian
-                        ? '((DENUM - NUM) / DENUM) x 100% (NUM = jumlah kejadian, DENUM = jumlah sasaran/pasien)'
-                        : '(NUM / DENUM) x 100% (NUM = jumlah tercapai/patuh, DENUM = jumlah sasaran/observasi)',
-                    target: 100,
-                    frekuensi: 'Bulanan & Triwulan',
-                    pic: 'Sinem, S.Kep.Ners (Kepala Ruang)'
-                };
-            });
-            return map;
-        }
-
-        function buatAnalisaDefault() {
-            const map = {};
-            semuaIndikatorMutu.forEach(ind => {
-                map[ind.id] = {
-                    indikatorId: ind.id,
-                    masalah: '',
-                    penyebab: '',
-                    rtl: '',
-                    pic: 'Kepala Ruang & Tim Mutu Edelweis',
-                    batasWaktu: ''
-                };
-            });
-            return map;
-        }
-
-        function normalisasiStateMutuAkhir(rawObj) {
-            const defRencana = buatRencanaDefault();
-            const defProfil = buatProfilDefault();
-            const defAnalisa = buatAnalisaDefault();
-
-            const rencanaOut = {};
-            const profilOut = {};
-            const analisaOut = {};
-
-            semuaIndikatorMutu.forEach(ind => {
-                rencanaOut[ind.id] = Object.assign({}, defRencana[ind.id], (rawObj && rawObj.rencana && rawObj.rencana[ind.id]) || {});
-                profilOut[ind.id] = Object.assign({}, defProfil[ind.id], (rawObj && rawObj.profil && rawObj.profil[ind.id]) || {});
-                analisaOut[ind.id] = Object.assign({}, defAnalisa[ind.id], (rawObj && rawObj.analisa && rawObj.analisa[ind.id]) || {});
-            });
-
-            let rawList = [];
-            if (rawObj && Array.isArray(rawObj.rawData)) {
-                rawList = rawObj.rawData;
-            } else if (rawObj && rawObj.rawData && typeof rawObj.rawData === 'object') {
-                rawList = Object.values(rawObj.rawData);
-            }
-
-            return {
-                rencana: rencanaOut,
-                profil: profilOut,
-                rawData: rawList,
-                analisa: analisaOut
-            };
-        }
-
-        function populateSelectIndikatorMutuAkhir() {
-            const selectIds = ['rencanaIndikatorId', 'profilIndikatorId', 'rawIndikatorId', 'analisaIndikatorId', 'runCartIndikatorId'];
-            selectIds.forEach(selId => {
-                const el = document.getElementById(selId);
-                if (!el) return;
-                const prevVal = el.value;
-                el.innerHTML = semuaIndikatorMutu.map(ind =>
-                    `<option value="${ind.id}">${ind.id} - ${ind.nama}</option>`
-                ).join('');
-                if (prevVal && semuaIndikatorMutu.some(x => x.id === prevVal)) {
-                    el.value = prevVal;
-                }
-            });
-
-            const filterRawSel = document.getElementById('filterRawIndikator');
-            if (filterRawSel) {
-                const prevFilter = filterRawSel.value || 'ALL';
-                filterRawSel.innerHTML = `<option value="ALL">Semua Indikator</option>` +
-                    semuaIndikatorMutu.map(ind => `<option value="${ind.id}">${ind.id} - ${ind.nama}</option>`).join('');
-                filterRawSel.value = prevFilter;
-            }
-        }
-
-        function updateLabelPeriodeMutuAkhir() {
-            const teks = document.getElementById('lblPeriodeMutu') ? document.getElementById('lblPeriodeMutu').textContent : 'November 2026';
-            document.querySelectorAll('.lbl-periode-mutu-akhir').forEach(el => {
-                el.textContent = teks;
-            });
-        }
-
-        function switchBagianMutu(bagian, btnEl) {
-            bagianMutuAktif = bagian;
-
-            document.querySelectorAll('.mutu-main-card').forEach(c => c.classList.remove('active'));
-            document.querySelectorAll('.mutu-bagian-panel').forEach(p => p.classList.remove('active'));
-
-            if (btnEl) btnEl.classList.add('active');
-
-            if (bagian === 'mutuAkhir') {
-                document.getElementById('panelMutuAkhir').classList.add('active');
-                muatDataMutuAkhirDariFirebase(() => {
-                    renderSemuaModulMutuAkhir();
-                });
-            } else {
-                document.getElementById('panelMutuAwal').classList.add('active');
-                hitungTotalMutuHarian();
-            }
-        }
-
-        function switchSubMutuAkhir(subId, btn) {
-            subMutuAkhirAktif = subId;
-            document.querySelectorAll('.mutu-akhir-subpage').forEach(sec => sec.classList.remove('active'));
-            document.querySelectorAll('#panelMutuAkhir .mutu-subnav-btn').forEach(b => b.classList.remove('active'));
-
-            const target = document.getElementById(subId);
-            if (target) target.classList.add('active');
-            if (btn) btn.classList.add('active');
-
-            setTimeout(() => {
-                renderModulMutuAkhirTertentu(subId);
-            }, 50);
-        }
-
-        function renderModulMutuAkhirTertentu(subId) {
-            updateLabelPeriodeMutuAkhir();
-            if (subId === 'akhirRencana') {
-                renderTabelRencana();
-                isiFormRencanaDariIndikator(document.getElementById('rencanaIndikatorId').value || 'N1');
-            } else if (subId === 'akhirProfil') {
-                renderTabelProfil();
-                isiFormProfilDariIndikator(document.getElementById('profilIndikatorId').value || 'N1');
-            } else if (subId === 'akhirRaw') {
-                renderTabelRawData();
-            } else if (subId === 'akhirAgrasi') {
-                renderAgrasiDanTabulasi();
-            } else if (subId === 'akhirRunCart') {
-                renderRunCart();
-            } else if (subId === 'akhirAnalisa') {
-                renderTabelAnalisa();
-                isiFormAnalisaDariIndikator(document.getElementById('analisaIndikatorId').value || 'N1');
-            } else if (subId === 'akhirGrafik') {
-                renderGrafikMutuAkhir();
-            }
-        }
-
-        function renderSemuaModulMutuAkhir() {
-            updateLabelPeriodeMutuAkhir();
-            renderTabelRencana();
-            renderTabelProfil();
-            renderTabelRawData();
-            renderAgrasiDanTabulasi();
-            renderRunCart();
-            renderTabelAnalisa();
-            renderGrafikMutuAkhir();
-        }
-
-        function simpanMutuAkhirKeFirebase(tampilkanNotif = false) {
-            const { bulanVal, tahunVal } = getPeriodeMutuAktif();
-            const keyPeriode = `${tahunVal}_Bulan_${bulanVal}`;
-
-            const payload = normalisasiStateMutuAkhir(stateMutuAkhir);
-            stateMutuAkhir = payload;
-
-            const badgeEl = document.getElementById('statusSyncMutuAkhir');
-            if (badgeEl) badgeEl.textContent = `☁️ Menyimpan ke mutuAkhirEdelweis/${keyPeriode}...`;
-
-            database.ref(`mutuAkhirEdelweis/${keyPeriode}`).set(payload).then(() => {
-                if (badgeEl) badgeEl.textContent = `☁️ Tersimpan di mutuAkhirEdelweis/${keyPeriode}`;
-                if (tampilkanNotif) {
-                    alert(`Data Mutu Akhir periode ${keyPeriode.replace('_', ' ')} berhasil disimpan ke Firebase!`);
-                }
-            }).catch(() => {
-                if (badgeEl) badgeEl.textContent = `⚠️ Gagal simpan ke Firebase`;
-            });
-        }
-
-        function muatDataMutuAkhirDariFirebase(callback = null) {
-            const { bulanVal, tahunVal } = getPeriodeMutuAktif();
-            const keyPeriode = `${tahunVal}_Bulan_${bulanVal}`;
-            const badgeEl = document.getElementById('statusSyncMutuAkhir');
-
-            database.ref(`mutuAkhirEdelweis/${keyPeriode}`).once('value', (snap) => {
-                const val = snap.val();
-                if (val) {
-                    stateMutuAkhir = normalisasiStateMutuAkhir(val);
-                    if (badgeEl) badgeEl.textContent = `☁️ Terhubung: mutuAkhirEdelweis/${keyPeriode}`;
-                } else {
-                    stateMutuAkhir = normalisasiStateMutuAkhir(null);
-                    if (badgeEl) badgeEl.textContent = `☁️ Periode Baru: mutuAkhirEdelweis/${keyPeriode}`;
-                }
-                if (typeof callback === 'function') callback();
-            }).catch(() => {
-                stateMutuAkhir = normalisasiStateMutuAkhir(null);
-                if (typeof callback === 'function') callback();
-            });
-        }
-
-        // --- RENCANA PENGUMPULAN DATA ---
-        function isiFormRencanaDariIndikator(indId) {
-            const item = stateMutuAkhir.rencana[indId] || buatRencanaDefault()[indId];
-            document.getElementById('rencanaIndikatorId').value = indId;
-            document.getElementById('rencanaTujuan').value = item.tujuan || '';
-            document.getElementById('rencanaKriteria').value = item.kriteria || '';
-            document.getElementById('rencanaSumberData').value = item.sumberData || '';
-            document.getElementById('rencanaMetode').value = item.metode || '';
-            document.getElementById('rencanaFrekuensi').value = item.frekuensi || '';
-            document.getElementById('rencanaPIC').value = item.pic || '';
-            document.getElementById('rencanaTarget').value = item.target !== undefined ? item.target : 100;
-        }
-
-        function simpanItemRencana(event) {
-            event.preventDefault();
-            const indId = document.getElementById('rencanaIndikatorId').value;
-            stateMutuAkhir.rencana[indId] = {
-                indikatorId: indId,
-                tujuan: document.getElementById('rencanaTujuan').value.trim(),
-                kriteria: document.getElementById('rencanaKriteria').value.trim(),
-                sumberData: document.getElementById('rencanaSumberData').value.trim(),
-                metode: document.getElementById('rencanaMetode').value.trim(),
-                frekuensi: document.getElementById('rencanaFrekuensi').value.trim(),
-                pic: document.getElementById('rencanaPIC').value.trim(),
-                target: parseFloat(document.getElementById('rencanaTarget').value) || 0
-            };
-            renderTabelRencana();
-            simpanMutuAkhirKeFirebase(true);
-        }
-
-        function resetRencanaDefault() {
-            if (confirm('Muat ulang rencana pengumpulan data standar untuk seluruh indikator?')) {
-                stateMutuAkhir.rencana = buatRencanaDefault();
-                renderTabelRencana();
-                isiFormRencanaDariIndikator(document.getElementById('rencanaIndikatorId').value || 'N1');
-                simpanMutuAkhirKeFirebase(true);
-            }
-        }
-
-        function renderTabelRencana() {
-            const tbody = document.getElementById('tbodyRencanaPengumpulan');
-            if (!tbody) return;
-
-            tbody.innerHTML = semuaIndikatorMutu.map(ind => {
-                const r = stateMutuAkhir.rencana[ind.id] || buatRencanaDefault()[ind.id];
-                return `
-                    <tr>
-                        <td class="center"><strong>${ind.id}</strong></td>
-                        <td><strong>${ind.nama}</strong><br><small style="color:#475569;">${r.tujuan}</small></td>
-                        <td><small>${r.kriteria}</small></td>
-                        <td>${r.sumberData}</td>
-                        <td>${r.metode}</td>
-                        <td>${r.frekuensi}</td>
-                        <td>${r.pic}</td>
-                        <td class="center"><span class="badge badge-info">${r.target}%</span></td>
-                        <td class="center">
-                            <button type="button" class="btn-action-sm btn-blue-sm" style="padding:4px 8px; font-size:11px;" onclick="editRencanaBaris('${ind.id}')">Edit</button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function editRencanaBaris(indId) {
-            isiFormRencanaDariIndikator(indId);
-            document.getElementById('formRencanaPengumpulan').scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-
-        // --- PROFILE INDIKATOR ---
-        function isiFormProfilDariIndikator(indId) {
-            const indMeta = semuaIndikatorMutu.find(x => x.id === indId) || semuaIndikatorMutu[0];
-            const p = stateMutuAkhir.profil[indId] || buatProfilDefault()[indId];
-            document.getElementById('profilIndikatorId').value = indId;
-            document.getElementById('profilKategori').value = p.kategori || getKategoriLabelIndikator(indId);
-            document.getElementById('profilTarget').value = p.target !== undefined ? p.target : 100;
-            document.getElementById('profilFrekuensi').value = p.frekuensi || 'Bulanan & Triwulan';
-            document.getElementById('profilPIC').value = p.pic || indMeta.nama;
-            document.getElementById('profilDefinisi').value = p.definisi || '';
-            document.getElementById('profilFormula').value = p.formula || '';
-        }
-
-        function simpanItemProfil(event) {
-            event.preventDefault();
-            const indId = document.getElementById('profilIndikatorId').value;
-            const indMeta = semuaIndikatorMutu.find(x => x.id === indId);
-            stateMutuAkhir.profil[indId] = {
-                indikatorId: indId,
-                nama: indMeta ? indMeta.nama : indId,
-                kategori: getKategoriLabelIndikator(indId),
-                definisi: document.getElementById('profilDefinisi').value.trim(),
-                formula: document.getElementById('profilFormula').value.trim(),
-                target: parseFloat(document.getElementById('profilTarget').value) || 0,
-                frekuensi: document.getElementById('profilFrekuensi').value.trim(),
-                pic: document.getElementById('profilPIC').value.trim()
-            };
-            renderTabelProfil();
-            renderAgrasiDanTabulasi();
-            renderGrafikMutuAkhir();
-            simpanMutuAkhirKeFirebase(true);
-        }
-
-        function resetProfilDefault() {
-            if (confirm('Kembalikan kamus Profile Indikator ke pengaturan standar?')) {
-                stateMutuAkhir.profil = buatProfilDefault();
-                renderTabelProfil();
-                isiFormProfilDariIndikator(document.getElementById('profilIndikatorId').value || 'N1');
-                simpanMutuAkhirKeFirebase(true);
-            }
-        }
-
-        function renderTabelProfil() {
-            const tbody = document.getElementById('tbodyProfileIndikator');
-            if (!tbody) return;
-
-            tbody.innerHTML = semuaIndikatorMutu.map(ind => {
-                const p = stateMutuAkhir.profil[ind.id] || buatProfilDefault()[ind.id];
-                const badgeCls = p.kategori === 'Nasional' ? 'badge-info' : (p.kategori === 'Unit' ? 'badge-warning' : 'badge-purple');
-                return `
-                    <tr>
-                        <td class="center"><strong>${ind.id}</strong></td>
-                        <td><strong>${ind.nama}</strong></td>
-                        <td class="center"><span class="badge ${badgeCls}">${p.kategori}</span></td>
-                        <td><small>${p.definisi}</small></td>
-                        <td><small><code>${p.formula}</code></small></td>
-                        <td class="center"><strong>${p.target}%</strong></td>
-                        <td>${p.frekuensi}</td>
-                        <td>${p.pic}</td>
-                        <td class="center">
-                            <button type="button" class="btn-action-sm btn-indigo-sm" style="padding:4px 8px; font-size:11px;" onclick="editProfilBaris('${ind.id}')">Edit</button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function editProfilBaris(indId) {
-            isiFormProfilDariIndikator(indId);
-            document.getElementById('formProfileIndikator').scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-
-        // --- RAW DATA ---
-        function simpanItemRawData(event) {
-            event.preventDefault();
-            const editIdx = parseInt(document.getElementById('rawEditIndex').value, 10);
-            const item = {
-                tanggal: document.getElementById('rawTanggal').value,
-                noRM: document.getElementById('rawNoRM').value.trim(),
-                pasien: document.getElementById('rawPasien').value.trim(),
-                indikatorId: document.getElementById('rawIndikatorId').value,
-                num: parseFloat(document.getElementById('rawNum').value) || 0,
-                denum: parseFloat(document.getElementById('rawDenum').value) || 0,
-                keterangan: document.getElementById('rawKeterangan').value.trim() || '-'
-            };
-
-            if (!Array.isArray(stateMutuAkhir.rawData)) {
-                stateMutuAkhir.rawData = [];
-            }
-
-            if (editIdx >= 0 && editIdx < stateMutuAkhir.rawData.length) {
-                stateMutuAkhir.rawData[editIdx] = item;
-            } else {
-                stateMutuAkhir.rawData.push(item);
-            }
-
-            batalEditRawData();
-            renderTabelRawData();
-            renderAgrasiDanTabulasi();
-            renderRunCart();
-            renderGrafikMutuAkhir();
-            simpanMutuAkhirKeFirebase(false);
-        }
-
-        function editRawDataBaris(idx) {
-            const item = stateMutuAkhir.rawData[idx];
-            if (!item) return;
-            document.getElementById('rawEditIndex').value = idx;
-            document.getElementById('rawTanggal').value = item.tanggal || '';
-            document.getElementById('rawNoRM').value = item.noRM || '';
-            document.getElementById('rawPasien').value = item.pasien || '';
-            document.getElementById('rawIndikatorId').value = item.indikatorId || 'N1';
-            document.getElementById('rawNum').value = item.num || 0;
-            document.getElementById('rawDenum').value = item.denum || 0;
-            document.getElementById('rawKeterangan').value = item.keterangan === '-' ? '' : (item.keterangan || '');
-
-            document.getElementById('btnSimpanRaw').textContent = '💾 Perbarui RAW Data';
-            document.getElementById('btnBatalRaw').style.display = 'inline-flex';
-            document.getElementById('formRawData').scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-
-        function batalEditRawData() {
-            document.getElementById('rawEditIndex').value = '-1';
-            document.getElementById('formRawData').reset();
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById('rawTanggal').value = today;
-            document.getElementById('rawNum').value = '1';
-            document.getElementById('rawDenum').value = '1';
-            document.getElementById('btnSimpanRaw').textContent = '➕ Tambah ke RAW Data';
-            document.getElementById('btnBatalRaw').style.display = 'none';
-        }
-
-        function hapusRawDataBaris(idx) {
-            if (!confirm('Hapus baris RAW Data ini?')) return;
-            stateMutuAkhir.rawData.splice(idx, 1);
-            renderTabelRawData();
-            renderAgrasiDanTabulasi();
-            renderRunCart();
-            renderGrafikMutuAkhir();
-            simpanMutuAkhirKeFirebase(false);
-        }
-
-        function hapusSemuaRawDataPeriode() {
-            if (!confirm('Hapus seluruh baris RAW Data pada periode aktif ini?')) return;
-            stateMutuAkhir.rawData = [];
-            renderTabelRawData();
-            renderAgrasiDanTabulasi();
-            renderRunCart();
-            renderGrafikMutuAkhir();
-            simpanMutuAkhirKeFirebase(true);
-        }
-
-        function tarikRawDataDariMutuHarian(tampilkanNotif = false) {
-            const { bulanVal, tahunVal } = getPeriodeMutuAktif();
-            const jmlHari = new Date(tahunVal, bulanVal, 0).getDate();
-            const hasilTarik = [];
-
-            for (let d = 1; d <= jmlHari; d++) {
-                const tglStr = `${tahunVal}-${String(bulanVal).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                semuaIndikatorMutu.forEach(ind => {
-                    const inpNum = document.getElementById(`mutu-${ind.id}-${d}-NUM`);
-                    const inpDen = document.getElementById(`mutu-${ind.id}-${d}-DENUM`);
-                    const vNum = parseFloat(inpNum ? inpNum.value : 0) || 0;
-                    const vDen = parseFloat(inpDen ? inpDen.value : 0) || 0;
-                    if (vNum > 0 || vDen > 0) {
-                        hasilTarik.push({
-                            tanggal: tglStr,
-                            noRM: `REKAP-T${d}`,
-                            pasien: `Sensus Harian Tgl ${d}`,
-                            indikatorId: ind.id,
-                            num: vNum,
-                            denum: vDen,
-                            keterangan: 'Ditarik otomatis dari tabel Mutu Harian'
-                        });
-                    }
-                });
-            }
-
-            stateMutuAkhir.rawData = hasilTarik;
-            renderTabelRawData();
-            renderAgrasiDanTabulasi();
-            renderRunCart();
-            renderGrafikMutuAkhir();
-            simpanMutuAkhirKeFirebase(false);
-
-            if (tampilkanNotif) {
-                alert(`Berhasil menarik ${hasilTarik.length} baris RAW Data dari Mutu Harian!`);
-            }
-        }
-
-        function tarikRawDataDariDataPasien(tampilkanNotif = false) {
-            const rows = document.querySelectorAll('#tabelPasienBody tr');
-            const hasilPasien = [];
-
-            rows.forEach((row, i) => {
-                if (row.getAttribute('data-inperiode') !== 'true') return;
-                const nama = row.cells[1].textContent.replace(/⚠️.*$/, '').trim();
-                const rm = row.cells[2].textContent.trim();
-                const tglMasukDMY = row.cells[5].textContent.trim();
-                const tglISO = konversiKeYYYYMMDD(tglMasukDMY) || new Date().toISOString().split('T')[0];
-                const statusKeluar = row.cells[10].textContent.trim();
-
-                ['N1', 'N2', 'P1', 'P3'].forEach(kodeInd => {
-                    hasilPasien.push({
-                        tanggal: tglISO,
-                        noRM: rm || `RM-${i + 1}`,
-                        pasien: nama,
-                        indikatorId: kodeInd,
-                        num: 1,
-                        denum: 1,
-                        keterangan: `Observasi pasien rawat inap (${statusKeluar})`
-                    });
-                });
-
-                if (statusKeluar === 'Pulang Paksa') {
-                    hasilPasien.push({
-                        tanggal: tglISO,
-                        noRM: rm || `RM-${i + 1}`,
-                        pasien: nama,
-                        indikatorId: 'U1',
-                        num: 1,
-                        denum: 1,
-                        keterangan: 'Tercatat Pulang Paksa pada data pasien'
-                    });
-                }
-            });
-
-            if (hasilPasien.length === 0) {
-                if (tampilkanNotif) alert('Tidak ada data pasien pada periode aktif untuk ditarik.');
-                return;
-            }
-
-            stateMutuAkhir.rawData = stateMutuAkhir.rawData.concat(hasilPasien);
-            renderTabelRawData();
-            renderAgrasiDanTabulasi();
-            renderRunCart();
-            renderGrafikMutuAkhir();
-            simpanMutuAkhirKeFirebase(false);
-
-            if (tampilkanNotif) {
-                alert(`Berhasil menambahkan ${hasilPasien.length} baris observasi dari Data Pasien ke RAW Data!`);
-            }
-        }
-
-        function renderTabelRawData() {
-            const tbody = document.getElementById('tbodyRawDataMutu');
-            const badgeCount = document.getElementById('jumlahBarisRawData');
-            if (!tbody) return;
-
-            const list = Array.isArray(stateMutuAkhir.rawData) ? stateMutuAkhir.rawData : [];
-            const filterInd = document.getElementById('filterRawIndikator') ? document.getElementById('filterRawIndikator').value : 'ALL';
-            const cari = (document.getElementById('cariRawData') ? document.getElementById('cariRawData').value : '').toLowerCase().trim();
-
-            const filtered = list
-                .map((item, originalIdx) => ({ item, originalIdx }))
-                .filter(({ item }) => {
-                    const cocokInd = filterInd === 'ALL' || item.indikatorId === filterInd;
-                    const indObj = semuaIndikatorMutu.find(x => x.id === item.indikatorId);
-                    const teksGabung = `${item.tanggal || ''} ${item.noRM || ''} ${item.pasien || ''} ${item.indikatorId || ''} ${indObj ? indObj.nama : ''} ${item.keterangan || ''}`.toLowerCase();
-                    const cocokCari = !cari || teksGabung.includes(cari);
-                    return cocokInd && cocokCari;
-                });
-
-            if (badgeCount) badgeCount.textContent = `${filtered.length} baris`;
-
-            if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="9" class="center" style="padding:16px; color:#64748b;">Belum ada RAW Data pada periode ini. Klik "Tarik dari Mutu Harian", "Tarik dari Data Pasien", atau input manual di atas.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = filtered.map(({ item, originalIdx }, idx) => {
-                const indObj = semuaIndikatorMutu.find(x => x.id === item.indikatorId);
-                const labelInd = indObj ? `<strong>${indObj.id}</strong> - ${indObj.nama}` : item.indikatorId;
-                return `
-                    <tr>
-                        <td class="center">${idx + 1}</td>
-                        <td class="center nowrap">${konversiKeDDMMYYYY(item.tanggal)}</td>
-                        <td class="nowrap">${item.noRM || '-'}</td>
-                        <td><strong>${item.pasien || '-'}</strong></td>
-                        <td>${labelInd}</td>
-                        <td class="center"><strong>${item.num}</strong></td>
-                        <td class="center"><strong>${item.denum}</strong></td>
-                        <td><small>${item.keterangan || '-'}</small></td>
-                        <td class="center nowrap">
-                            <button type="button" class="btn-action-sm btn-blue-sm" style="padding:3px 7px; font-size:11px;" onclick="editRawDataBaris(${originalIdx})">Edit</button>
-                            <button type="button" class="btn-action-sm btn-red-sm" style="padding:3px 7px; font-size:11px;" onclick="hapusRawDataBaris(${originalIdx})">Hapus</button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        // --- AGRASI DAN TABULASI DATA ---
-        function hitungDataAgrasiPeriode() {
-            const modeSumber = document.getElementById('sumberAgrasiMode') ? document.getElementById('sumberAgrasiMode').value : 'gabungan';
-            const { bulanVal, tahunVal } = getPeriodeMutuAktif();
-            const jmlHari = new Date(tahunVal, bulanVal, 0).getDate();
-
-            const rawList = Array.isArray(stateMutuAkhir.rawData) ? stateMutuAkhir.rawData : [];
-            const rawByInd = {};
-            semuaIndikatorMutu.forEach(ind => {
-                rawByInd[ind.id] = { count: 0, num: 0, denum: 0 };
-            });
-
-            rawList.forEach(r => {
-                if (rawByInd[r.indikatorId]) {
-                    rawByInd[r.indikatorId].count += 1;
-                    rawByInd[r.indikatorId].num += parseFloat(r.num) || 0;
-                    rawByInd[r.indikatorId].denum += parseFloat(r.denum) || 0;
-                }
-            });
-
-            const harianByInd = {};
-            semuaIndikatorMutu.forEach(ind => {
-                let sNum = 0;
-                let sDen = 0;
-                for (let d = 1; d <= jmlHari; d++) {
-                    const inpNum = document.getElementById(`mutu-${ind.id}-${d}-NUM`);
-                    const inpDen = document.getElementById(`mutu-${ind.id}-${d}-DENUM`);
-                    sNum += parseFloat(inpNum ? inpNum.value : 0) || 0;
-                    sDen += parseFloat(inpDen ? inpDen.value : 0) || 0;
-                }
-                harianByInd[ind.id] = { num: sNum, denum: sDen };
-            });
-
-            return semuaIndikatorMutu.map((ind, idx) => {
-                const profil = stateMutuAkhir.profil[ind.id] || buatProfilDefault()[ind.id];
-                const target = parseFloat(profil.target) || 100;
-                const rInfo = rawByInd[ind.id];
-                const hInfo = harianByInd[ind.id];
-
-                let totalNum = 0;
-                let totalDenum = 0;
-
-                if (modeSumber === 'raw') {
-                    totalNum = rInfo.num;
-                    totalDenum = rInfo.denum;
-                } else if (modeSumber === 'harian') {
-                    totalNum = hInfo.num;
-                    totalDenum = hInfo.denum;
-                } else {
-                    if (rInfo.count > 0) {
-                        totalNum = rInfo.num;
-                        totalDenum = rInfo.denum;
-                    } else {
-                        totalNum = hInfo.num;
-                        totalDenum = hInfo.denum;
-                    }
-                }
-
-                const capaian = hitungPersenIndikator(ind, totalNum, totalDenum);
-                const tercapai = capaian >= target;
-
-                return {
-                    no: idx + 1,
-                    id: ind.id,
-                    nama: ind.nama,
-                    tipe: ind.tipe,
-                    kategori: profil.kategori || getKategoriLabelIndikator(ind.id),
-                    jumlahRaw: rInfo.count,
-                    totalNum,
-                    totalDenum,
-                    capaian,
-                    target,
-                    tercapai
-                };
-            });
-        }
-
-        function renderAgrasiDanTabulasi() {
-            const listAgrasi = hitungDataAgrasiPeriode();
-            const tbody = document.getElementById('tbodyAgrasiMutu');
-            const cardsWrap = document.getElementById('ringkasanAgrasiCards');
-            const tbodyTab = document.getElementById('tbodyTabulasiKategori');
-
-            if (cardsWrap) {
-                const totalInd = listAgrasi.length;
-                const jmlTercapai = listAgrasi.filter(x => x.tercapai).length;
-                const rataCapaian = totalInd > 0
-                    ? (listAgrasi.reduce((acc, x) => acc + x.capaian, 0) / totalInd).toFixed(2)
-                    : '0.00';
-                const totalRawRows = (stateMutuAkhir.rawData || []).length;
-
-                cardsWrap.innerHTML = `
-                    <div class="kesimpulan-stat-box">
-                        <h5>Total Indikator Dievaluasi</h5>
-                        <p>${totalInd} Indikator</p>
-                    </div>
-                    <div class="kesimpulan-stat-box" style="border-left-color:#10b981;">
-                        <h5>Memenuhi Target</h5>
-                        <p>${jmlTercapai} / ${totalInd}</p>
-                    </div>
-                    <div class="kesimpulan-stat-box" style="border-left-color:#3b82f6;">
-                        <h5>Rata-rata Capaian Periode</h5>
-                        <p>${rataCapaian}%</p>
-                    </div>
-                    <div class="kesimpulan-stat-box" style="border-left-color:#8b5cf6;">
-                        <h5>Total Baris RAW Data</h5>
-                        <p>${totalRawRows} Baris</p>
-                    </div>
-                `;
-            }
-
-            if (tbody) {
-                tbody.innerHTML = listAgrasi.map(item => `
-                    <tr>
-                        <td class="center">${item.no}</td>
-                        <td class="center"><strong>${item.id}</strong></td>
-                        <td><strong>${item.nama}</strong></td>
-                        <td class="center">${item.kategori}</td>
-                        <td class="center">${item.jumlahRaw}</td>
-                        <td class="center"><strong>${item.totalNum}</strong></td>
-                        <td class="center"><strong>${item.totalDenum}</strong></td>
-                        <td class="center"><strong>${item.capaian.toFixed(2)}%</strong></td>
-                        <td class="center">${item.target}%</td>
-                        <td class="center">
-                            <span class="badge ${item.tercapai ? 'badge-success' : 'badge-warning'}">
-                                ${item.tercapai ? '✓ Tercapai' : '! Belum Tercapai'}
-                            </span>
-                        </td>
-                    </tr>
-                `).join('');
-            }
-
-            if (tbodyTab) {
-                const kategoriList = ['Nasional', 'Prioritas RS', 'Unit'];
-                tbodyTab.innerHTML = kategoriList.map(kat => {
-                    const subset = listAgrasi.filter(x => x.kategori === kat);
-                    const jml = subset.length;
-                    const sNum = subset.reduce((a, b) => a + b.totalNum, 0);
-                    const sDen = subset.reduce((a, b) => a + b.totalDenum, 0);
-                    const avgPct = jml > 0 ? (subset.reduce((a, b) => a + b.capaian, 0) / jml).toFixed(2) : '0.00';
-                    const okCount = subset.filter(x => x.tercapai).length;
-
-                    return `
-                        <tr>
-                            <td><strong>Indikator Mutu ${kat}</strong></td>
-                            <td class="center">${jml}</td>
-                            <td class="center"><strong>${sNum}</strong></td>
-                            <td class="center"><strong>${sDen}</strong></td>
-                            <td class="center"><strong>${avgPct}%</strong></td>
-                            <td class="center"><span class="badge badge-info">${okCount} / ${jml}</span></td>
-                        </tr>
-                    `;
-                }).join('');
-            }
-        }
-
-        // --- RUN CART (RUN CHART) ---
-        function hitungMedianArray(arr) {
-            if (!arr || arr.length === 0) return 0;
-            const sorted = [...arr].sort((a, b) => a - b);
-            const mid = Math.floor(sorted.length / 2);
-            return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-        }
-
-        function renderRunCart() {
-            const canvasEl = document.getElementById('chartRunCartMutu');
-            if (!canvasEl || typeof Chart === 'undefined') return;
-
-            const selInd = document.getElementById('runCartIndikatorId');
-            const indId = selInd && selInd.value ? selInd.value : 'N1';
-            const metrik = document.getElementById('runCartMetrik') ? document.getElementById('runCartMetrik').value : 'persen';
-            const indObj = semuaIndikatorMutu.find(x => x.id === indId) || semuaIndikatorMutu[0];
-            const profil = stateMutuAkhir.profil[indId] || buatProfilDefault()[indId];
-            const targetVal = parseFloat(profil.target) || 100;
-
-            const { bulanVal, tahunVal } = getPeriodeMutuAktif();
-            const jmlHari = new Date(tahunVal, bulanVal, 0).getDate();
-
-            const labels = [];
-            const seriesValues = [];
-
-            for (let d = 1; d <= jmlHari; d++) {
-                labels.push(`Tgl ${d}`);
-                const inpNum = document.getElementById(`mutu-${indId}-${d}-NUM`);
-                const inpDen = document.getElementById(`mutu-${indId}-${d}-DENUM`);
-                const vNum = parseFloat(inpNum ? inpNum.value : 0) || 0;
-                const vDen = parseFloat(inpDen ? inpDen.value : 0) || 0;
-
-                if (metrik === 'num') {
-                    seriesValues.push(vNum);
-                } else {
-                    seriesValues.push(hitungPersenIndikator(indObj, vNum, vDen));
-                }
-            }
-
-            const medianVal = parseFloat(hitungMedianArray(seriesValues).toFixed(2));
-            const aboveMedian = seriesValues.filter(v => v > medianVal).length;
-            const belowMedian = seriesValues.filter(v => v < medianVal).length;
-
-            let runsCount = 0;
-            let lastSign = 0;
-            seriesValues.forEach(v => {
-                const sign = v > medianVal ? 1 : (v < medianVal ? -1 : 0);
-                if (sign !== 0 && sign !== lastSign) {
-                    runsCount++;
-                    lastSign = sign;
-                }
-            });
-
-            const kpiBox = document.getElementById('runCartKpiBox');
-            if (kpiBox) {
-                const satuan = metrik === 'num' ? ' Kasus/Unit' : '%';
-                kpiBox.innerHTML = `
-                    <div class="runcart-kpi-card">
-                        <span>Median (${indId})</span>
-                        <strong>${medianVal}${satuan}</strong>
-                    </div>
-                    <div class="runcart-kpi-card" style="border-left-color:#3b82f6;">
-                        <span>Di Atas Median</span>
-                        <strong>${aboveMedian} Titik</strong>
-                    </div>
-                    <div class="runcart-kpi-card" style="border-left-color:#f59e0b;">
-                        <span>Di Bawah Median</span>
-                        <strong>${belowMedian} Titik</strong>
-                    </div>
-                    <div class="runcart-kpi-card" style="border-left-color:#8b5cf6;">
-                        <span>Jumlah Run (Pergantian Arah)</span>
-                        <strong>${runsCount} Run</strong>
-                    </div>
-                `;
-            }
-
-            const interpList = document.getElementById('runCartInterpretasiList');
-            if (interpList) {
-                interpList.innerHTML = `
-                    <li>Indikator terpantau: <strong>${indObj.id} - ${indObj.nama}</strong> pada periode <strong>${document.getElementById('lblPeriodeMutu').textContent}</strong>.</li>
-                    <li>Garis <strong>Median</strong> berada di angka <strong>${medianVal}${metrik === 'num' ? '' : '%'}</strong> dengan total <strong>${runsCount}</strong> perubahan run sepanjang ${jmlHari} hari.</li>
-                    <li>Terdapat <strong>${aboveMedian}</strong> hari di atas median dan <strong>${belowMedian}</strong> hari di bawah median (acuan target: <strong>${targetVal}%</strong>).</li>
-                `;
-            }
-
-            if (chartMutuInstances['RunCartMutu']) {
-                chartMutuInstances['RunCartMutu'].destroy();
-            }
-
-            const ctx = canvasEl.getContext('2d');
-            chartMutuInstances['RunCartMutu'] = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels,
-                    datasets: [
-                        {
-                            label: metrik === 'num' ? `${indId} - Nilai NUM` : `${indId} - Capaian (%)`,
-                            data: seriesValues,
-                            borderColor: indObj.warna || '#0d9488',
-                            backgroundColor: 'rgba(13, 148, 136, 0.12)',
-                            borderWidth: 2.5,
-                            pointRadius: 4,
-                            pointBackgroundColor: indObj.warna || '#0d9488',
-                            fill: false,
-                            tension: 0.15
-                        },
-                        {
-                            label: `Median (${medianVal})`,
-                            data: labels.map(() => medianVal),
-                            borderColor: '#ef4444',
-                            borderWidth: 2,
-                            borderDash: [6, 4],
-                            pointRadius: 0,
-                            fill: false
-                        },
-                        ...(metrik === 'persen' ? [{
-                            label: `Target (${targetVal}%)`,
-                            data: labels.map(() => targetVal),
-                            borderColor: '#16a34a',
-                            borderWidth: 1.8,
-                            borderDash: [2, 3],
-                            pointRadius: 0,
-                            fill: false
-                        }] : [])
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    animation: false,
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            suggestedMax: metrik === 'persen' ? 100 : undefined,
-                            ticks: {
-                                callback: (val) => metrik === 'persen' ? `${val}%` : val
-                            }
-                        }
-                    },
-                    plugins: {
-                        legend: { position: 'bottom' }
-                    }
-                }
-            });
-        }
-
-        // --- ANALISA INDIKATOR DATA ---
-        function isiFormAnalisaDariIndikator(indId) {
-            const listAgrasi = hitungDataAgrasiPeriode();
-            const agrItem = listAgrasi.find(x => x.id === indId);
-            const an = stateMutuAkhir.analisa[indId] || buatAnalisaDefault()[indId];
-
-            document.getElementById('analisaIndikatorId').value = indId;
-            document.getElementById('analisaCapaianAktual').value = agrItem ? `${agrItem.capaian.toFixed(2)}%` : '0.00%';
-            document.getElementById('analisaTargetNilai').value = agrItem ? `${agrItem.target}%` : '100%';
-            document.getElementById('analisaMasalah').value = an.masalah || '';
-            document.getElementById('analisaPenyebab').value = an.penyebab || '';
-            document.getElementById('analisaRTL').value = an.rtl || '';
-            document.getElementById('analisaPIC').value = an.pic || 'Kepala Ruang & Tim Mutu Edelweis';
-            document.getElementById('analisaBatasWaktu').value = an.batasWaktu || '';
-        }
-
-        function simpanItemAnalisa(event) {
-            event.preventDefault();
-            const indId = document.getElementById('analisaIndikatorId').value;
-            stateMutuAkhir.analisa[indId] = {
-                indikatorId: indId,
-                masalah: document.getElementById('analisaMasalah').value.trim(),
-                penyebab: document.getElementById('analisaPenyebab').value.trim(),
-                rtl: document.getElementById('analisaRTL').value.trim(),
-                pic: document.getElementById('analisaPIC').value.trim(),
-                batasWaktu: document.getElementById('analisaBatasWaktu').value || ''
-            };
-            renderTabelAnalisa();
-            simpanMutuAkhirKeFirebase(true);
-        }
-
-        function renderTabelAnalisa() {
-            const tbody = document.getElementById('tbodyAnalisaMutu');
-            if (!tbody) return;
-
-            const listAgrasi = hitungDataAgrasiPeriode();
-            tbody.innerHTML = semuaIndikatorMutu.map(ind => {
-                const agr = listAgrasi.find(x => x.id === ind.id) || { capaian: 0, target: 100 };
-                const an = stateMutuAkhir.analisa[ind.id] || buatAnalisaDefault()[ind.id];
-                return `
-                    <tr>
-                        <td class="center"><strong>${ind.id}</strong></td>
-                        <td><strong>${ind.nama}</strong></td>
-                        <td class="center"><strong>${agr.capaian.toFixed(2)}%</strong></td>
-                        <td class="center">${agr.target}%</td>
-                        <td><small>${an.masalah || '<em style="color:#94a3b8;">Belum diisi</em>'}</small></td>
-                        <td><small>${an.penyebab || '<em style="color:#94a3b8;">Belum diisi</em>'}</small></td>
-                        <td><small>${an.rtl || '<em style="color:#94a3b8;">Belum diisi</em>'}</small></td>
-                        <td><small><strong>${an.pic || '-'}</strong><br>${an.batasWaktu ? 'Batas: ' + konversiKeDDMMYYYY(an.batasWaktu) : ''}</small></td>
-                        <td class="center">
-                            <button type="button" class="btn-action-sm btn-teal-sm" style="padding:4px 8px; font-size:11px;" onclick="editAnalisaBaris('${ind.id}')">Edit</button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        function editAnalisaBaris(indId) {
-            isiFormAnalisaDariIndikator(indId);
-            document.getElementById('formAnalisaIndikator').scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-
-        // --- GRAFIK MUTU AKHIR ---
-        function renderGrafikMutuAkhir() {
-            if (typeof Chart === 'undefined') return;
-            const listAgrasi = hitungDataAgrasiPeriode();
-            const tipeChart = document.getElementById('modelGrafikMutuAkhir') ? document.getElementById('modelGrafikMutuAkhir').value : 'bar';
-
-            // 1. Komparasi Capaian vs Target seluruh indikator
-            const c1 = document.getElementById('chartAkhirKomparasiSemua');
-            if (c1) {
-                if (chartMutuInstances['AkhirKomparasiSemua']) chartMutuInstances['AkhirKomparasiSemua'].destroy();
-                chartMutuInstances['AkhirKomparasiSemua'] = new Chart(c1.getContext('2d'), {
-                    type: tipeChart,
-                    data: {
-                        labels: listAgrasi.map(x => x.id),
-                        datasets: [
-                            {
-                                label: 'Capaian (%)',
-                                data: listAgrasi.map(x => x.capaian),
-                                backgroundColor: tipeChart === 'bar' ? '#0d9488' : 'rgba(13, 148, 136, 0.15)',
-                                borderColor: '#0d9488',
-                                borderWidth: 2.5,
-                                tension: 0.3
-                            },
-                            {
-                                label: 'Target (%)',
-                                data: listAgrasi.map(x => x.target),
-                                backgroundColor: tipeChart === 'bar' ? '#f59e0b' : 'rgba(245, 158, 11, 0.12)',
-                                borderColor: '#f59e0b',
-                                borderWidth: 2,
-                                borderDash: tipeChart === 'line' ? [5, 5] : [],
-                                tension: 0.3
-                            }
-                        ]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        animation: false,
-                        scales: { y: { beginAtZero: true, max: 105, ticks: { callback: v => `${v}%` } } },
-                        plugins: { legend: { position: 'bottom' } }
-                    }
-                });
-            }
-
-            // 2. Rata-rata capaian per kategori
-            const c2 = document.getElementById('chartAkhirPerKategori');
-            if (c2) {
-                if (chartMutuInstances['AkhirPerKategori']) chartMutuInstances['AkhirPerKategori'].destroy();
-                const kats = ['Nasional', 'Prioritas RS', 'Unit'];
-                const avgVals = kats.map(k => {
-                    const sub = listAgrasi.filter(x => x.kategori === k);
-                    return sub.length ? parseFloat((sub.reduce((a, b) => a + b.capaian, 0) / sub.length).toFixed(2)) : 0;
-                });
-                chartMutuInstances['AkhirPerKategori'] = new Chart(c2.getContext('2d'), {
-                    type: 'bar',
-                    data: {
-                        labels: kats,
-                        datasets: [{
-                            label: 'Rata-rata Capaian (%)',
-                            data: avgVals,
-                            backgroundColor: ['#3b82f6', '#6366f1', '#f97316'],
-                            borderRadius: 6
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        animation: false,
-                        scales: { y: { beginAtZero: true, max: 105, ticks: { callback: v => `${v}%` } } },
-                        plugins: { legend: { display: false } }
-                    }
-                });
-            }
-
-            // 3. Detail seluruh indikator (nama lengkap)
-            const c3 = document.getElementById('chartAkhirDetailKelompok');
-            if (c3) {
-                if (chartMutuInstances['AkhirDetailKelompok']) chartMutuInstances['AkhirDetailKelompok'].destroy();
-                chartMutuInstances['AkhirDetailKelompok'] = new Chart(c3.getContext('2d'), {
-                    type: 'bar',
-                    data: {
-                        labels: listAgrasi.map(x => `${x.id} - ${x.nama.length > 28 ? x.nama.substring(0, 28) + '...' : x.nama}`),
-                        datasets: [{
-                            label: 'Capaian (%)',
-                            data: listAgrasi.map(x => x.capaian),
-                            backgroundColor: listAgrasi.map(x => x.tercapai ? '#10b981' : '#f59e0b'),
-                            borderRadius: 5
-                        }]
-                    },
-                    options: {
-                        responsive: true,
-                        maintainAspectRatio: false,
-                        animation: false,
-                        scales: { y: { beginAtZero: true, max: 105, ticks: { callback: v => `${v}%` } } },
-                        plugins: { legend: { position: 'bottom' } }
-                    }
-                });
-            }
-        }
-
-        function exportMutuAkhirExcel(namaSheet) {
-            const { bulanVal, tahunVal } = getPeriodeMutuAktif();
-            const wb = XLSX.utils.book_new();
-            let rowsExport = [];
-
-            if (namaSheet === 'Rencana_Pengumpulan_Data') {
-                rowsExport = semuaIndikatorMutu.map(ind => {
-                    const r = stateMutuAkhir.rencana[ind.id] || buatRencanaDefault()[ind.id];
-                    return {
-                        Kode: ind.id,
-                        Indikator: ind.nama,
-                        Tujuan: r.tujuan,
-                        Kriteria: r.kriteria,
-                        Sumber_Data: r.sumberData,
-                        Metode: r.metode,
-                        Frekuensi: r.frekuensi,
-                        PIC: r.pic,
-                        Target_Persen: r.target
-                    };
-                });
-            } else if (namaSheet === 'Profile_Indikator') {
-                rowsExport = semuaIndikatorMutu.map(ind => {
-                    const p = stateMutuAkhir.profil[ind.id] || buatProfilDefault()[ind.id];
-                    return {
-                        Kode: ind.id,
-                        Indikator: ind.nama,
-                        Kategori: p.kategori,
-                        Definisi_Operasional: p.definisi,
-                        Formula: p.formula,
-                        Target_Persen: p.target,
-                        Frekuensi: p.frekuensi,
-                        PJ: p.pic
-                    };
-                });
-            } else if (namaSheet === 'RAW_Data_Mutu') {
-                rowsExport = (stateMutuAkhir.rawData || []).map((r, i) => ({
-                    No: i + 1,
-                    Tanggal: r.tanggal,
-                    No_RM: r.noRM,
-                    Pasien: r.pasien,
-                    Indikator: r.indikatorId,
-                    NUM: r.num,
-                    DENUM: r.denum,
-                    Keterangan: r.keterangan
-                }));
-            } else if (namaSheet === 'Agrasi_Tabulasi_Mutu') {
-                rowsExport = hitungDataAgrasiPeriode().map(a => ({
-                    No: a.no,
-                    Kode: a.id,
-                    Indikator: a.nama,
-                    Kategori: a.kategori,
-                    Baris_RAW: a.jumlahRaw,
-                    Total_NUM: a.totalNum,
-                    Total_DENUM: a.totalDenum,
-                    Capaian_Persen: a.capaian,
-                    Target_Persen: a.target,
-                    Status: a.tercapai ? 'Tercapai' : 'Belum Tercapai'
-                }));
-            } else {
-                const agrMap = {};
-                hitungDataAgrasiPeriode().forEach(a => { agrMap[a.id] = a; });
-                rowsExport = semuaIndikatorMutu.map(ind => {
-                    const an = stateMutuAkhir.analisa[ind.id] || buatAnalisaDefault()[ind.id];
-                    const ag = agrMap[ind.id] || { capaian: 0, target: 100 };
-                    return {
-                        Kode: ind.id,
-                        Indikator: ind.nama,
-                        Capaian_Persen: ag.capaian,
-                        Target_Persen: ag.target,
-                        Masalah_Gap: an.masalah,
-                        Root_Cause: an.penyebab,
-                        RTL: an.rtl,
-                        PIC: an.pic,
-                        Batas_Waktu: an.batasWaktu
-                    };
-                });
-            }
-
-            const ws = XLSX.utils.json_to_sheet(rowsExport.length ? rowsExport : [{ Info: 'Tidak ada data' }]);
-            XLSX.utils.book_append_sheet(wb, ws, namaSheet.substring(0, 31));
-            XLSX.writeFile(wb, `Mutu_Akhir_${namaSheet}_Bulan_${bulanVal}_${tahunVal}.xlsx`);
-        }
-
-        // --- KODE UTAMA SEBELUMNYA (DIPERTAHANKAN UTUH) ---
         window.onload = function() {
             const isLogged = localStorage.getItem('isLoggedIn');
             const user = localStorage.getItem('loggedInUser');
@@ -3981,24 +2161,15 @@
             const today = tanggalSekarang.toISOString().split('T')[0];
             document.getElementById('filterTglAwal').value = today;
             document.getElementById('filterTglAkhir').value = today;
-            if (document.getElementById('rawTanggal')) {
-                document.getElementById('rawTanggal').value = today;
-            }
 
-            populateSelectIndikatorMutuAkhir();
             inisialisasiTabelMutuHarian();
             muatDataPasienDariFirebase();
-            muatDataMutuAkhirDariFirebase(() => {
-                if (bagianMutuAktif === 'mutuAkhir') {
-                    renderSemuaModulMutuAkhir();
-                }
-            });
         };
 
         function switchSubMutu(subId, btn) {
             subMutuAktif = subId;
             document.querySelectorAll('.mutu-subpage').forEach(sec => sec.classList.remove('active'));
-            document.querySelectorAll('#panelMutuAwal .mutu-subnav-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.mutu-subnav-btn').forEach(b => b.classList.remove('active'));
 
             const target = document.getElementById(subId);
             if (target) target.classList.add('active');
@@ -4581,12 +2752,6 @@
 
             renderGrafikNasionalGabunganNUM(labelHari, seriNumNasional);
             updateKesimpulanMutu(rekapKesimpulan);
-
-            if (bagianMutuAktif === 'mutuAkhir') {
-                renderAgrasiDanTabulasi();
-                renderRunCart();
-                renderGrafikMutuAkhir();
-            }
         }
 
         function renderGrafikNasionalGabunganNUM(labels, seriNumList) {
@@ -4728,7 +2893,7 @@
             const { bulanVal, tahunVal } = getPeriodeMutuAktif();
             const keyPeriode = `${tahunVal}_Bulan_${bulanVal}`;
 
-            const inputs = document.querySelectorAll('#panelMutuAwal input[data-ind]');
+            const inputs = document.querySelectorAll('#pageMutu input[data-ind]');
             const mutuData = {};
             inputs.forEach(input => {
                 const ind = input.getAttribute('data-ind');
@@ -4748,7 +2913,7 @@
             database.ref(`mutuBulananEdelweis/${keyPeriode}`).once('value', (snapshot) => {
                 const data = snapshot.val();
                 if (data) {
-                    const inputs = document.querySelectorAll('#panelMutuAwal input[data-ind]');
+                    const inputs = document.querySelectorAll('#pageMutu input[data-ind]');
                     inputs.forEach(input => {
                         const ind = input.getAttribute('data-ind');
                         const tgl = input.getAttribute('data-tgl');
@@ -5541,11 +3706,7 @@
                     targetPage.style.opacity = '1';
                     targetPage.style.transform = 'translateY(0)';
                     if (pageId === 'pageMutu') {
-                        if (bagianMutuAktif === 'mutuAkhir') {
-                            muatDataMutuAkhirDariFirebase(() => renderSemuaModulMutuAkhir());
-                        } else {
-                            hitungTotalMutuHarian();
-                        }
+                        hitungTotalMutuHarian();
                     }
                 }, 50);
             }, 200);
@@ -5639,20 +3800,23 @@
 
             const tglMasukInput = document.getElementById('pTglMasuk').value;
             const tglKeluarInput = document.getElementById('pTglKeluar').value;
-            const statusKeluarVal = document.getElementById('pStatusKeluar').value;
+            const statusKeluar = document.getElementById('pStatusKeluar').value;
 
             if (tglMasukInput && tglKeluarInput && tglKeluarInput < tglMasukInput) {
                 alert('Tanggal Keluar tidak boleh lebih awal dari Tanggal Masuk!');
+                document.getElementById('pTglKeluar').focus();
                 return;
             }
 
-            if (tglKeluarInput && statusKeluarVal === 'Masih di rawat') {
-                alert('Tanggal Keluar sudah diisi, maka Status Keluar tidak boleh "Masih di rawat". Silakan pilih status keluar yang sesuai.');
+            if (tglKeluarInput && (!statusKeluar || statusKeluar === 'Masih di rawat')) {
+                alert('Karena Tanggal Keluar sudah diisi, Status Keluar wajib diganti dari "Masih di rawat"!');
+                document.getElementById('pStatusKeluar').focus();
+                validasiStatusKeluarRealtime();
                 return;
             }
 
-            const nama = formatTitleCase(document.getElementById('pNama').value);
-            const rm = document.getElementById('pRM').value;
+            const nama = formatTitleCase(document.getElementById('pNama').value.trim());
+            const rm = document.getElementById('pRM').value.trim();
             const tglLahir = document.getElementById('pTglLahir').value;
             const usia = document.getElementById('pUsia').value;
             const tglMasuk = konversiKeDDMMYYYY(tglMasukInput);
@@ -5660,47 +3824,40 @@
             const statusPasien = document.getElementById('pStatusPasien').value;
             const dokter = document.getElementById('pDokter').value;
             const tglKeluar = konversiKeDDMMYYYY(tglKeluarInput);
-            const statusKeluar = statusKeluarVal;
-            const lamaRawat = document.getElementById('pLamaRawat').value;
-            const diagnosa = formatTitleCase(document.getElementById('pDiagnosa').value);
-            const penanggungJawabInput = document.getElementById('pPenanggungJawab').value.trim();
-            const penanggungJawab = penanggungJawabInput ? formatTitleCase(penanggungJawabInput) : '-';
+            const lamaRawat = document.getElementById('pLamaRawat').value || '0';
+            const diagnosa = document.getElementById('pDiagnosa').value.trim();
+            const penanggungJawab = document.getElementById('pPenanggungJawab').value.trim() || '-';
 
             let badgeStatusKeluar = 'badge-info';
-            if (statusKeluar.includes('Pulang Izin Dokter')) badgeStatusKeluar = 'badge-success';
-            else if (statusKeluar.includes('Pulang Paksa')) badgeStatusKeluar = 'badge-warning';
-            else if (statusKeluar.includes('Meninggal')) badgeStatusKeluar = 'badge-danger';
+            if (statusKeluar === 'Pulang Izin Dokter') badgeStatusKeluar = 'badge-success';
+            else if (statusKeluar === 'Pulang Paksa') badgeStatusKeluar = 'badge-warning';
+            else if (statusKeluar === 'Meninggal Dunia') badgeStatusKeluar = 'badge-danger';
             else if (statusKeluar.includes('Rujuk')) badgeStatusKeluar = 'badge-warning';
             else if (statusKeluar.includes('Pindah Ke')) badgeStatusKeluar = 'badge-warning';
 
-            const angkaLamaRawat = parseInt(lamaRawat) || 0;
-            const isLongStay = (statusKeluar === 'Masih di rawat' || statusKeluar === '-') && angkaLamaRawat > 10;
-
-            const rowHtml = `
-                <td></td>
-                <td><strong>${nama}</strong> ${isLongStay ? '⚠️<small>(Long-Stay)</small>' : ''}</td>
-                <td class="nowrap">${rm}</td>
-                <td class="nowrap">${tglLahir}</td>
-                <td class="nowrap">${usia}</td>
-                <td class="nowrap">${tglMasuk}</td>
-                <td>${statusBayar}</td>
-                <td><span class="badge badge-info">${singkatStatusPasien(statusPasien)}</span></td>
-                <td>${singkatDokter(dokter)}</td>
-                <td class="nowrap">${tglKeluar}</td>
-                <td><span class="badge ${badgeStatusKeluar}">${statusKeluar}</span></td>
-                <td class="nowrap">${lamaRawat} Hari</td>
-                <td>${diagnosa}</td>
-                <td>${penanggungJawab}</td>
-            `;
+            let isLongStay = (statusKeluar === 'Masih di rawat' || statusKeluar === '-') && parseInt(lamaRawat) > 10;
 
             if (barisSedangDiedit) {
-                barisSedangDiedit.innerHTML = rowHtml;
                 barisSedangDiedit.setAttribute('data-dokter', dokter);
                 barisSedangDiedit.setAttribute('data-statuspasien', statusPasien);
-                barisSedangDiedit.classList.toggle('row-long-stay', isLongStay);
-                simpanDataPasienKeFirebase();
+                if (isLongStay) barisSedangDiedit.classList.add('row-long-stay');
+                else barisSedangDiedit.classList.remove('row-long-stay');
+
+                barisSedangDiedit.cells[1].innerHTML = `<strong>${nama}</strong> ${isLongStay ? '⚠️<small>(Long-Stay)</small>' : ''}`;
+                barisSedangDiedit.cells[2].textContent = rm;
+                barisSedangDiedit.cells[3].textContent = tglLahir;
+                barisSedangDiedit.cells[4].textContent = usia;
+                barisSedangDiedit.cells[5].textContent = tglMasuk;
+                barisSedangDiedit.cells[6].textContent = statusBayar;
+                barisSedangDiedit.cells[7].innerHTML = `<span class="badge badge-info">${singkatStatusPasien(statusPasien)}</span>`;
+                barisSedangDiedit.cells[8].textContent = singkatDokter(dokter);
+                barisSedangDiedit.cells[9].textContent = tglKeluar !== '-' ? tglKeluar : '-';
+                barisSedangDiedit.cells[10].innerHTML = `<span class="badge ${badgeStatusKeluar}">${statusKeluar}</span>`;
+                barisSedangDiedit.cells[11].textContent = lamaRawat + ' Hari';
+                barisSedangDiedit.cells[12].textContent = diagnosa;
+                barisSedangDiedit.cells[13].textContent = penanggungJawab;
+
                 alert('Data pasien berhasil diperbarui!');
-                batalEdit();
             } else {
                 const tbody = document.getElementById('tabelPasienBody');
                 const newRow = document.createElement('tr');
@@ -5708,190 +3865,182 @@
                 newRow.setAttribute('ondblclick', 'pilihPasienUntukEdit(this)');
                 newRow.setAttribute('data-dokter', dokter);
                 newRow.setAttribute('data-statuspasien', statusPasien);
-                newRow.innerHTML = rowHtml;
+
+                newRow.innerHTML = `
+                    <td></td>
+                    <td><strong>${nama}</strong> ${isLongStay ? '⚠️<small>(Long-Stay)</small>' : ''}</td>
+                    <td class="nowrap">${rm}</td>
+                    <td class="nowrap">${tglLahir}</td>
+                    <td class="nowrap">${usia}</td>
+                    <td class="nowrap">${tglMasuk}</td>
+                    <td>${statusBayar}</td>
+                    <td><span class="badge badge-info">${singkatStatusPasien(statusPasien)}</span></td>
+                    <td>${singkatDokter(dokter)}</td>
+                    <td class="nowrap">${tglKeluar !== '-' ? tglKeluar : '-'}</td>
+                    <td><span class="badge ${badgeStatusKeluar}">${statusKeluar}</span></td>
+                    <td class="nowrap">${lamaRawat} Hari</td>
+                    <td>${diagnosa}</td>
+                    <td>${penanggungJawab}</td>
+                `;
                 tbody.appendChild(newRow);
-                simpanDataPasienKeFirebase();
-                alert('Data pasien berhasil disimpan ke database online!');
-                batalEdit();
+                alert('Data pasien berhasil ditambahkan!');
             }
+
+            simpanDataPasienKeFirebase();
+            batalEdit();
+        }
+
+        function renderRekapPetugas(mapObj, containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            const entries = Object.entries(mapObj).sort((a, b) => b[1] - a[1]);
+            if (entries.length === 0) {
+                container.innerHTML = `<div class="rekap-list-item"><span>Tidak ada data pada periode ini</span><span class="rekap-list-count">0</span></div>`;
+                return;
+            }
+
+            container.innerHTML = entries.map(([nama, jml]) => `
+                <div class="rekap-list-item">
+                    <span>${nama}</span>
+                    <span class="rekap-list-count">${jml} Pasien</span>
+                </div>
+            `).join('');
         }
 
         function updateDataBulan() {
             const mode = document.getElementById('filterMode').value;
-            const selectBulan = document.getElementById('filterBulan');
-            const selectTahun = document.getElementById('filterTahun');
-            const selectTriwulan = document.getElementById('filterTriwulan');
-
-            const bulanVal = parseInt(selectBulan.value);
-            const bulanText = selectBulan.options[selectBulan.selectedIndex].text;
-            const tahunVal = parseInt(selectTahun.value);
-            const twVal = parseInt(selectTriwulan.value);
-            const twText = selectTriwulan.options[selectTriwulan.selectedIndex].text;
-
-            const tglAwalStr = document.getElementById('filterTglAwal').value;
-            const tglAkhirStr = document.getElementById('filterTglAkhir').value;
-
-            let labelPeriode = '';
-            let jumlahHariPeriode = 30;
-            let tglStartObj = null;
-            let tglEndObj = null;
+            const tahunSelect = document.getElementById('filterTahun');
+            const tahunVal = parseInt(tahunSelect.value) || 2026;
+            let teksPeriode = '';
+            let awalFilter, akhirFilter;
 
             if (mode === 'bulan') {
-                labelPeriode = `${bulanText} ${tahunVal}`;
-                jumlahHariPeriode = new Date(tahunVal, bulanVal, 0).getDate();
-                tglStartObj = new Date(tahunVal, bulanVal - 1, 1);
-                tglEndObj = new Date(tahunVal, bulanVal, 0, 23, 59, 59);
+                const bulanSelect = document.getElementById('filterBulan');
+                const bulanVal = parseInt(bulanSelect.value);
+
+                teksPeriode = bulanSelect.options[bulanSelect.selectedIndex].text + ' ' + tahunVal;
+                awalFilter = new Date(tahunVal, bulanVal - 1, 1);
+                akhirFilter = new Date(tahunVal, bulanVal, 0);
+
+                inisialisasiTabelMutuHarian();
             } else if (mode === 'triwulan') {
-                labelPeriode = `${twText} ${tahunVal}`;
-                const bulanAwalTw = (twVal - 1) * 3;
-                const bulanAkhirTw = bulanAwalTw + 2;
-                tglStartObj = new Date(tahunVal, bulanAwalTw, 1);
-                tglEndObj = new Date(tahunVal, bulanAkhirTw + 1, 0, 23, 59, 59);
-                jumlahHariPeriode = Math.round((tglEndObj - tglStartObj) / (1000 * 3600 * 24)) + 1;
+                const twSelect = document.getElementById('filterTriwulan');
+                const twVal = parseInt(twSelect.value) || 1;
+                const bulanAwalIdx = (twVal - 1) * 3;
+                const bulanAkhirIdx = bulanAwalIdx + 2;
+                const romawi = ['I', 'II', 'III', 'IV'][twVal - 1] || twVal;
+
+                teksPeriode = `Triwulan ${romawi} ${tahunVal}`;
+                awalFilter = new Date(tahunVal, bulanAwalIdx, 1);
+                akhirFilter = new Date(tahunVal, bulanAkhirIdx + 1, 0);
+
+                inisialisasiTabelMutuHarian();
             } else {
-                if (tglAwalStr && tglAkhirStr) {
-                    const p1 = tglAwalStr.split('-');
-                    const p2 = tglAkhirStr.split('-');
-                    tglStartObj = new Date(p1[0], p1[1] - 1, p1[2]);
-                    tglEndObj = new Date(p2[0], p2[1] - 1, p2[2], 23, 59, 59);
-                    if (tglEndObj < tglStartObj) {
-                        const tmp = tglStartObj;
-                        tglStartObj = tglEndObj;
-                        tglEndObj = tmp;
-                    }
-                    labelPeriode = `${konversiKeDDMMYYYY(tglAwalStr)} s/d ${konversiKeDDMMYYYY(tglAkhirStr)}`;
-                    jumlahHariPeriode = Math.max(1, Math.round((tglEndObj - tglStartObj) / (1000 * 3600 * 24)) + 1);
-                } else {
-                    labelPeriode = `${bulanText} ${tahunVal}`;
-                    jumlahHariPeriode = new Date(tahunVal, bulanVal, 0).getDate();
-                    tglStartObj = new Date(tahunVal, bulanVal - 1, 1);
-                    tglEndObj = new Date(tahunVal, bulanVal, 0, 23, 59, 59);
-                }
+                const tglAwalVal = document.getElementById('filterTglAwal').value;
+                const tglAkhirVal = document.getElementById('filterTglAkhir').value;
+                if (!tglAwalVal || !tglAkhirVal) return;
+
+                const pAwal = tglAwalVal.split('-');
+                const pAkhir = tglAkhirVal.split('-');
+
+                awalFilter = new Date(pAwal[0], pAwal[1] - 1, pAwal[2]);
+                akhirFilter = new Date(pAkhir[0], pAkhir[1] - 1, pAkhir[2]);
+                teksPeriode = `${pAwal[2]}/${pAwal[1]}/${pAwal[0]} - ${pAkhir[2]}/${pAkhir[1]}/${pAkhir[0]}`;
             }
 
-            document.getElementById('lblPeriode1').textContent = labelPeriode;
-            document.getElementById('lblPeriode2').textContent = labelPeriode;
-            document.getElementById('lblPeriodePetugas').textContent = labelPeriode;
-            document.getElementById('lblPeriodeAnalytics').textContent = labelPeriode;
-            document.getElementById('lblPeriodeTabel').textContent = labelPeriode;
-            document.getElementById('lblPeriodeMutu').textContent = labelPeriode;
-            updateLabelPeriodeMutuAkhir();
-
-            let totalPasien = 0;
-            let masihRawat = 0;
-            let izinDokter = 0;
-            let pulangPaksa = 0;
-            let meninggal = 0;
-            let rujukMandiri = 0;
-            let rujukAntarRS = 0;
-            let pindahAnggrek = 0;
-            let pindahBougenville = 0;
-            let pindahCempaka = 0;
-            let pindahDahlia = 0;
-            let pindahKebidanan = 0;
-            let pindahPerina = 0;
-            let pindahICU = 0;
-
-            let totalHariPerawatan = 0;
-            let totalPasienKeluar = 0;
-            let totalLamaRawatPasienKeluar = 0;
-
-            let bayarBPJS = 0;
-            let bayarUmum = 0;
-            let bayarJPKM = 0;
-            let bayarLain = 0;
-
-            let diagnosaCounts = {};
-            let dpjpCounts = {};
+            document.getElementById('lblPeriode1').textContent = teksPeriode;
+            document.getElementById('lblPeriode2').textContent = teksPeriode;
+            document.getElementById('lblPeriodeTabel').textContent = teksPeriode;
+            document.getElementById('lblPeriodeMutu').textContent = teksPeriode;
+            if (document.getElementById('lblPeriodeKesimpulanMutu')) {
+                document.getElementById('lblPeriodeKesimpulanMutu').textContent = teksPeriode;
+            }
+            if (document.getElementById('lblPeriodeAnalytics')) {
+                document.getElementById('lblPeriodeAnalytics').textContent = teksPeriode;
+            }
+            if (document.getElementById('lblPeriodePetugas')) {
+                document.getElementById('lblPeriodePetugas').textContent = teksPeriode;
+            }
 
             const rows = document.querySelectorAll('#tabelPasienBody tr');
+            
+            let total = 0, masihRawat = 0, izinDokter = 0, pulangPaksa = 0, meninggal = 0, rujukMandiri = 0, rujukAntarRS = 0;
+            let pindahAnggrek = 0, pindahBougenville = 0, pindahCempaka = 0, pindahDahlia = 0, pindahKebidanan = 0, pindahPerina = 0, pindahICU = 0;
+            let bayarBPJS = 0, bayarUmum = 0, bayarJPKM = 0, bayarLain = 0;
+            const petaDiagnosa = {};
+            const petaDPJP = {};
+            let totalHariPerawatan = 0, totalPasienKeluar = 0;
 
             rows.forEach(row => {
-                const tglMasukStr = row.cells[5].textContent.trim();
-                const tglKeluarStr = row.cells[9].textContent.trim();
-                const statusKeluar = row.cells[10].textContent.trim();
-                const lamaRawatAngka = parseInt(row.cells[11].textContent) || 0;
+                const tglMasukTxt = row.cells[5].textContent.trim();
+                const tglKeluarTxt = row.cells[9].textContent.trim();
+                if (!tglMasukTxt || tglMasukTxt === '-') return;
 
-                const partsMasuk = tglMasukStr.split('/');
-                let cocokPeriode = false;
-                let tglMasukObj = null;
+                const pMasuk = tglMasukTxt.split('/');
+                const tglMasukDate = new Date(pMasuk[2], pMasuk[1] - 1, pMasuk[0]);
 
-                if (partsMasuk.length === 3) {
-                    tglMasukObj = new Date(partsMasuk[2], partsMasuk[1] - 1, partsMasuk[0]);
-                    if (mode === 'bulan') {
-                        const mMasuk = parseInt(partsMasuk[1], 10);
-                        const yMasuk = parseInt(partsMasuk[2], 10);
-                        cocokPeriode = (mMasuk === bulanVal && yMasuk === tahunVal);
-                    } else {
-                        cocokPeriode = (tglMasukObj >= tglStartObj && tglMasukObj <= tglEndObj);
-                    }
+                let tglKeluarDate = null;
+                if (tglKeluarTxt && tglKeluarTxt !== '-') {
+                    const pKeluar = tglKeluarTxt.split('/');
+                    tglKeluarDate = new Date(pKeluar[2], pKeluar[1] - 1, pKeluar[0]);
                 }
 
-                row.setAttribute('data-inperiode', cocokPeriode ? 'true' : 'false');
+                if (tglMasukDate <= akhirFilter && (tglKeluarDate === null || tglKeluarDate >= awalFilter)) {
+                    row.setAttribute('data-inperiode', 'true');
+                    total++;
 
-                if (cocokPeriode) {
-                    totalPasien++;
+                    const stBayar = row.cells[6].textContent.trim();
+                    if (stBayar === 'BPJS') bayarBPJS++;
+                    else if (stBayar === 'Umum') bayarUmum++;
+                    else if (stBayar === 'JPKM') bayarJPKM++;
+                    else if (stBayar.includes('Asuransi')) bayarLain++;
 
-                    if (statusKeluar === 'Masih di rawat' || statusKeluar === '-') {
+                    const diag = row.cells[12].textContent.trim();
+                    if (diag && diag !== '-') petaDiagnosa[diag] = (petaDiagnosa[diag] || 0) + 1;
+
+                    const namaDPJP = (row.getAttribute('data-dokter') || row.cells[8].textContent).trim();
+                    if (namaDPJP && namaDPJP !== '-') {
+                        petaDPJP[namaDPJP] = (petaDPJP[namaDPJP] || 0) + 1;
+                    }
+
+                    const statusKeluarTxt = row.cells[10].textContent.trim();
+                    const rawLama = row.cells[11].textContent.trim().replace(/\D/g, '');
+                    totalHariPerawatan += parseInt(rawLama) || 0;
+
+                    if (statusKeluarTxt === 'Masih di rawat' || statusKeluarTxt === '-') {
                         masihRawat++;
                     } else {
                         totalPasienKeluar++;
-                        totalLamaRawatPasienKeluar += lamaRawatAngka;
-
-                        if (statusKeluar === 'Pulang Izin Dokter') izinDokter++;
-                        else if (statusKeluar === 'Pulang Paksa') pulangPaksa++;
-                        else if (statusKeluar === 'Meninggal Dunia') meninggal++;
-                        else if (statusKeluar === 'Rujuk Mandiri') rujukMandiri++;
-                        else if (statusKeluar === 'Rujuk Antar Rumah Sakit') rujukAntarRS++;
-                        else if (statusKeluar === 'Pindah Ke Anggrek') pindahAnggrek++;
-                        else if (statusKeluar === 'Pindah Ke Bougenville') pindahBougenville++;
-                        else if (statusKeluar === 'Pindah Ke Cempaka') pindahCempaka++;
-                        else if (statusKeluar === 'Pindah Ke Dahlia') pindahDahlia++;
-                        else if (statusKeluar === 'Pindah Ke Kebidanan') pindahKebidanan++;
-                        else if (statusKeluar === 'Pindah Ke Perina') pindahPerina++;
-                        else if (statusKeluar === 'Pindah Ke ICU') pindahICU++;
+                        if (statusKeluarTxt === 'Pulang Izin Dokter') izinDokter++;
+                        else if (statusKeluarTxt === 'Pulang Paksa') pulangPaksa++;
+                        else if (statusKeluarTxt === 'Meninggal Dunia') meninggal++;
+                        else if (statusKeluarTxt === 'Rujuk Mandiri') rujukMandiri++;
+                        else if (statusKeluarTxt === 'Rujuk Antar Rumah Sakit') rujukAntarRS++;
+                        else if (statusKeluarTxt === 'Pindah Ke Anggrek') pindahAnggrek++;
+                        else if (statusKeluarTxt === 'Pindah Ke Bougenville') pindahBougenville++;
+                        else if (statusKeluarTxt === 'Pindah Ke Cempaka') pindahCempaka++;
+                        else if (statusKeluarTxt === 'Pindah Ke Dahlia') pindahDahlia++;
+                        else if (statusKeluarTxt === 'Pindah Ke Kebidanan') pindahKebidanan++;
+                        else if (statusKeluarTxt === 'Pindah Ke Perina') pindahPerina++;
+                        else if (statusKeluarTxt === 'Pindah Ke ICU') pindahICU++;
                     }
-
-                    const statusBayar = row.cells[6].textContent.trim();
-                    if (statusBayar === 'BPJS') bayarBPJS++;
-                    else if (statusBayar === 'Umum') bayarUmum++;
-                    else if (statusBayar === 'JPKM') bayarJPKM++;
-                    else if (statusBayar) bayarLain++;
-
-                    const diagnosa = row.cells[12].textContent.trim();
-                    if (diagnosa) {
-                        diagnosaCounts[diagnosa] = (diagnosaCounts[diagnosa] || 0) + 1;
-                    }
-
-                    const dokterFull = row.getAttribute('data-dokter') || row.cells[8].textContent.trim();
-                    if (dokterFull && dokterFull !== '-') {
-                        dpjpCounts[dokterFull] = (dpjpCounts[dokterFull] || 0) + 1;
-                    }
-                }
-
-                if (tglMasukObj) {
-                    let akhirHitungObj = tglEndObj;
-                    if (tglKeluarStr && tglKeluarStr !== '-') {
-                        const partsKeluar = tglKeluarStr.split('/');
-                        if (partsKeluar.length === 3) {
-                            const tglKeluarObj = new Date(partsKeluar[2], partsKeluar[1] - 1, partsKeluar[0], 23, 59, 59);
-                            if (tglKeluarObj < akhirHitungObj) {
-                                akhirHitungObj = tglKeluarObj;
-                            }
-                        }
-                    }
-
-                    const awalIrisan = tglMasukObj > tglStartObj ? tglMasukObj : tglStartObj;
-                    if (akhirHitungObj >= awalIrisan) {
-                        const hariIrisan = Math.floor((akhirHitungObj.getTime() - awalIrisan.getTime()) / (1000 * 3600 * 24)) + 1;
-                        totalHariPerawatan += hariIrisan;
-                    }
+                } else {
+                    row.setAttribute('data-inperiode', 'false');
+                    row.style.display = 'none';
                 }
             });
 
-            terapkanFilterCepatTabel();
+            dataBayarTerakhir = { bpjs: bayarBPJS, umum: bayarUmum, jpkm: bayarJPKM, lain: bayarLain };
+            dataDiagnosaTerakhir = petaDiagnosa;
 
-            document.getElementById('valTotal').textContent = totalPasien + ' Pasien';
+            terapkanFilterCepatTabel();
+            renderRekapPetugas(petaDPJP, 'rekapPerDPJP');
+            refreshVisualBayar();
+            refreshVisualDiagnosa();
+            renderChartTrenBulanan1Tahun();
+
+            document.getElementById('valTotal').textContent = total + ' Pasien';
             document.getElementById('valMasihRawat').textContent = masihRawat + ' Pasien';
             document.getElementById('valIzinDokter').textContent = izinDokter + ' Pasien';
             document.getElementById('valPulangPaksa').textContent = pulangPaksa + ' Pasien';
@@ -5906,193 +4055,132 @@
             document.getElementById('valPindahPerina').textContent = pindahPerina + ' Pasien';
             document.getElementById('valPindahICU').textContent = pindahICU + ' Pasien';
 
-            renderRekapDaftar('rekapPerDPJP', dpjpCounts, 'Pasien');
+            const selisihHari = Math.max(1, Math.round((akhirFilter - awalFilter) / (1000 * 60 * 60 * 24)) + 1);
+            const kapasitasPeriode = KAPASITAS_TT * selisihHari;
+            
+            const borNum = parseFloat(((totalHariPerawatan / kapasitasPeriode) * 100).toFixed(2));
+            const alosNum = totalPasienKeluar > 0 ? parseFloat((totalHariPerawatan / totalPasienKeluar).toFixed(1)) : 0;
+            const toiNum = totalPasienKeluar > 0 ? parseFloat(((kapasitasPeriode - totalHariPerawatan) / totalPasienKeluar).toFixed(1)) : 0;
 
-            const kapasitasHari = KAPASITAS_TT * jumlahHariPeriode;
-            let borVal = 0;
-            if (kapasitasHari > 0) {
-                borVal = ((totalHariPerawatan / kapasitasHari) * 100);
-            }
-            const borDisplay = borVal.toFixed(2);
-            document.getElementById('valBOR').textContent = borDisplay + ' %';
-            document.getElementById('rumusBOR').innerHTML =
-                `Rumus: <code>(Hari Perawatan ÷ (TT × Hari)) × 100%</code><br>` +
-                `Komponen: ${totalHariPerawatan} ÷ (${KAPASITAS_TT} × ${jumlahHariPeriode} = ${kapasitasHari})`;
+            document.getElementById('valBOR').textContent = borNum.toFixed(2) + ' %';
+            document.getElementById('valALOS').textContent = alosNum + ' Hari';
+            document.getElementById('valTOI').textContent = toiNum + ' Hari';
 
-            let alosVal = 0;
-            if (totalPasienKeluar > 0) {
-                alosVal = (totalLamaRawatPasienKeluar / totalPasienKeluar);
-            }
-            const alosDisplay = alosVal.toFixed(1);
-            document.getElementById('valALOS').textContent = alosDisplay + ' Hari';
-            document.getElementById('rumusALOS').innerHTML =
-                `Rumus: <code>Total Lama Rawat ÷ Pasien Keluar</code><br>` +
-                `Komponen: ${totalLamaRawatPasienKeluar} hari ÷ ${totalPasienKeluar} pasien keluar`;
+            perbaruiIndikatorAmbangBatas(borNum, alosNum, toiNum);
 
-            let toiVal = 0;
-            if (totalPasienKeluar > 0) {
-                let sisaKosong = kapasitasHari - totalHariPerawatan;
-                if (sisaKosong < 0) sisaKosong = 0;
-                toiVal = (sisaKosong / totalPasienKeluar);
-            }
-            const toiDisplay = toiVal.toFixed(1);
-            document.getElementById('valTOI').textContent = toiDisplay + ' Hari';
-            document.getElementById('rumusTOI').innerHTML =
-                `Rumus: <code>((TT × Hari) - Hari Perawatan) ÷ Pasien Keluar</code><br>` +
-                `Komponen: (${kapasitasHari} - ${totalHariPerawatan}) ÷ ${totalPasienKeluar} pasien keluar`;
-
-            perbaruiIndikatorAmbangBatas(borVal, alosVal, toiVal);
-
-            dataBayarTerakhir = { bpjs: bayarBPJS, umum: bayarUmum, jpkm: bayarJPKM, lain: bayarLain };
-            dataDiagnosaTerakhir = diagnosaCounts;
-
-            refreshVisualBayar();
-            refreshVisualDiagnosa();
-            updateGrafikTrenBulanan(tahunVal);
-
-            if (document.getElementById('pageMutu').classList.contains('active')) {
-                inisialisasiTabelMutuHarian();
-                muatDataMutuAkhirDariFirebase(() => {
-                    if (bagianMutuAktif === 'mutuAkhir') {
-                        renderSemuaModulMutuAkhir();
-                    }
-                });
-            }
-        }
-
-        function renderRekapDaftar(containerId, countsObj, satuan) {
-            const container = document.getElementById(containerId);
-            if (!container) return;
-
-            const entries = Object.entries(countsObj).sort((a, b) => b[1] - a[1]);
-            if (entries.length === 0) {
-                container.innerHTML = `<div class="rekap-list-item"><span>Belum ada data</span><span class="rekap-list-count">0 ${satuan}</span></div>`;
-                return;
-            }
-
-            container.innerHTML = entries.map(([nama, jumlah]) => `
-                <div class="rekap-list-item">
-                    <span>${nama}</span>
-                    <span class="rekap-list-count">${jumlah} ${satuan}</span>
-                </div>
-            `).join('');
+            document.getElementById('rumusBOR').innerHTML = `
+                Rumus: <code>(Hari Perawatan ÷ (TT × Hari)) × 100%</code><br>
+                Komponen: ${totalHariPerawatan} ÷ (${KAPASITAS_TT} × ${selisihHari} = ${kapasitasPeriode})
+            `;
+            document.getElementById('rumusALOS').innerHTML = `
+                Rumus: <code>Total Lama Rawat ÷ Pasien Keluar</code><br>
+                Komponen: ${totalHariPerawatan} hari ÷ ${totalPasienKeluar} pasien keluar
+            `;
+            document.getElementById('rumusTOI').innerHTML = `
+                Rumus: <code>((TT × Hari) - Hari Perawatan) ÷ Pasien Keluar</code><br>
+                Komponen: (${kapasitasPeriode} - ${totalHariPerawatan}) ÷ ${totalPasienKeluar} pasien keluar
+            `;
         }
 
         function refreshVisualBayar() {
             const { bpjs, umum, jpkm, lain } = dataBayarTerakhir;
             const totalBayar = bpjs + umum + jpkm + lain;
-            const persenBPJS = totalBayar > 0 ? ((bpjs / totalBayar) * 100).toFixed(1) : '0.0';
-            const persenUmum = totalBayar > 0 ? ((umum / totalBayar) * 100).toFixed(1) : '0.0';
-            const persenJPKM = totalBayar > 0 ? ((jpkm / totalBayar) * 100).toFixed(1) : '0.0';
-            const persenLain = totalBayar > 0 ? ((lain / totalBayar) * 100).toFixed(1) : '0.0';
+            const pilihan = document.getElementById('modelGrafikBayar') ? document.getElementById('modelGrafikBayar').value : 'doughnut';
 
             document.getElementById('totalAngkaBayar').textContent = `${totalBayar} Pasien`;
-            document.getElementById('rincianAngkaBayar').innerHTML = `
-                <span class="analytics-num-chip">BPJS: <strong>${bpjs}</strong> (${persenBPJS}%)</span>
-                <span class="analytics-num-chip">Umum: <strong>${umum}</strong> (${persenUmum}%)</span>
-                <span class="analytics-num-chip">JPKM: <strong>${jpkm}</strong> (${persenJPKM}%)</span>
-                <span class="analytics-num-chip">Asuransi Lain: <strong>${lain}</strong> (${persenLain}%)</span>
-            `;
 
-            const modelDipilih = document.getElementById('modelGrafikBayar') ? document.getElementById('modelGrafikBayar').value : 'doughnut';
-            updateChartStatusBayar(bpjs, umum, jpkm, lain, modelDipilih);
-        }
+            const rincianItems = [
+                { label: 'BPJS', val: bpjs },
+                { label: 'Umum', val: umum },
+                { label: 'JPKM', val: jpkm },
+                { label: 'Asuransi Lain', val: lain }
+            ];
 
-        function refreshVisualDiagnosa() {
-            const sortedDiagnosa = Object.entries(dataDiagnosaTerakhir).sort((a, b) => b[1] - a[1]).slice(0, 5);
-            const totalKasusTop5 = sortedDiagnosa.reduce((sum, item) => sum + item[1], 0);
+            document.getElementById('rincianAngkaBayar').innerHTML = rincianItems.map(item => `
+                <div class="analytics-num-chip">
+                    <span>${item.label}:</span>
+                    <strong>${item.val}</strong>
+                </div>
+            `).join('');
 
-            document.getElementById('totalAngkaDiagnosa').textContent = `${totalKasusTop5} Kasus`;
-
-            if (sortedDiagnosa.length === 0) {
-                document.getElementById('rincianAngkaDiagnosa').innerHTML = `
-                    <span class="analytics-num-chip">Belum ada data diagnosa: <strong>0</strong></span>
-                `;
-            } else {
-                document.getElementById('rincianAngkaDiagnosa').innerHTML = sortedDiagnosa.map(([diag, jml], idx) => {
-                    const pct = totalKasusTop5 > 0 ? ((jml / totalKasusTop5) * 100).toFixed(1) : '0.0';
-                    return `<span class="analytics-num-chip">#${idx + 1} ${diag}: <strong>${jml}</strong> (${pct}%)</span>`;
-                }).join('');
-            }
-
-            const modelDipilih = document.getElementById('modelGrafikDiagnosa') ? document.getElementById('modelGrafikDiagnosa').value : 'bar';
-            updateChartTopDiagnosa(sortedDiagnosa, modelDipilih);
-        }
-
-        function updateChartStatusBayar(bpjs, umum, jpkm, lain, modelDipilih = 'doughnut') {
-            if (typeof Chart === 'undefined') return;
-            const canvasEl = document.getElementById('chartStatusBayar');
-            if (!canvasEl) return;
-            const ctx = canvasEl.getContext('2d');
-            if (chartBayarInstance) {
-                chartBayarInstance.destroy();
-            }
+            const ctx = document.getElementById('chartStatusBayar').getContext('2d');
+            if (chartBayarInstance) chartBayarInstance.destroy();
 
             const labels = ['BPJS', 'Umum', 'JPKM', 'Asuransi Lain'];
             const values = [bpjs, umum, jpkm, lain];
-            const palette = ['#0d9488', '#3b82f6', '#f59e0b', '#8b5cf6'];
+            const colors = ['#0d9488', '#3b82f6', '#f59e0b', '#8b5cf6'];
 
-            let chartType = modelDipilih;
-            let datasetConfig = {
-                label: 'Jumlah Pasien',
-                data: values,
-                backgroundColor: modelDipilih === 'line' ? 'rgba(13, 148, 136, 0.18)' : palette,
-                borderColor: modelDipilih === 'line' ? '#0d9488' : '#ffffff',
-                borderWidth: modelDipilih === 'line' ? 3 : 2,
-                tension: 0.35,
-                fill: modelDipilih === 'line'
-            };
-
-            const isCircular = chartType === 'doughnut' || chartType === 'pie';
-
-            chartBayarInstance = new Chart(ctx, {
-                type: chartType,
+            const isCircular = pilihan === 'doughnut' || pilihan === 'pie';
+            const chartConfig = {
+                type: pilihan,
                 data: {
                     labels: labels,
-                    datasets: [datasetConfig]
+                    datasets: [{
+                        label: 'Jumlah Pasien',
+                        data: values,
+                        backgroundColor: isCircular ? colors : (pilihan === 'bar' ? colors : 'rgba(13, 148, 136, 0.18)'),
+                        borderColor: isCircular ? '#ffffff' : (pilihan === 'line' ? '#0d9488' : colors),
+                        borderWidth: isCircular ? 2 : 2.5,
+                        borderRadius: pilihan === 'bar' ? 6 : 0,
+                        fill: pilihan === 'line',
+                        tension: 0.35
+                    }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    animation: false,
+                    plugins: {
+                        legend: { display: isCircular, position: 'bottom' }
+                    },
                     scales: isCircular ? {} : {
                         y: { beginAtZero: true, ticks: { stepSize: 1 } }
-                    },
-                    plugins: {
-                        legend: {
-                            display: isCircular,
-                            position: 'bottom'
-                        }
                     }
                 }
-            });
+            };
+
+            chartBayarInstance = new Chart(ctx, chartConfig);
         }
 
-        function updateChartTopDiagnosa(sortedDiagnosa, modelDipilih = 'bar') {
-            if (typeof Chart === 'undefined') return;
-            const canvasEl = document.getElementById('chartTopDiagnosa');
-            if (!canvasEl) return;
-            const ctx = canvasEl.getContext('2d');
-            if (chartDiagnosaInstance) {
-                chartDiagnosaInstance.destroy();
+        function refreshVisualDiagnosa() {
+            const sorted = Object.keys(dataDiagnosaTerakhir)
+                .map(k => ({ nama: k, jumlah: dataDiagnosaTerakhir[k] }))
+                .sort((a, b) => b.jumlah - a.jumlah)
+                .slice(0, 5);
+
+            const totalKasusTop5 = sorted.reduce((acc, item) => acc + item.jumlah, 0);
+            const pilihan = document.getElementById('modelGrafikDiagnosa') ? document.getElementById('modelGrafikDiagnosa').value : 'bar';
+
+            document.getElementById('totalAngkaDiagnosa').textContent = `${totalKasusTop5} Kasus (Top 5)`;
+
+            if (sorted.length === 0) {
+                document.getElementById('rincianAngkaDiagnosa').innerHTML = `
+                    <div class="analytics-num-chip"><span>Belum ada diagnosa pada periode ini</span><strong>0</strong></div>
+                `;
+            } else {
+                document.getElementById('rincianAngkaDiagnosa').innerHTML = sorted.map((item, idx) => `
+                    <div class="analytics-num-chip">
+                        <span>${idx + 1}. ${item.nama}:</span>
+                        <strong>${item.jumlah}</strong>
+                    </div>
+                `).join('');
             }
 
-            const labels = sortedDiagnosa.length > 0 ? sortedDiagnosa.map(item => item[0]) : ['Belum Ada Data'];
-            const data = sortedDiagnosa.length > 0 ? sortedDiagnosa.map(item => item[1]) : [0];
-            const palette = ['#6366f1', '#ec4899', '#0d9488', '#f59e0b', '#3b82f6'];
+            const ctx = document.getElementById('chartTopDiagnosa').getContext('2d');
+            if (chartDiagnosaInstance) chartDiagnosaInstance.destroy();
 
-            let chartType = 'bar';
+            const labels = sorted.length > 0 ? sorted.map(i => i.nama) : ['Tidak Ada Data'];
+            const values = sorted.length > 0 ? sorted.map(i => i.jumlah) : [0];
+            const palette = ['#6366f1', '#3b82f6', '#0d9488', '#f59e0b', '#ec4899'];
+
+            let chartType = pilihan;
             let indexAxis = 'x';
             let isCircular = false;
 
-            if (modelDipilih === 'horizontalBar') {
+            if (pilihan === 'horizontalBar') {
                 chartType = 'bar';
                 indexAxis = 'y';
-            } else if (modelDipilih === 'doughnut') {
-                chartType = 'doughnut';
+            } else if (pilihan === 'doughnut') {
                 isCircular = true;
-            } else if (modelDipilih === 'line') {
-                chartType = 'line';
             }
 
             chartDiagnosaInstance = new Chart(ctx, {
@@ -6100,166 +4188,91 @@
                 data: {
                     labels: labels,
                     datasets: [{
-                        label: 'Jumlah Kasus',
-                        data: data,
-                        backgroundColor: chartType === 'line' ? 'rgba(99, 102, 241, 0.18)' : palette,
-                        borderColor: chartType === 'line' ? '#6366f1' : '#ffffff',
-                        borderWidth: chartType === 'line' ? 3 : 1.5,
+                        label: 'Jumlah Pasien',
+                        data: values,
+                        backgroundColor: isCircular ? palette : (chartType === 'bar' ? '#6366f1' : 'rgba(99, 102, 241, 0.18)'),
+                        borderColor: isCircular ? '#ffffff' : '#6366f1',
+                        borderWidth: isCircular ? 2 : 2.5,
                         borderRadius: chartType === 'bar' ? 6 : 0,
-                        tension: 0.35,
-                        fill: chartType === 'line'
+                        fill: chartType === 'line',
+                        tension: 0.35
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    animation: false,
-                    indexAxis: indexAxis,
-                    scales: isCircular ? {} : {
-                        x: indexAxis === 'y' ? { beginAtZero: true, ticks: { stepSize: 1 } } : {},
-                        y: indexAxis === 'x' ? { beginAtZero: true, ticks: { stepSize: 1 } } : {}
-                    },
+                    indexAxis: isCircular ? 'x' : indexAxis,
                     plugins: {
                         legend: { display: isCircular, position: 'bottom' }
-                    }
+                    },
+                    scales: isCircular ? {} : (indexAxis === 'y'
+                        ? { x: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                        : { y: { beginAtZero: true, ticks: { stepSize: 1 } } })
                 }
             });
         }
 
-        function updateGrafikTrenBulanan(tahunVal) {
-            if (typeof Chart === 'undefined') return;
-            const canvasEl = document.getElementById('chartTrenBulanan');
-            if (!canvasEl) return;
-            const ctx = canvasEl.getContext('2d');
-            if (chartTrenInstance) {
-                chartTrenInstance.destroy();
-            }
-
-            const namaBulanSingkat = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
-            const borBulanan = [];
-            const alosBulanan = [];
-            const toiBulanan = [];
+        function renderChartTrenBulanan1Tahun() {
+            const ctx = document.getElementById('chartTrenBulanan').getContext('2d');
+            const namaBulanList = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'];
+            
+            const tahunPilih = parseInt(document.getElementById('filterTahun').value) || 2026;
+            let labelsBulan = [];
+            let dataBorHistoris = [];
+            let dataAlosHistoris = [];
 
             const rows = document.querySelectorAll('#tabelPasienBody tr');
 
             for (let b = 0; b < 12; b++) {
-                const jmlHariBulan = new Date(tahunVal, b + 1, 0).getDate();
-                const awalBulan = new Date(tahunVal, b, 1);
-                const akhirBulan = new Date(tahunVal, b + 1, 0, 23, 59, 59);
+                labelsBulan.push(`${namaBulanList[b]} ${tahunPilih}`);
 
-                let hariPerawatanB = 0;
-                let pasienKeluarB = 0;
-                let lamaRawatKeluarB = 0;
+                let awalBulan = new Date(tahunPilih, b, 1);
+                let akhirBulan = new Date(tahunPilih, b + 1, 0);
+                let jmlHariBulan = akhirBulan.getDate();
+                let kapasitasBulan = KAPASITAS_TT * jmlHariBulan;
+
+                let hPerawatanBulan = 0;
+                let pKeluarBulan = 0;
 
                 rows.forEach(row => {
-                    const tglMasukStr = row.cells[5].textContent.trim();
-                    const tglKeluarStr = row.cells[9].textContent.trim();
-                    const statusKeluar = row.cells[10].textContent.trim();
-                    const lamaRawatAngka = parseInt(row.cells[11].textContent) || 0;
+                    const tglMasukTxt = row.cells[5].textContent.trim();
+                    const tglKeluarTxt = row.cells[9].textContent.trim();
+                    if (!tglMasukTxt || tglMasukTxt === '-') return;
 
-                    const partsMasuk = tglMasukStr.split('/');
-                    if (partsMasuk.length === 3) {
-                        const tglMasukObj = new Date(partsMasuk[2], partsMasuk[1] - 1, partsMasuk[0]);
-                        let akhirHitungObj = akhirBulan;
-                        let tglKeluarObj = null;
+                    const pMasuk = tglMasukTxt.split('/');
+                    let tMasuk = new Date(pMasuk[2], pMasuk[1] - 1, pMasuk[0]);
 
-                        if (tglKeluarStr && tglKeluarStr !== '-') {
-                            const partsKeluar = tglKeluarStr.split('/');
-                            if (partsKeluar.length === 3) {
-                                tglKeluarObj = new Date(partsKeluar[2], partsKeluar[1] - 1, partsKeluar[0]);
-                                const akhirHariKeluar = new Date(partsKeluar[2], partsKeluar[1] - 1, partsKeluar[0], 23, 59, 59);
-                                if (akhirHariKeluar < akhirHitungObj) {
-                                    akhirHitungObj = akhirHariKeluar;
-                                }
-                            }
-                        }
+                    let tKeluar = null;
+                    if (tglKeluarTxt && tglKeluarTxt !== '-') {
+                        const pKel = tglKeluarTxt.split('/');
+                        tKeluar = new Date(pKel[2], pKel[1] - 1, pKel[0]);
+                    }
 
-                        const awalIrisan = tglMasukObj > awalBulan ? tglMasukObj : awalBulan;
-                        if (akhirHitungObj >= awalIrisan) {
-                            hariPerawatanB += Math.floor((akhirHitungObj.getTime() - awalIrisan.getTime()) / (1000 * 3600 * 24)) + 1;
-                        }
-
-                        if (statusKeluar !== 'Masih di rawat' && statusKeluar !== '-' && tglKeluarObj) {
-                            if (tglKeluarObj >= awalBulan && tglKeluarObj <= akhirBulan) {
-                                pasienKeluarB++;
-                                lamaRawatKeluarB += lamaRawatAngka;
-                            }
+                    if (tMasuk <= akhirBulan && (tKeluar === null || tKeluar >= awalBulan)) {
+                        const rawLama = row.cells[11].textContent.trim().replace(/\D/g, '');
+                        hPerawatanBulan += parseInt(rawLama) || 0;
+                        if (tKeluar !== null && tKeluar >= awalBulan && tKeluar <= akhirBulan) {
+                            pKeluarBulan++;
                         }
                     }
                 });
 
-                const kapasitasB = KAPASITAS_TT * jmlHariBulan;
-                const borB = kapasitasB > 0 ? parseFloat(((hariPerawatanB / kapasitasB) * 100).toFixed(2)) : 0;
-                const alosB = pasienKeluarB > 0 ? parseFloat((lamaRawatKeluarB / pasienKeluarB).toFixed(1)) : 0;
-                let sisaKosongB = kapasitasB - hariPerawatanB;
-                if (sisaKosongB < 0) sisaKosongB = 0;
-                const toiB = pasienKeluarB > 0 ? parseFloat((sisaKosongB / pasienKeluarB).toFixed(1)) : 0;
-
-                borBulanan.push(borB);
-                alosBulanan.push(alosB);
-                toiBulanan.push(toiB);
+                dataBorHistoris.push(parseFloat(((hPerawatanBulan / kapasitasBulan) * 100).toFixed(1)));
+                dataAlosHistoris.push(pKeluarBulan > 0 ? parseFloat((hPerawatanBulan / pKeluarBulan).toFixed(1)) : 0);
             }
+
+            if (chartTrenInstance) chartTrenInstance.destroy();
 
             chartTrenInstance = new Chart(ctx, {
                 type: 'line',
                 data: {
-                    labels: namaBulanSingkat,
+                    labels: labelsBulan,
                     datasets: [
-                        {
-                            label: 'BOR (%)',
-                            data: borBulanan,
-                            borderColor: '#3b82f6',
-                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                            tension: 0.3,
-                            borderWidth: 2,
-                            yAxisID: 'yPersen'
-                        },
-                        {
-                            label: 'ALOS (Hari)',
-                            data: alosBulanan,
-                            borderColor: '#8b5cf6',
-                            backgroundColor: 'rgba(139, 92, 246, 0.1)',
-                            tension: 0.3,
-                            borderWidth: 2,
-                            yAxisID: 'yHari'
-                        },
-                        {
-                            label: 'TOI (Hari)',
-                            data: toiBulanan,
-                            borderColor: '#f59e0b',
-                            backgroundColor: 'rgba(245, 158, 11, 0.1)',
-                            tension: 0.3,
-                            borderWidth: 2,
-                            yAxisID: 'yHari'
-                        }
+                        { label: 'BOR (%)', data: dataBorHistoris, borderColor: '#3b82f6', backgroundColor: 'rgba(59, 130, 246, 0.1)', fill: true, tension: 0.35, borderWidth: 3 },
+                        { label: 'ALOS (Hari)', data: dataAlosHistoris, borderColor: '#8b5cf6', backgroundColor: 'rgba(139, 92, 246, 0.1)', fill: true, tension: 0.35, borderWidth: 3 }
                     ]
                 },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    animation: false,
-                    scales: {
-                        yPersen: {
-                            type: 'linear',
-                            display: true,
-                            position: 'left',
-                            beginAtZero: true,
-                            max: 100,
-                            title: { display: true, text: 'BOR (%)' }
-                        },
-                        yHari: {
-                            type: 'linear',
-                            display: true,
-                            position: 'right',
-                            beginAtZero: true,
-                            grid: { drawOnChartArea: false },
-                            title: { display: true, text: 'Hari (ALOS / TOI)' }
-                        }
-                    },
-                    plugins: {
-                        legend: { position: 'bottom' }
-                    }
-                }
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } }, plugins: { legend: { position: 'bottom' } } }
             });
         }
     </script>
