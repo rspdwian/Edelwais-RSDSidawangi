@@ -99,7 +99,7 @@
             align-items: center;
         }
 
-        .form-group input, .form-group select {
+        .form-group input, .form-group select, .form-group textarea {
             width: 100%;
             padding: 9px 12px;
             border: 1px solid #cbd5e1;
@@ -120,7 +120,7 @@
             padding-right: 40px;
         }
 
-        .form-group input:focus, .form-group select:focus {
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
             border-color: #0d9488;
         }
 
@@ -337,6 +337,53 @@
             transform: translateY(0);
         }
 
+        /* --- NAVIGASI BAGIAN UTAMA MUTU (1. MUTU AWAL | 2. MUTU AKHIR) --- */
+        .mutu-bagian-nav {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 14px;
+            background-color: #ffffff;
+            padding: 12px 16px;
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+            flex-wrap: wrap;
+        }
+
+        .mutu-bagian-btn {
+            padding: 10px 20px;
+            border: 2px solid #cbd5e1;
+            background-color: #f8fafc;
+            color: #334155;
+            border-radius: 8px;
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .mutu-bagian-btn:hover {
+            border-color: #0d9488;
+            color: #0f766e;
+            background-color: #f0fdfa;
+        }
+
+        .mutu-bagian-btn.active {
+            background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+            color: #ffffff;
+            border-color: #0f766e;
+            box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+        }
+
+        .mutu-bagian-panel {
+            display: none;
+        }
+
+        .mutu-bagian-panel.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
         /* --- SUB-NAVIGASI MENU MUTU (1. DATA | 2. GRAFIK | 3. KESIMPULAN) --- */
         .mutu-subnav {
             display: flex;
@@ -351,12 +398,12 @@
         }
 
         .mutu-subnav-btn {
-            padding: 9px 18px;
+            padding: 8px 15px;
             border: 1px solid #cbd5e1;
             background-color: #f8fafc;
             color: #475569;
             border-radius: 8px;
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 700;
             cursor: pointer;
             transition: all 0.25s ease;
@@ -382,6 +429,135 @@
         .mutu-subpage.active {
             display: block;
             animation: fadeIn 0.3s ease;
+        }
+
+        .mutu-akhir-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .mutu-akhir-info-card {
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-left: 5px solid #0d9488;
+            border-radius: 8px;
+            padding: 12px 14px;
+        }
+
+        .mutu-akhir-info-card label {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #64748b;
+            margin-bottom: 4px;
+        }
+
+        .mutu-akhir-info-card .val {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .table-profil-indikator {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11.5px;
+            text-align: left;
+        }
+
+        .table-profil-indikator th {
+            background-color: #e2e8f0;
+            color: #0f172a;
+            font-weight: 700;
+            border: 1px solid #94a3b8;
+            padding: 8px 10px;
+            text-align: left;
+        }
+
+        .table-profil-indikator td {
+            border: 1px solid #94a3b8;
+            padding: 7px 10px;
+            color: #1e293b;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .table-agregasi {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11.5px;
+        }
+
+        .table-agregasi th {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            font-weight: 700;
+            border: 1px solid #94a3b8;
+            padding: 7px 8px;
+            text-align: center;
+        }
+
+        .table-agregasi td {
+            border: 1px solid #94a3b8;
+            padding: 6px 8px;
+            color: #0f172a;
+            text-align: center;
+        }
+
+        .runcart-summary-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .runcart-kpi {
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 12px 14px;
+        }
+
+        .runcart-kpi span {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        .runcart-kpi strong {
+            font-size: 18px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .analisa-indikator-card {
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 16px;
+            background-color: #ffffff;
+        }
+
+        .analisa-indikator-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .analisa-grid-fields {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 12px;
         }
 
         .kesimpulan-summary-grid {
@@ -1065,14 +1241,14 @@
                 background-color: white;
                 color: black;
             }
-            .navbar, .filter-card, .btn-container, .header-actions, .nav-links, .user-info, .btn-excel, .btn-backup, .search-box, .quick-filter-select, .chart-type-select, .btn-print-action, .mutu-subnav {
+            .navbar, .filter-card, .btn-container, .header-actions, .nav-links, .user-info, .btn-excel, .btn-backup, .search-box, .quick-filter-select, .chart-type-select, .btn-print-action, .mutu-subnav, .mutu-bagian-nav {
                 display: none !important;
             }
             #mainApp {
                 display: block !important;
                 opacity: 1 !important;
             }
-            .app-page, .mutu-subpage {
+            .app-page, .mutu-subpage, .mutu-bagian-panel {
                 display: block !important;
                 opacity: 1 !important;
                 transform: none !important;
@@ -1111,7 +1287,8 @@
         #mainApp,
         .dashboard-container,
         .app-page,
-        .mutu-subpage {
+        .mutu-subpage,
+        .mutu-bagian-panel {
             width: 100%;
             max-width: 100%;
             overflow-x: hidden;
@@ -1799,260 +1976,456 @@
             <div id="pageMutu" class="app-page">
                 <div class="section-title">🛡️ Mutu - Ruang Edelweis (<span id="lblPeriodeMutu">November 2026</span>)</div>
 
-                <!-- Sub-menu Tab Mutu: 1. Data | 2. Grafik | 3. Kesimpulan -->
-                <div class="mutu-subnav">
-                    <button type="button" id="btnSubMutuData" class="mutu-subnav-btn active" onclick="switchSubMutu('subMutuData', this)">📋 1. Data</button>
-                    <button type="button" id="btnSubMutuGrafik" class="mutu-subnav-btn" onclick="switchSubMutu('subMutuGrafik', this)">📈 2. Grafik</button>
-                    <button type="button" id="btnSubMutuKesimpulan" class="mutu-subnav-btn" onclick="switchSubMutu('subMutuKesimpulan', this)">📝 3. Kesimpulan</button>
+                <!-- Pilihan Utama Bagian Mutu: 1. Mutu Awal | 2. Mutu Akhir -->
+                <div class="mutu-bagian-nav">
+                    <button type="button" id="btnBagianMutuAwal" class="mutu-bagian-btn active" onclick="switchBagianMutu('bagianMutuAwal', this)">1. Mutu Awal</button>
+                    <button type="button" id="btnBagianMutuAkhir" class="mutu-bagian-btn" onclick="switchBagianMutu('bagianMutuAkhir', this)">2. Mutu Akhir</button>
                 </div>
 
-                <!-- SUB-MENU 1: DATA -->
-                <div id="subMutuData" class="mutu-subpage active">
-                    <div class="card" style="margin-bottom: 18px; padding: 14px 20px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-                            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                                <span style="font-size: 13px; font-weight: 700; color: #0f172a;">Pengaturan Data Mutu:</span>
-                                <button type="button" class="btn-backup" onclick="sinkronisasiMutuOtomatisDariPasien(true); alert('Data mutu berhasil disinkronkan ulang dengan data pasien!');" style="background-color: #3b82f6;">🔄 Sinkronisasi Ulang Mutu</button>
-                                <button type="button" class="btn-excel" onclick="exportMutuMultiTabExcel()">📊 Export Mutu ke Excel (Multi-Tab)</button>
-                            </div>
-                        </div>
+                <!-- ==================== 1. MUTU AWAL ==================== -->
+                <div id="bagianMutuAwal" class="mutu-bagian-panel active">
+                    <!-- Sub-menu Tab Mutu Awal: 1. Data | 2. Grafik | 3. Kesimpulan -->
+                    <div class="mutu-subnav">
+                        <button type="button" id="btnSubMutuData" class="mutu-subnav-btn active" onclick="switchSubMutu('subMutuData', this)">📋 1. Data</button>
+                        <button type="button" id="btnSubMutuGrafik" class="mutu-subnav-btn" onclick="switchSubMutu('subMutuGrafik', this)">📈 2. Grafik</button>
+                        <button type="button" id="btnSubMutuKesimpulan" class="mutu-subnav-btn" onclick="switchSubMutu('subMutuKesimpulan', this)">📝 3. Kesimpulan</button>
                     </div>
 
-                    <!-- KELOMPOK 1: Indikator Nasional Mutu -->
-                    <div class="card">
-                        <div class="card-header">
-                            <h3>📊 Indikator Nasional Mutu <span class="mutu-group-badge">6 Indikator</span></h3>
-                        </div>
-                        <div class="table-responsive table-mutu">
-                            <table id="tabelMutuNasional">
-                                <thead>
-                                    <tr>
-                                        <th rowspan="2" width="35">NO</th>
-                                        <th rowspan="2" style="min-width: 220px;">INDIKATOR</th>
-                                        <th rowspan="2" width="45">N/D</th>
-                                        <th colspan="31" class="header-tgl-mutu">TANGGAL</th>
-                                        <th rowspan="2" width="55">TOTAL</th>
-                                    </tr>
-                                    <tr class="sub-header-tgl-mutu"></tr>
-                                </thead>
-                                <tbody id="tbodyMutuNasional"></tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <!-- KELOMPOK 2: Indikator Mutu Unit -->
-                    <div class="card">
-                        <div class="card-header">
-                            <h3>🏥 Indikator Mutu Unit <span class="mutu-group-badge unit">1 Indikator</span></h3>
-                        </div>
-                        <div class="table-responsive table-mutu">
-                            <table id="tabelMutuUnit">
-                                <thead>
-                                    <tr>
-                                        <th rowspan="2" width="35">NO</th>
-                                        <th rowspan="2" style="min-width: 220px;">INDIKATOR</th>
-                                        <th rowspan="2" width="45">N/D</th>
-                                        <th colspan="31" class="header-tgl-mutu">TANGGAL</th>
-                                        <th rowspan="2" width="55">TOTAL</th>
-                                    </tr>
-                                    <tr class="sub-header-tgl-mutu"></tr>
-                                </thead>
-                                <tbody id="tbodyMutuUnit"></tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <!-- KELOMPOK 3: Indikator Mutu Prioritas Rumah Sakit -->
-                    <div class="card">
-                        <div class="card-header">
-                            <h3>⭐ Indikator Mutu Prioritas Rumah Sakit <span class="mutu-group-badge prioritas">3 Indikator</span></h3>
-                        </div>
-                        <div class="table-responsive table-mutu">
-                            <table id="tabelMutuPrioritas">
-                                <thead>
-                                    <tr>
-                                        <th rowspan="2" width="35">NO</th>
-                                        <th rowspan="2" style="min-width: 220px;">INDIKATOR</th>
-                                        <th rowspan="2" width="45">N/D</th>
-                                        <th colspan="31" class="header-tgl-mutu">TANGGAL</th>
-                                        <th rowspan="2" width="55">TOTAL</th>
-                                    </tr>
-                                    <tr class="sub-header-tgl-mutu"></tr>
-                                </thead>
-                                <tbody id="tbodyMutuPrioritas"></tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <div style="display: flex; justify-content: flex-end; margin-top: 30px;">
-                        <div style="text-align: center; width: 250px;">
-                            <p>Kepala Ruangan</p>
-                            <br><br><br>
-                            <p><b>( Sinem, S.Kep.Ners )</b></p>
-                            <p>NIP. 19720918 199312 2 001</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- SUB-MENU 2: GRAFIK -->
-                <div id="subMutuGrafik" class="mutu-subpage">
-                    <div class="card" style="margin-bottom: 18px; padding: 14px 20px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
-                            <span style="font-size: 13px; font-weight: 700; color: #0f172a;">📈 Seluruh Grafik Indikator Mutu Ruang Edelweis</span>
-                            <div style="display: flex; align-items: center; gap: 8px;">
-                                <label style="font-size: 13px; font-weight: 600;">Model Grafik:</label>
-                                <select id="pilihanModelGrafik" class="filter-select" onchange="hitungTotalMutuHarian()">
-                                    <option value="line" selected>Garis (Line)</option>
-                                    <option value="bar">Batang (Bar)</option>
-                                    <option value="area">Area Berisi (Filled Area)</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="section-title">📈 Grafik Indikator Nasional Mutu</div>
-                    <div class="card">
-                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">Rekap Hasil NUM Harian (6 Indikator Nasional Mutu: N1 - N6)</h3>
-                        <div class="chart-container-large"><canvas id="chartMutuNasionalNUM"></canvas></div>
-                    </div>
-                    <div class="card">
-                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N1. Kepatuhan Identifikasi Pasien</h3>
-                        <div class="chart-container-large"><canvas id="chartMutuN1"></canvas></div>
-                    </div>
-                    <div class="card">
-                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N2. Kepatuhan Hand Higiene</h3>
-                        <div class="chart-container-large"><canvas id="chartMutuN2"></canvas></div>
-                    </div>
-                    <div class="card">
-                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N3. Teridentifikasinya Kejadian Dekubitus</h3>
-                        <div class="chart-container-large"><canvas id="chartMutuN3"></canvas></div>
-                    </div>
-                    <div class="card">
-                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N4. Kesalahan Pemberian Obat</h3>
-                        <div class="chart-container-large"><canvas id="chartMutuN4"></canvas></div>
-                    </div>
-                    <div class="card">
-                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N5. Kepatuhan Upaya Pencegahan Risiko Pasien Jatuh</h3>
-                        <div class="chart-container-large"><canvas id="chartMutuN5"></canvas></div>
-                    </div>
-                    <div class="card">
-                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N6. Kepuasan Pasien</h3>
-                        <div class="chart-container-large"><canvas id="chartMutuN6"></canvas></div>
-                    </div>
-
-                    <div class="section-title">📈 Grafik Indikator Mutu Unit</div>
-                    <div class="card">
-                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">U1. Kejadian Pulang Paksa</h3>
-                        <div class="chart-container-large"><canvas id="chartMutuU1"></canvas></div>
-                    </div>
-
-                    <div class="section-title">📈 Grafik Indikator Mutu Prioritas Rumah Sakit</div>
-                    <div class="card">
-                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">P1. Kepatuhan Identifikasi Pasien</h3>
-                        <div class="chart-container-large"><canvas id="chartMutuP1"></canvas></div>
-                    </div>
-                    <div class="card">
-                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">P2. Meningkatkan Komunikasi Efektif dengan Metode SBAR dan TBAK yang Ditandatangani oleh Dokter 1x24 Jam</h3>
-                        <div class="chart-container-large"><canvas id="chartMutuP2"></canvas></div>
-                    </div>
-                    <div class="card">
-                        <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">P3. Kepatuhan Upaya Resiko Pasien Jatuh</h3>
-                        <div class="chart-container-large"><canvas id="chartMutuP3"></canvas></div>
-                    </div>
-                </div>
-
-                <!-- SUB-MENU 3: KESIMPULAN -->
-                <div id="subMutuKesimpulan" class="mutu-subpage">
-                    <div class="kesimpulan-sheet-card">
-                        <div class="kesimpulan-sheet-judul">
-                            GRAFIK KESIMPULAN - <span id="lblPeriodeKesimpulanMutu">NOVEMBER 2026</span>
-                        </div>
-
-                        <!-- 1. INDIKATOR MUTU NASIONAL -->
-                        <div class="kesimpulan-block">
-                            <div class="kesimpulan-split-grid">
-                                <div class="table-responsive">
-                                    <table class="table-kesimpulan-excel">
-                                        <thead>
-                                            <tr class="kes-section-row">
-                                                <th colspan="5">INDIKATOR MUTU NASIONAL</th>
-                                            </tr>
-                                            <tr>
-                                                <th width="36">No</th>
-                                                <th style="text-align: left;">Indikator</th>
-                                                <th colspan="2">Total</th>
-                                                <th width="66">Persentase</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="tbodyKesimpulanNasional"></tbody>
-                                    </table>
+                    <!-- SUB-MENU 1: DATA -->
+                    <div id="subMutuData" class="mutu-subpage active">
+                        <div class="card" style="margin-bottom: 18px; padding: 14px 20px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                                    <span style="font-size: 13px; font-weight: 700; color: #0f172a;">Pengaturan Data Mutu Awal:</span>
+                                    <button type="button" class="btn-backup" onclick="sinkronisasiMutuOtomatisDariPasien(true); alert('Data mutu berhasil disinkronkan ulang dengan data pasien!');" style="background-color: #3b82f6;">🔄 Sinkronisasi Ulang Mutu</button>
+                                    <button type="button" class="btn-excel" onclick="exportMutuMultiTabExcel()">📊 Export Mutu ke Excel (Multi-Tab)</button>
                                 </div>
-                                <div class="kesimpulan-chart-panel">
-                                    <div class="kesimpulan-chart-title">GRAFIK INDIKATOR MUTU NASIONAL</div>
-                                    <div class="kesimpulan-chart-canvas-wrap">
-                                        <canvas id="chartKesimpulanNasional"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- KELOMPOK 1: Indikator Nasional Mutu -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>📊 Indikator Nasional Mutu <span class="mutu-group-badge">6 Indikator</span></h3>
+                            </div>
+                            <div class="table-responsive table-mutu">
+                                <table id="tabelMutuNasional">
+                                    <thead>
+                                        <tr>
+                                            <th rowspan="2" width="35">NO</th>
+                                            <th rowspan="2" style="min-width: 220px;">INDIKATOR</th>
+                                            <th rowspan="2" width="45">N/D</th>
+                                            <th colspan="31" class="header-tgl-mutu">TANGGAL</th>
+                                            <th rowspan="2" width="55">TOTAL</th>
+                                        </tr>
+                                        <tr class="sub-header-tgl-mutu"></tr>
+                                    </thead>
+                                    <tbody id="tbodyMutuNasional"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- KELOMPOK 2: Indikator Mutu Unit -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>🏥 Indikator Mutu Unit <span class="mutu-group-badge unit">1 Indikator</span></h3>
+                            </div>
+                            <div class="table-responsive table-mutu">
+                                <table id="tabelMutuUnit">
+                                    <thead>
+                                        <tr>
+                                            <th rowspan="2" width="35">NO</th>
+                                            <th rowspan="2" style="min-width: 220px;">INDIKATOR</th>
+                                            <th rowspan="2" width="45">N/D</th>
+                                            <th colspan="31" class="header-tgl-mutu">TANGGAL</th>
+                                            <th rowspan="2" width="55">TOTAL</th>
+                                        </tr>
+                                        <tr class="sub-header-tgl-mutu"></tr>
+                                    </thead>
+                                    <tbody id="tbodyMutuUnit"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- KELOMPOK 3: Indikator Mutu Prioritas Rumah Sakit -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>⭐ Indikator Mutu Prioritas Rumah Sakit <span class="mutu-group-badge prioritas">3 Indikator</span></h3>
+                            </div>
+                            <div class="table-responsive table-mutu">
+                                <table id="tabelMutuPrioritas">
+                                    <thead>
+                                        <tr>
+                                            <th rowspan="2" width="35">NO</th>
+                                            <th rowspan="2" style="min-width: 220px;">INDIKATOR</th>
+                                            <th rowspan="2" width="45">N/D</th>
+                                            <th colspan="31" class="header-tgl-mutu">TANGGAL</th>
+                                            <th rowspan="2" width="55">TOTAL</th>
+                                        </tr>
+                                        <tr class="sub-header-tgl-mutu"></tr>
+                                    </thead>
+                                    <tbody id="tbodyMutuPrioritas"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; justify-content: flex-end; margin-top: 30px;">
+                            <div style="text-align: center; width: 250px;">
+                                <p>Kepala Ruangan</p>
+                                <br><br><br>
+                                <p><b>( Sinem, S.Kep.Ners )</b></p>
+                                <p>NIP. 19720918 199312 2 001</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUB-MENU 2: GRAFIK -->
+                    <div id="subMutuGrafik" class="mutu-subpage">
+                        <div class="card" style="margin-bottom: 18px; padding: 14px 20px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                                <span style="font-size: 13px; font-weight: 700; color: #0f172a;">📈 Seluruh Grafik Indikator Mutu Ruang Edelweis</span>
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <label style="font-size: 13px; font-weight: 600;">Model Grafik:</label>
+                                    <select id="pilihanModelGrafik" class="filter-select" onchange="hitungTotalMutuHarian()">
+                                        <option value="line" selected>Garis (Line)</option>
+                                        <option value="bar">Batang (Bar)</option>
+                                        <option value="area">Area Berisi (Filled Area)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="section-title">📈 Grafik Indikator Nasional Mutu</div>
+                        <div class="card">
+                            <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">Rekap Hasil NUM Harian (6 Indikator Nasional Mutu: N1 - N6)</h3>
+                            <div class="chart-container-large"><canvas id="chartMutuNasionalNUM"></canvas></div>
+                        </div>
+                        <div class="card">
+                            <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N1. Kepatuhan Identifikasi Pasien</h3>
+                            <div class="chart-container-large"><canvas id="chartMutuN1"></canvas></div>
+                        </div>
+                        <div class="card">
+                            <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N2. Kepatuhan Hand Higiene</h3>
+                            <div class="chart-container-large"><canvas id="chartMutuN2"></canvas></div>
+                        </div>
+                        <div class="card">
+                            <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N3. Teridentifikasinya Kejadian Dekubitus</h3>
+                            <div class="chart-container-large"><canvas id="chartMutuN3"></canvas></div>
+                        </div>
+                        <div class="card">
+                            <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N4. Kesalahan Pemberian Obat</h3>
+                            <div class="chart-container-large"><canvas id="chartMutuN4"></canvas></div>
+                        </div>
+                        <div class="card">
+                            <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N5. Kepatuhan Upaya Pencegahan Risiko Pasien Jatuh</h3>
+                            <div class="chart-container-large"><canvas id="chartMutuN5"></canvas></div>
+                        </div>
+                        <div class="card">
+                            <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">N6. Kepuasan Pasien</h3>
+                            <div class="chart-container-large"><canvas id="chartMutuN6"></canvas></div>
+                        </div>
+
+                        <div class="section-title">📈 Grafik Indikator Mutu Unit</div>
+                        <div class="card">
+                            <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">U1. Kejadian Pulang Paksa</h3>
+                            <div class="chart-container-large"><canvas id="chartMutuU1"></canvas></div>
+                        </div>
+
+                        <div class="section-title">📈 Grafik Indikator Mutu Prioritas Rumah Sakit</div>
+                        <div class="card">
+                            <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">P1. Kepatuhan Identifikasi Pasien</h3>
+                            <div class="chart-container-large"><canvas id="chartMutuP1"></canvas></div>
+                        </div>
+                        <div class="card">
+                            <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">P2. Meningkatkan Komunikasi Efektif dengan Metode SBAR dan TBAK yang Ditandatangani oleh Dokter 1x24 Jam</h3>
+                            <div class="chart-container-large"><canvas id="chartMutuP2"></canvas></div>
+                        </div>
+                        <div class="card">
+                            <h3 style="color: #0f172a; font-size: 15px; font-weight: 700; margin-bottom: 10px;">P3. Kepatuhan Upaya Resiko Pasien Jatuh</h3>
+                            <div class="chart-container-large"><canvas id="chartMutuP3"></canvas></div>
+                        </div>
+                    </div>
+
+                    <!-- SUB-MENU 3: KESIMPULAN -->
+                    <div id="subMutuKesimpulan" class="mutu-subpage">
+                        <div class="kesimpulan-sheet-card">
+                            <div class="kesimpulan-sheet-judul">
+                                GRAFIK KESIMPULAN - <span id="lblPeriodeKesimpulanMutu">NOVEMBER 2026</span>
+                            </div>
+
+                            <!-- 1. INDIKATOR MUTU NASIONAL -->
+                            <div class="kesimpulan-block">
+                                <div class="kesimpulan-split-grid">
+                                    <div class="table-responsive">
+                                        <table class="table-kesimpulan-excel">
+                                            <thead>
+                                                <tr class="kes-section-row">
+                                                    <th colspan="5">INDIKATOR MUTU NASIONAL</th>
+                                                </tr>
+                                                <tr>
+                                                    <th width="36">No</th>
+                                                    <th style="text-align: left;">Indikator</th>
+                                                    <th colspan="2">Total</th>
+                                                    <th width="66">Persentase</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="tbodyKesimpulanNasional"></tbody>
+                                        </table>
+                                    </div>
+                                    <div class="kesimpulan-chart-panel">
+                                        <div class="kesimpulan-chart-title">GRAFIK INDIKATOR MUTU NASIONAL</div>
+                                        <div class="kesimpulan-chart-canvas-wrap">
+                                            <canvas id="chartKesimpulanNasional"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 2. INDIKATOR MUTU PRIORITAS RUMAH SAKIT -->
+                            <div class="kesimpulan-block">
+                                <div class="kesimpulan-split-grid">
+                                    <div class="table-responsive">
+                                        <table class="table-kesimpulan-excel">
+                                            <thead>
+                                                <tr class="kes-section-row">
+                                                    <th colspan="5">INDIKATOR MUTU PRIORITAS RUMAH SAKIT</th>
+                                                </tr>
+                                                <tr>
+                                                    <th width="36">No</th>
+                                                    <th style="text-align: left;">Indikator</th>
+                                                    <th colspan="2">Total</th>
+                                                    <th width="66">Persentase</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="tbodyKesimpulanPrioritas"></tbody>
+                                        </table>
+                                    </div>
+                                    <div class="kesimpulan-chart-panel">
+                                        <div class="kesimpulan-chart-title">GRAFIK INDIKATOR MUTU PRIORITAS RS</div>
+                                        <div class="kesimpulan-chart-canvas-wrap">
+                                            <canvas id="chartKesimpulanPrioritas"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 3. INDIKATOR MUTU UNIT -->
+                            <div class="kesimpulan-block">
+                                <div class="kesimpulan-split-grid">
+                                    <div class="table-responsive">
+                                        <table class="table-kesimpulan-excel">
+                                            <thead>
+                                                <tr class="kes-section-row">
+                                                    <th colspan="5">INDIKATOR MUTU UNIT</th>
+                                                </tr>
+                                                <tr>
+                                                    <th width="36">No</th>
+                                                    <th style="text-align: left;">Indikator</th>
+                                                    <th colspan="2">Total</th>
+                                                    <th width="66">Persentase</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="tbodyKesimpulanUnit"></tbody>
+                                        </table>
+                                    </div>
+                                    <div class="kesimpulan-chart-panel">
+                                        <div class="kesimpulan-chart-title">GRAFIK INDIKATOR MUTU UNIT</div>
+                                        <div class="kesimpulan-chart-canvas-wrap">
+                                            <canvas id="chartKesimpulanUnit"></canvas>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
+                    </div>
+                </div>
 
-                        <!-- 2. INDIKATOR MUTU PRIORITAS RUMAH SAKIT -->
-                        <div class="kesimpulan-block">
-                            <div class="kesimpulan-split-grid">
-                                <div class="table-responsive">
-                                    <table class="table-kesimpulan-excel">
-                                        <thead>
-                                            <tr class="kes-section-row">
-                                                <th colspan="5">INDIKATOR MUTU PRIORITAS RUMAH SAKIT</th>
-                                            </tr>
-                                            <tr>
-                                                <th width="36">No</th>
-                                                <th style="text-align: left;">Indikator</th>
-                                                <th colspan="2">Total</th>
-                                                <th width="66">Persentase</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="tbodyKesimpulanPrioritas"></tbody>
-                                    </table>
+                <!-- ==================== 2. MUTU AKHIR ==================== -->
+                <div id="bagianMutuAkhir" class="mutu-bagian-panel">
+                    <!-- Sub-menu Tab Mutu Akhir: 7 Sub-bagian sesuai permintaan -->
+                    <div class="mutu-subnav">
+                        <button type="button" id="btnSubAkhirRencana" class="mutu-subnav-btn active" onclick="switchSubMutuAkhir('subAkhirRencana', this)">1. Rencana Pengumpulan Data</button>
+                        <button type="button" id="btnSubAkhirProfil" class="mutu-subnav-btn" onclick="switchSubMutuAkhir('subAkhirProfil', this)">2. Profile Indikator</button>
+                        <button type="button" id="btnSubAkhirRaw" class="mutu-subnav-btn" onclick="switchSubMutuAkhir('subAkhirRaw', this)">3. RAW Data</button>
+                        <button type="button" id="btnSubAkhirAgregasi" class="mutu-subnav-btn" onclick="switchSubMutuAkhir('subAkhirAgregasi', this)">4. Agrasi dan Tabulasi Data</button>
+                        <button type="button" id="btnSubAkhirRunChart" class="mutu-subnav-btn" onclick="switchSubMutuAkhir('subAkhirRunChart', this)">5. Run Cart</button>
+                        <button type="button" id="btnSubAkhirAnalisa" class="mutu-subnav-btn" onclick="switchSubMutuAkhir('subAkhirAnalisa', this)">6. Analisa Indikator Data</button>
+                        <button type="button" id="btnSubAkhirGrafik" class="mutu-subnav-btn" onclick="switchSubMutuAkhir('subAkhirGrafik', this)">7. Grafik</button>
+                    </div>
+
+                    <!-- SUB 1: RENCANA PENGUMPULAN DATA -->
+                    <div id="subAkhirRencana" class="mutu-subpage active">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>🗂️ Rencana Pengumpulan Data Mutu (<span class="lblPeriodeAkhir">November 2026</span>)</h3>
+                                <button type="button" class="btn-backup" onclick="simpanRencanaPengumpulanData(true)">💾 Simpan Rencana Data</button>
+                            </div>
+                            <div class="mutu-akhir-info-grid">
+                                <div class="mutu-akhir-info-card">
+                                    <label>Unit Kerja / Ruangan</label>
+                                    <div class="val">Ruang Edelweis - RSD Sidawangi</div>
                                 </div>
-                                <div class="kesimpulan-chart-panel">
-                                    <div class="kesimpulan-chart-title">GRAFIK INDIKATOR MUTU PRIORITAS RS</div>
-                                    <div class="kesimpulan-chart-canvas-wrap">
-                                        <canvas id="chartKesimpulanPrioritas"></canvas>
-                                    </div>
+                                <div class="mutu-akhir-info-card">
+                                    <label>Periode Pelaporan Aktif</label>
+                                    <div class="val lblPeriodeAkhir">November 2026</div>
+                                </div>
+                                <div class="mutu-akhir-info-card">
+                                    <label>Frekuensi Pencatatan</label>
+                                    <div class="val">Harian (Setiap Shift / Hari)</div>
+                                </div>
+                                <div class="mutu-akhir-info-card">
+                                    <label>Kepala Ruangan</label>
+                                    <div class="val">Sinem, S.Kep.Ners</div>
                                 </div>
                             </div>
+                            <div class="table-responsive">
+                                <table class="table-profil-indikator">
+                                    <thead>
+                                        <tr>
+                                            <th width="42">No</th>
+                                            <th width="70">Kode</th>
+                                            <th>Nama Indikator</th>
+                                            <th width="120">Kategori</th>
+                                            <th>Sumber Data & Instrumen</th>
+                                            <th width="140">Frekuensi</th>
+                                            <th width="190">PIC / Penanggung Jawab</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbodyRencanaPengumpulanData"></tbody>
+                                </table>
+                            </div>
+                            <div class="form-group" style="margin-top: 16px;">
+                                <label for="rencanaCatatanUmum">Catatan Metodologi & Validasi Pengumpulan Data</label>
+                                <textarea id="rencanaCatatanUmum" rows="3" placeholder="Tuliskan catatan validasi data, alur rekapitulasi harian, atau kesepakatan tim mutu Ruang Edelweis..."></textarea>
+                            </div>
                         </div>
+                    </div>
 
-                        <!-- 3. INDIKATOR MUTU UNIT -->
-                        <div class="kesimpulan-block">
-                            <div class="kesimpulan-split-grid">
-                                <div class="table-responsive">
-                                    <table class="table-kesimpulan-excel">
-                                        <thead>
-                                            <tr class="kes-section-row">
-                                                <th colspan="5">INDIKATOR MUTU UNIT</th>
-                                            </tr>
-                                            <tr>
-                                                <th width="36">No</th>
-                                                <th style="text-align: left;">Indikator</th>
-                                                <th colspan="2">Total</th>
-                                                <th width="66">Persentase</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="tbodyKesimpulanUnit"></tbody>
-                                    </table>
+                    <!-- SUB 2: PROFILE INDIKATOR -->
+                    <div id="subAkhirProfil" class="mutu-subpage">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>📘 Profile Indikator Mutu Ruang Edelweis</h3>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table-profil-indikator">
+                                    <thead>
+                                        <tr>
+                                            <th width="42">No</th>
+                                            <th width="70">Kode</th>
+                                            <th style="min-width: 190px;">Judul Indikator</th>
+                                            <th style="min-width: 220px;">Definisi Operasional</th>
+                                            <th width="90">Target (%)</th>
+                                            <th style="min-width: 180px;">Numerator (NUM)</th>
+                                            <th style="min-width: 180px;">Denominator (DENUM)</th>
+                                            <th style="min-width: 170px;">Formula Perhitungan</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbodyProfilIndikator"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUB 3: RAW DATA -->
+                    <div id="subAkhirRaw" class="mutu-subpage">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>🧾 RAW Data Harian (<span class="lblPeriodeAkhir">November 2026</span>)</h3>
+                                <div class="header-actions">
+                                    <select id="filterIndikatorRawData" class="quick-filter-select" onchange="renderMutuAkhirSemua()">
+                                        <option value="ALL">Semua Indikator (N1 - P3)</option>
+                                    </select>
+                                    <button type="button" class="btn-backup" onclick="sinkronisasiMutuOtomatisDariPasien(true); renderMutuAkhirSemua();">🔄 Refresh dari Data Mutu</button>
                                 </div>
-                                <div class="kesimpulan-chart-panel">
-                                    <div class="kesimpulan-chart-title">GRAFIK INDIKATOR MUTU UNIT</div>
-                                    <div class="kesimpulan-chart-canvas-wrap">
-                                        <canvas id="chartKesimpulanUnit"></canvas>
-                                    </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table-agregasi">
+                                    <thead>
+                                        <tr>
+                                            <th width="42">No</th>
+                                            <th width="100">Tanggal</th>
+                                            <th width="65">Kode</th>
+                                            <th style="text-align: left;">Nama Indikator</th>
+                                            <th width="80">NUM</th>
+                                            <th width="80">DENUM</th>
+                                            <th width="90">Capaian (%)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbodyRawDataMutuAkhir"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUB 4: AGRASI DAN TABULASI DATA -->
+                    <div id="subAkhirAgregasi" class="mutu-subpage">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>🧮 Agregasi dan Tabulasi Data (<span class="lblPeriodeAkhir">November 2026</span>)</h3>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table-agregasi">
+                                    <thead>
+                                        <tr>
+                                            <th width="42">No</th>
+                                            <th width="65">Kode</th>
+                                            <th style="text-align: left;">Nama Indikator</th>
+                                            <th width="110">Kelompok</th>
+                                            <th width="85">Total NUM</th>
+                                            <th width="95">Total DENUM</th>
+                                            <th width="80">Target</th>
+                                            <th width="100">Capaian (%)</th>
+                                            <th width="115">Status Target</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbodyAgregasiTabulasiMutuAkhir"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUB 5: RUN CART -->
+                    <div id="subAkhirRunChart" class="mutu-subpage">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>📉 Run Chart Harian (<span class="lblPeriodeAkhir">November 2026</span>)</h3>
+                                <div class="header-actions">
+                                    <select id="pilihIndikatorRunChart" class="quick-filter-select" onchange="renderRunChartMutuAkhir()">
+                                    </select>
                                 </div>
+                            </div>
+                            <div class="runcart-summary-bar" id="runcartSummaryBar"></div>
+                            <div class="chart-container-large">
+                                <canvas id="chartRunChartMutuAkhir"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUB 6: ANALISA INDIKATOR DATA -->
+                    <div id="subAkhirAnalisa" class="mutu-subpage">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>🔬 Analisa Indikator Data & Tindak Lanjut (<span class="lblPeriodeAkhir">November 2026</span>)</h3>
+                                <button type="button" class="btn-backup" onclick="simpanAnalisaMutuAkhir(true)">💾 Simpan Analisa Indikator</button>
+                            </div>
+                            <div id="containerAnalisaIndikatorAkhir"></div>
+                        </div>
+                    </div>
+
+                    <!-- SUB 7: GRAFIK -->
+                    <div id="subAkhirGrafik" class="mutu-subpage">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>📊 Grafik Rekapitulasi Capaian Indikator Mutu Akhir (<span class="lblPeriodeAkhir">November 2026</span>)</h3>
+                            </div>
+                            <div class="chart-container-large">
+                                <canvas id="chartGrafikMutuAkhirRekap"></canvas>
                             </div>
                         </div>
                     </div>
                 </div>
+
             </div>
 
         </div>
@@ -2076,7 +2449,9 @@
         let barisSedangDiedit = null;
         const KAPASITAS_TT = 32;
         let isInitialLoadDone = false;
+        let bagianMutuAktif = 'bagianMutuAwal';
         let subMutuAktif = 'subMutuData';
+        let subMutuAkhirAktif = 'subAkhirRencana';
 
         let chartBayarInstance = null;
         let chartDiagnosaInstance = null;
@@ -2087,22 +2462,132 @@
         let dataDiagnosaTerakhir = {};
 
         const daftarIndikatorNasional = [
-            { id: 'N1', nama: 'Kepatuhan Identifikasi Pasien', tipe: 'kepatuhan', warna: '#3b82f6' },
-            { id: 'N2', nama: 'Kepatuhan Hand Higiene', tipe: 'kepatuhan', warna: '#10b981' },
-            { id: 'N3', nama: 'Teridentifikasinya Kejadian Dekubitus', tipe: 'kejadian', warna: '#f59e0b' },
-            { id: 'N4', nama: 'Kesalahan Pemberian Obat', tipe: 'kejadian', warna: '#ef4444' },
-            { id: 'N5', nama: 'Kepatuhan Upaya Pencegahan Risiko Pasien Jatuh', tipe: 'kepatuhan', warna: '#8b5cf6' },
-            { id: 'N6', nama: 'Kepuasan Pasien', tipe: 'kepatuhan', warna: '#14b8a6' }
+            {
+                id: 'N1',
+                nama: 'Kepatuhan Identifikasi Pasien',
+                tipe: 'kepatuhan',
+                warna: '#3b82f6',
+                target: 100,
+                definisi: 'Persentase pasien rawat inap yang teridentifikasi dengan benar menggunakan minimal 2 identitas (Nama Lengkap & Tanggal Lahir / No RM) sebelum tindakan/pemberian obat.',
+                numDesc: 'Jumlah pasien yang teridentifikasi secara benar sesuai standar',
+                denumDesc: 'Jumlah seluruh pasien yang mendapatkan tindakan/prosedur/obat',
+                sumber: 'Checklist observasi harian & rekam medis',
+                instrumen: 'Form Observasi Identifikasi Pasien'
+            },
+            {
+                id: 'N2',
+                nama: 'Kepatuhan Hand Higiene',
+                tipe: 'kepatuhan',
+                warna: '#10b981',
+                target: 85,
+                definisi: 'Persentase peluang kebersihan tangan yang dilakukan sesuai 5 momen WHO oleh petugas kesehatan di Ruang Edelweis.',
+                numDesc: 'Jumlah peluang kebersihan tangan yang dilakukan sesuai 5 momen',
+                denumDesc: 'Jumlah total peluang kebersihan tangan yang terobservasi',
+                sumber: 'Observasi langsung 5 momen hand hygiene',
+                instrumen: 'Lembar Audit Hand Hygiene WHO'
+            },
+            {
+                id: 'N3',
+                nama: 'Teridentifikasinya Kejadian Dekubitus',
+                tipe: 'kejadian',
+                warna: '#f59e0b',
+                target: 0,
+                definisi: 'Kejadian luka tekan (decubitus / pressure injury) yang muncul selama masa perawatan di Ruang Edelweis.',
+                numDesc: 'Jumlah pasien yang mengalami kejadian dekubitus baru selama dirawat',
+                denumDesc: 'Jumlah total pasien berisiko / pasien yang dirawat pada periode observasi',
+                sumber: 'Pengkajian kulit harian & laporan insiden keselamatan pasien',
+                instrumen: 'Form Skrining Risiko Dekubitus & Laporan Insiden'
+            },
+            {
+                id: 'N4',
+                nama: 'Kesalahan Pemberian Obat',
+                tipe: 'kejadian',
+                warna: '#ef4444',
+                target: 0,
+                definisi: 'Insiden kesalahan pemberian obat (tidak tepat pasien, obat, dosis, rute, atau waktu) pada pasien rawat inap.',
+                numDesc: 'Jumlah kejadian kesalahan pemberian obat yang teridentifikasi',
+                denumDesc: 'Jumlah total pasien yang mendapatkan terapi obat pada periode observasi',
+                sumber: 'Laporan insiden & monitoring pemberian obat harian',
+                instrumen: 'Form Pelaporan Insiden Keselamatan Pasien (IKP)'
+            },
+            {
+                id: 'N5',
+                nama: 'Kepatuhan Upaya Pencegahan Risiko Pasien Jatuh',
+                tipe: 'kepatuhan',
+                warna: '#8b5cf6',
+                target: 100,
+                definisi: 'Persentase pasien berisiko jatuh yang mendapatkan intervensi pencegahan jatuh sesuai standar secara konsisten.',
+                numDesc: 'Jumlah pasien berisiko jatuh yang mendapat seluruh upaya pencegahan jatuh',
+                denumDesc: 'Jumlah total pasien yang teridentifikasi berisiko jatuh',
+                sumber: 'Asesmen risiko jatuh (Humpty Dumpty / Morse) & ceklis harian',
+                instrumen: 'Lembar Monitoring Pencegahan Risiko Jatuh'
+            },
+            {
+                id: 'N6',
+                nama: 'Kepuasan Pasien',
+                tipe: 'kepatuhan',
+                warna: '#14b8a6',
+                target: 76.61,
+                definisi: 'Tingkat kepuasan pasien/keluarga terhadap pelayanan keperawatan dan fasilitas di Ruang Edelweis.',
+                numDesc: 'Jumlah pasien/responden yang menyatakan puas terhadap layanan',
+                denumDesc: 'Jumlah total pasien/responden yang mengisi survei atau terdata',
+                sumber: 'Rekap survei kepuasan pasien & evaluasi layanan harian',
+                instrumen: 'Kuesioner / Rekap Kepuasan Pasien'
+            }
         ];
 
         const daftarIndikatorUnit = [
-            { id: 'U1', nama: 'Kejadian Pulang Paksa', tipe: 'kejadian', warna: '#f97316' }
+            {
+                id: 'U1',
+                nama: 'Kejadian Pulang Paksa',
+                tipe: 'kejadian',
+                warna: '#f97316',
+                target: 5,
+                definisi: 'Pasien rawat inap yang pulang atas permintaan sendiri (APS) sebelum dinyatakan pulang oleh dokter penanggung jawab.',
+                numDesc: 'Jumlah pasien keluar dengan status Pulang Paksa / APS',
+                denumDesc: 'Jumlah total pasien yang dirawat / keluar pada periode tersebut',
+                sumber: 'Buku register pasien & rekap status keluar Ruang Edelweis',
+                instrumen: 'Data Pasien Ruang Edelweis'
+            }
         ];
 
         const daftarIndikatorPrioritas = [
-            { id: 'P1', nama: 'Kepatuhan Identifikasi Pasien', tipe: 'kepatuhan', warna: '#6366f1' },
-            { id: 'P2', nama: 'Meningkatkan Komunikasi Efektif dengan Metode SBAR dan TBAK yang Ditandatangani oleh Dokter 1x24 Jam', tipe: 'kepatuhan', warna: '#0284c7' },
-            { id: 'P3', nama: 'Kepatuhan Upaya Resiko Pasien Jatuh', tipe: 'kepatuhan', warna: '#ec4899' }
+            {
+                id: 'P1',
+                nama: 'Kepatuhan Identifikasi Pasien',
+                tipe: 'kepatuhan',
+                warna: '#6366f1',
+                target: 100,
+                definisi: 'Indikator prioritas rumah sakit terkait ketepatan identifikasi pasien sebelum tindakan invasif, transfusi, dan pemberian obat.',
+                numDesc: 'Jumlah pasien teridentifikasi tepat sesuai standar prioritas',
+                denumDesc: 'Jumlah total pasien yang menjalani prosedur/tindakan prioritas',
+                sumber: 'Audit mutu prioritas & rekam medis pasien',
+                instrumen: 'Checklist Mutu Prioritas Identifikasi'
+            },
+            {
+                id: 'P2',
+                nama: 'Meningkatkan Komunikasi Efektif dengan Metode SBAR dan TBAK yang Ditandatangani oleh Dokter 1x24 Jam',
+                tipe: 'kepatuhan',
+                warna: '#0284c7',
+                target: 100,
+                definisi: 'Pelaporan kondisi pasien melalui metode SBAR dan instruksi lisan TBAK yang terverifikasi tanda tangan dokter dalam waktu <= 24 jam.',
+                numDesc: 'Jumlah pelaporan SBAR/TBAK yang diverifikasi tanda tangan dokter <= 24 jam',
+                denumDesc: 'Jumlah total pelaporan SBAR/TBAK yang tercatat',
+                sumber: 'Catatan perkembangan pasien terintegrasi (CPPT) & buku operan',
+                instrumen: 'Form Audit SBAR & TBAK 1x24 Jam'
+            },
+            {
+                id: 'P3',
+                nama: 'Kepatuhan Upaya Resiko Pasien Jatuh',
+                tipe: 'kepatuhan',
+                warna: '#ec4899',
+                target: 100,
+                definisi: 'Kepatuhan pelaksanaan protokol pencegahan jatuh pada pasien rawat inap prioritas sesuai tingkat risiko.',
+                numDesc: 'Jumlah pasien risiko jatuh yang mendapat tindakan pencegahan lengkap',
+                denumDesc: 'Jumlah total pasien risiko jatuh yang terdata',
+                sumber: 'Lembar asesmen & intervensi jatuh harian',
+                instrumen: 'Form Audit Pencegahan Jatuh Prioritas'
+            }
         ];
 
         const semuaIndikatorMutu = [
@@ -2162,14 +2647,27 @@
             document.getElementById('filterTglAwal').value = today;
             document.getElementById('filterTglAkhir').value = today;
 
+            inisialisasiKontrolMutuAkhir();
             inisialisasiTabelMutuHarian();
             muatDataPasienDariFirebase();
         };
 
+        function switchBagianMutu(bagianId, btn) {
+            bagianMutuAktif = bagianId;
+            document.querySelectorAll('.mutu-bagian-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.mutu-bagian-btn').forEach(b => b.classList.remove('active'));
+
+            const target = document.getElementById(bagianId);
+            if (target) target.classList.add('active');
+            if (btn) btn.classList.add('active');
+
+            hitungTotalMutuHarian();
+        }
+
         function switchSubMutu(subId, btn) {
             subMutuAktif = subId;
-            document.querySelectorAll('.mutu-subpage').forEach(sec => sec.classList.remove('active'));
-            document.querySelectorAll('.mutu-subnav-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('#bagianMutuAwal .mutu-subpage').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('#bagianMutuAwal .mutu-subnav-btn').forEach(b => b.classList.remove('active'));
 
             const target = document.getElementById(subId);
             if (target) target.classList.add('active');
@@ -2182,6 +2680,463 @@
             } else {
                 hitungTotalMutuHarian();
             }
+        }
+
+        function switchSubMutuAkhir(subId, btn) {
+            subMutuAkhirAktif = subId;
+            document.querySelectorAll('#bagianMutuAkhir .mutu-subpage').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('#bagianMutuAkhir .mutu-subnav-btn').forEach(b => b.classList.remove('active'));
+
+            const target = document.getElementById(subId);
+            if (target) target.classList.add('active');
+            if (btn) btn.classList.add('active');
+
+            setTimeout(() => {
+                renderMutuAkhirSemua();
+            }, 60);
+        }
+
+        function inisialisasiKontrolMutuAkhir() {
+            const selRaw = document.getElementById('filterIndikatorRawData');
+            const selRun = document.getElementById('pilihIndikatorRunChart');
+
+            if (selRaw && selRaw.options.length <= 1) {
+                semuaIndikatorMutu.forEach(ind => {
+                    const opt = document.createElement('option');
+                    opt.value = ind.id;
+                    opt.textContent = `${ind.id} - ${ind.nama}`;
+                    selRaw.appendChild(opt);
+                });
+            }
+
+            if (selRun && selRun.options.length === 0) {
+                semuaIndikatorMutu.forEach(ind => {
+                    const opt = document.createElement('option');
+                    opt.value = ind.id;
+                    opt.textContent = `${ind.id} - ${ind.nama}`;
+                    selRun.appendChild(opt);
+                });
+            }
+        }
+
+        function getKeyPeriodeMutuAkhir() {
+            const { bulanVal, tahunVal } = getPeriodeMutuAktif();
+            return `${tahunVal}_Bulan_${bulanVal}`;
+        }
+
+        function ambilDataHarianIndikator(ind) {
+            const { bulanVal, tahunVal } = getPeriodeMutuAktif();
+            const jmlHari = new Date(tahunVal, bulanVal, 0).getDate();
+            const isKejadian = ind.tipe === 'kejadian';
+
+            const harian = [];
+            let sumNum = 0;
+            let sumDenum = 0;
+
+            for (let d = 1; d <= jmlHari; d++) {
+                const inpNum = document.getElementById(`mutu-${ind.id}-${d}-NUM`);
+                const inpDen = document.getElementById(`mutu-${ind.id}-${d}-DENUM`);
+                const vNum = parseFloat(inpNum ? inpNum.value : 0) || 0;
+                const vDen = parseFloat(inpDen ? inpDen.value : 0) || 0;
+
+                sumNum += vNum;
+                sumDenum += vDen;
+
+                let pct = 0;
+                if (vDen > 0) {
+                    if (isKejadian) {
+                        const kej = vNum > vDen ? vDen : vNum;
+                        pct = parseFloat((((vDen - kej) / vDen) * 100).toFixed(2));
+                    } else {
+                        pct = parseFloat(((vNum / vDen) * 100).toFixed(2));
+                    }
+                } else if (isKejadian) {
+                    pct = 100;
+                }
+
+                const tglStr = `${String(d).padStart(2, '0')}/${String(bulanVal).padStart(2, '0')}/${tahunVal}`;
+                harian.push({
+                    hari: d,
+                    tanggal: tglStr,
+                    num: vNum,
+                    denum: vDen,
+                    pct
+                });
+            }
+
+            const totalPct = hitungPersenIndikator(ind, sumNum, sumDenum);
+            return {
+                id: ind.id,
+                nama: ind.nama,
+                tipe: ind.tipe,
+                warna: ind.warna,
+                target: ind.target,
+                harian,
+                sumNum,
+                sumDenum,
+                totalPct
+            };
+        }
+
+        function renderRencanaDanProfilAkhir() {
+            const tbodyRencana = document.getElementById('tbodyRencanaPengumpulanData');
+            const tbodyProfil = document.getElementById('tbodyProfilIndikator');
+            if (!tbodyRencana || !tbodyProfil) return;
+
+            let htmlRencana = '';
+            let htmlProfil = '';
+
+            semuaIndikatorMutu.forEach((ind, idx) => {
+                const isNas = daftarIndikatorNasional.some(x => x.id === ind.id);
+                const isUnit = daftarIndikatorUnit.some(x => x.id === ind.id);
+                const kategori = isNas ? 'INM (Nasional)' : (isUnit ? 'IMU (Unit)' : 'IMP-RS (Prioritas)');
+                const picPair = daftarPerawatPIC[idx % daftarPerawatPIC.length];
+                const picText = `${picPair[0]} & ${picPair[1]}`;
+
+                htmlRencana += `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td><strong>${ind.id}</strong></td>
+                        <td style="text-align: left; font-weight: 600;">${ind.nama}</td>
+                        <td>${kategori}</td>
+                        <td style="text-align: left;">${ind.sumber} (${ind.instrumen})</td>
+                        <td>Harian</td>
+                        <td style="text-align: left;">${picText}</td>
+                    </tr>
+                `;
+
+                const rumusText = ind.tipe === 'kejadian'
+                    ? '((DENUM - Kejadian NUM) ÷ DENUM) × 100%'
+                    : '(NUM ÷ DENUM) × 100%';
+
+                htmlProfil += `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td><strong>${ind.id}</strong></td>
+                        <td style="font-weight: 700;">${ind.nama}</td>
+                        <td>${ind.definisi}</td>
+                        <td style="text-align: center; font-weight: 700;">${ind.target}%</td>
+                        <td>${ind.numDesc}</td>
+                        <td>${ind.denumDesc}</td>
+                        <td>${rumusText}</td>
+                    </tr>
+                `;
+            });
+
+            tbodyRencana.innerHTML = htmlRencana;
+            tbodyProfil.innerHTML = htmlProfil;
+
+            const keyPeriode = getKeyPeriodeMutuAkhir();
+            database.ref(`mutuAkhirRencana/${keyPeriode}`).once('value', (snap) => {
+                const val = snap.val();
+                const ta = document.getElementById('rencanaCatatanUmum');
+                if (ta) {
+                    ta.value = (val && typeof val.catatan === 'string') ? val.catatan : '';
+                }
+            });
+        }
+
+        function simpanRencanaPengumpulanData(tampilkanAlert = false) {
+            const keyPeriode = getKeyPeriodeMutuAkhir();
+            const ta = document.getElementById('rencanaCatatanUmum');
+            const catatan = ta ? ta.value : '';
+            database.ref(`mutuAkhirRencana/${keyPeriode}`).set({
+                catatan,
+                diperbaruiPada: new Date().toISOString()
+            }).then(() => {
+                if (tampilkanAlert) {
+                    alert('Rencana pengumpulan data berhasil disimpan ke Firebase!');
+                }
+            });
+        }
+
+        function renderRawDanAgregasiAkhir(semuaData) {
+            const tbodyRaw = document.getElementById('tbodyRawDataMutuAkhir');
+            const filterRawSel = document.getElementById('filterIndikatorRawData');
+            const kodeFilter = filterRawSel ? filterRawSel.value : 'ALL';
+
+            if (tbodyRaw) {
+                const rowsRaw = [];
+                semuaData.forEach(item => {
+                    if (kodeFilter !== 'ALL' && item.id !== kodeFilter) return;
+                    item.harian.forEach(h => {
+                        rowsRaw.push({
+                            tanggal: h.tanggal,
+                            kode: item.id,
+                            nama: item.nama,
+                            num: h.num,
+                            denum: h.denum,
+                            pct: h.pct
+                        });
+                    });
+                });
+
+                if (rowsRaw.length === 0) {
+                    tbodyRaw.innerHTML = `<tr><td colspan="7">Tidak ada RAW data untuk filter ini</td></tr>`;
+                } else {
+                    tbodyRaw.innerHTML = rowsRaw.map((r, idx) => `
+                        <tr>
+                            <td>${idx + 1}</td>
+                            <td class="nowrap">${r.tanggal}</td>
+                            <td><strong>${r.kode}</strong></td>
+                            <td style="text-align: left;">${r.nama}</td>
+                            <td>${r.num}</td>
+                            <td>${r.denum}</td>
+                            <td style="font-weight: 700;">${r.pct}%</td>
+                        </tr>
+                    `).join('');
+                }
+            }
+
+            const tbodyAgregasi = document.getElementById('tbodyAgregasiTabulasiMutuAkhir');
+            if (tbodyAgregasi) {
+                tbodyAgregasi.innerHTML = semuaData.map((item, idx) => {
+                    const isNas = daftarIndikatorNasional.some(x => x.id === item.id);
+                    const isUnit = daftarIndikatorUnit.some(x => x.id === item.id);
+                    const kelompok = isNas ? 'Nasional' : (isUnit ? 'Unit' : 'Prioritas RS');
+                    const tercapai = item.totalPct >= item.target;
+                    const badgeHtml = tercapai
+                        ? `<span class="badge badge-success">Memenuhi Target</span>`
+                        : `<span class="badge badge-warning">Perlu Perbaikan</span>`;
+
+                    return `
+                        <tr>
+                            <td>${idx + 1}</td>
+                            <td><strong>${item.id}</strong></td>
+                            <td style="text-align: left; font-weight: 600;">${item.nama}</td>
+                            <td>${kelompok}</td>
+                            <td>${item.sumNum}</td>
+                            <td>${item.sumDenum}</td>
+                            <td>${item.target}%</td>
+                            <td style="font-weight: 800;">${item.totalPct}%</td>
+                            <td>${badgeHtml}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        function renderRunChartMutuAkhir(semuaData = null) {
+            const dataList = semuaData || semuaIndikatorMutu.map(ambilDataHarianIndikator);
+            const selRun = document.getElementById('pilihIndikatorRunChart');
+            const kodeDipilih = selRun && selRun.value ? selRun.value : 'N1';
+            const item = dataList.find(d => d.id === kodeDipilih) || dataList[0];
+            if (!item) return;
+
+            const labels = item.harian.map(h => String(h.hari));
+            const values = item.harian.map(h => h.pct);
+            const medianVal = values.length
+                ? [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]
+                : 0;
+            const rataRata = values.length
+                ? (values.reduce((acc, v) => acc + v, 0) / values.length).toFixed(2)
+                : '0.00';
+
+            const barSummary = document.getElementById('runcartSummaryBar');
+            if (barSummary) {
+                barSummary.innerHTML = `
+                    <div class="runcart-kpi"><span>Indikator Aktif</span><strong>${item.id}</strong></div>
+                    <div class="runcart-kpi"><span>Rata-Rata Harian</span><strong>${rataRata}%</strong></div>
+                    <div class="runcart-kpi"><span>Median Harian</span><strong>${medianVal}%</strong></div>
+                    <div class="runcart-kpi"><span>Capaian Periode</span><strong>${item.totalPct}%</strong></div>
+                `;
+            }
+
+            const canvasEl = document.getElementById('chartRunChartMutuAkhir');
+            if (!canvasEl || typeof Chart === 'undefined') return;
+
+            if (chartMutuInstances['MutuAkhirRunChart']) {
+                chartMutuInstances['MutuAkhirRunChart'].destroy();
+            }
+
+            const medianSeries = labels.map(() => medianVal);
+            const targetSeries = labels.map(() => item.target);
+
+            chartMutuInstances['MutuAkhirRunChart'] = new Chart(canvasEl.getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: `Capaian Harian ${item.id} (%)`,
+                            data: values,
+                            borderColor: item.warna || '#0d9488',
+                            backgroundColor: (item.warna || '#0d9488') + '20',
+                            tension: 0.25,
+                            borderWidth: 2.5,
+                            pointRadius: 3
+                        },
+                        {
+                            label: `Median (${medianVal}%)`,
+                            data: medianSeries,
+                            borderColor: '#f59e0b',
+                            borderDash: [5, 5],
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            fill: false
+                        },
+                        {
+                            label: `Target (${item.target}%)`,
+                            data: targetSeries,
+                            borderColor: '#10b981',
+                            borderDash: [2, 3],
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 105,
+                            ticks: { callback: v => `${v}%` }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        function renderAnalisaIndikatorAkhir(semuaData) {
+            const container = document.getElementById('containerAnalisaIndikatorAkhir');
+            if (!container) return;
+
+            const keyPeriode = getKeyPeriodeMutuAkhir();
+            database.ref(`mutuAkhirAnalisa/${keyPeriode}`).once('value', (snap) => {
+                const tersimpan = snap.val() || {};
+
+                container.innerHTML = semuaData.map(item => {
+                    const entry = tersimpan[item.id] || {};
+                    const analisaText = entry.analisa || '';
+                    const tindakLanjutText = entry.tindakLanjut || '';
+                    const statusGap = item.totalPct >= item.target
+                        ? `<span class="badge badge-success">Tercapai (${item.totalPct}% ≥ ${item.target}%)</span>`
+                        : `<span class="badge badge-warning">Gap ${(item.target - item.totalPct).toFixed(2)}% (${item.totalPct}% vs ${item.target}%)</span>`;
+
+                    return `
+                        <div class="analisa-indikator-card">
+                            <div class="analisa-indikator-header">
+                                <div>
+                                    <strong>${item.id} - ${item.nama}</strong>
+                                    <div style="font-size: 12px; color: #64748b;">NUM: ${item.sumNum} | DENUM: ${item.sumDenum} | Capaian: <strong>${item.totalPct}%</strong></div>
+                                </div>
+                                <div>${statusGap}</div>
+                            </div>
+                            <div class="analisa-grid-fields">
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label for="analisa-teks-${item.id}">Analisa Capaian / Akar Masalah</label>
+                                    <textarea id="analisa-teks-${item.id}" rows="2" placeholder="Uraikan analisa tren, faktor pendukung, atau kendala...">${analisaText}</textarea>
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label for="analisa-tl-${item.id}">Rencana Tindak Lanjut (RTL)</label>
+                                    <textarea id="analisa-tl-${item.id}" rows="2" placeholder="Tuliskan langkah perbaikan dan penanggung jawab...">${tindakLanjutText}</textarea>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            });
+        }
+
+        function simpanAnalisaMutuAkhir(tampilkanAlert = false) {
+            const keyPeriode = getKeyPeriodeMutuAkhir();
+            const payload = {};
+            semuaIndikatorMutu.forEach(ind => {
+                const elAnalisa = document.getElementById(`analisa-teks-${ind.id}`);
+                const elTL = document.getElementById(`analisa-tl-${ind.id}`);
+                payload[ind.id] = {
+                    analisa: elAnalisa ? elAnalisa.value : '',
+                    tindakLanjut: elTL ? elTL.value : ''
+                };
+            });
+
+            database.ref(`mutuAkhirAnalisa/${keyPeriode}`).set(payload).then(() => {
+                if (tampilkanAlert) {
+                    alert('Analisa indikator mutu akhir berhasil disimpan ke Firebase!');
+                }
+            });
+        }
+
+        function renderGrafikMutuAkhirRekap(semuaData) {
+            const canvasEl = document.getElementById('chartGrafikMutuAkhirRekap');
+            if (!canvasEl || typeof Chart === 'undefined') return;
+
+            if (chartMutuInstances['MutuAkhirRekapGrafik']) {
+                chartMutuInstances['MutuAkhirRekapGrafik'].destroy();
+            }
+
+            const labels = semuaData.map(d => d.id);
+            const capaian = semuaData.map(d => d.totalPct);
+            const target = semuaData.map(d => d.target);
+
+            chartMutuInstances['MutuAkhirRekapGrafik'] = new Chart(canvasEl.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Capaian Aktual (%)',
+                            data: capaian,
+                            backgroundColor: '#0d9488',
+                            borderColor: '#0f766e',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Target (%)',
+                            data: target,
+                            backgroundColor: '#94a3b8',
+                            borderColor: '#64748b',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 105,
+                            ticks: { callback: v => `${v}%` }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                title: (items) => {
+                                    const idx = items[0].dataIndex;
+                                    return semuaData[idx] ? `${semuaData[idx].id} - ${semuaData[idx].nama}` : '';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderMutuAkhirSemua() {
+            const teksPeriode = document.getElementById('lblPeriodeMutu').textContent || 'November 2026';
+            document.querySelectorAll('.lblPeriodeAkhir').forEach(el => {
+                el.textContent = teksPeriode;
+            });
+
+            const semuaData = semuaIndikatorMutu.map(ambilDataHarianIndikator);
+            renderRencanaDanProfilAkhir();
+            renderRawDanAgregasiAkhir(semuaData);
+            renderRunChartMutuAkhir(semuaData);
+            renderAnalisaIndikatorAkhir(semuaData);
+            renderGrafikMutuAkhirRekap(semuaData);
         }
 
         function getPeriodeMutuAktif() {
@@ -2752,6 +3707,7 @@
 
             renderGrafikNasionalGabunganNUM(labelHari, seriNumNasional);
             updateKesimpulanMutu(rekapKesimpulan);
+            renderMutuAkhirSemua();
         }
 
         function renderGrafikNasionalGabunganNUM(labels, seriNumList) {
@@ -3953,6 +4909,9 @@
             document.getElementById('lblPeriode2').textContent = teksPeriode;
             document.getElementById('lblPeriodeTabel').textContent = teksPeriode;
             document.getElementById('lblPeriodeMutu').textContent = teksPeriode;
+            document.querySelectorAll('.lblPeriodeAkhir').forEach(el => {
+                el.textContent = teksPeriode;
+            });
             if (document.getElementById('lblPeriodeKesimpulanMutu')) {
                 document.getElementById('lblPeriodeKesimpulanMutu').textContent = teksPeriode;
             }
