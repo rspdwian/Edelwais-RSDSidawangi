@@ -2522,24 +2522,134 @@
             });
         }
 
+        let tokenRenderKesimpulanTahunan = 0;
+
+        function hitungPersenIndikator(ind, sumNum, sumDenum) {
+            const isKejadian = ind.tipe === 'kejadian';
+            if (sumDenum > 0) {
+                if (isKejadian) {
+                    const kejadian = sumNum > sumDenum ? sumDenum : sumNum;
+                    return parseFloat((((sumDenum - kejadian) / sumDenum) * 100).toFixed(2));
+                }
+                return parseFloat(((sumNum / sumDenum) * 100).toFixed(2));
+            }
+            return isKejadian ? 100 : 0;
+        }
+
+        function ambilRekapTahunanDariFirebase(tahunVal) {
+            return new Promise((resolve) => {
+                const promises = [];
+                for (let bulan = 1; bulan <= 12; bulan++) {
+                    const keyPeriode = `${tahunVal}_Bulan_${bulan}`;
+                    promises.push(
+                        database.ref(`mutuBulananEdelweis/${keyPeriode}`).once('value').then((snap) => ({
+                            bulan,
+                            data: snap.val() || null
+                        }))
+                    );
+                }
+
+                Promise.all(promises).then((hasilBulanan) => {
+                    const { bulanVal: bulanAktif, tahunVal: tahunAktif } = getPeriodeMutuAktif();
+                    const rekapMap = {};
+
+                    semuaIndikatorMutu.forEach((ind) => {
+                        rekapMap[ind.id] = {
+                            id: ind.id,
+                            nama: ind.nama,
+                            tipe: ind.tipe,
+                            sumNum: 0,
+                            sumDenum: 0,
+                            persenNum: 0
+                        };
+                    });
+
+                    hasilBulanan.forEach(({ bulan, data }) => {
+                        const jmlHari = new Date(tahunVal, bulan, 0).getDate();
+                        const pakaiDomAktif = (tahunVal === tahunAktif && bulan === bulanAktif);
+
+                        semuaIndikatorMutu.forEach((ind) => {
+                            for (let d = 1; d <= jmlHari; d++) {
+                                let vNum = 0;
+                                let vDen = 0;
+
+                                if (pakaiDomAktif) {
+                                    const inpNum = document.getElementById(`mutu-${ind.id}-${d}-NUM`);
+                                    const inpDen = document.getElementById(`mutu-${ind.id}-${d}-DENUM`);
+                                    if (inpNum || inpDen) {
+                                        vNum = parseFloat(inpNum ? inpNum.value : 0) || 0;
+                                        vDen = parseFloat(inpDen ? inpDen.value : 0) || 0;
+                                    } else if (data) {
+                                        vNum = parseFloat(data[`${ind.id}_${d}_NUM`] || 0) || 0;
+                                        vDen = parseFloat(data[`${ind.id}_${d}_DENUM`] || 0) || 0;
+                                    }
+                                } else if (data) {
+                                    vNum = parseFloat(data[`${ind.id}_${d}_NUM`] || 0) || 0;
+                                    vDen = parseFloat(data[`${ind.id}_${d}_DENUM`] || 0) || 0;
+                                }
+
+                                rekapMap[ind.id].sumNum += vNum;
+                                rekapMap[ind.id].sumDenum += vDen;
+                            }
+                        });
+                    });
+
+                    semuaIndikatorMutu.forEach((ind) => {
+                        const entry = rekapMap[ind.id];
+                        entry.persenNum = hitungPersenIndikator(ind, entry.sumNum, entry.sumDenum);
+                    });
+
+                    resolve({
+                        nasional: daftarIndikatorNasional.map((ind) => rekapMap[ind.id]),
+                        prioritas: daftarIndikatorPrioritas.map((ind) => rekapMap[ind.id]),
+                        unit: daftarIndikatorUnit.map((ind) => rekapMap[ind.id])
+                    });
+                }).catch(() => {
+                    const rekapMap = {};
+                    semuaIndikatorMutu.forEach((ind) => {
+                        const totNumEl = document.getElementById(`total-num-${ind.id}`);
+                        const totDenEl = document.getElementById(`total-denum-${ind.id}`);
+                        const sumNum = parseFloat(totNumEl ? totNumEl.textContent : 0) || 0;
+                        const sumDenum = parseFloat(totDenEl ? totDenEl.textContent : 0) || 0;
+                        rekapMap[ind.id] = {
+                            id: ind.id,
+                            nama: ind.nama,
+                            tipe: ind.tipe,
+                            sumNum,
+                            sumDenum,
+                            persenNum: hitungPersenIndikator(ind, sumNum, sumDenum)
+                        };
+                    });
+
+                    resolve({
+                        nasional: daftarIndikatorNasional.map((ind) => rekapMap[ind.id]),
+                        prioritas: daftarIndikatorPrioritas.map((ind) => rekapMap[ind.id]),
+                        unit: daftarIndikatorUnit.map((ind) => rekapMap[ind.id])
+                    });
+                });
+            });
+        }
+
         function updateKesimpulanMutu(rekapList) {
+            const tahunVal = parseInt(document.getElementById('filterTahun').value) || 2026;
             const lblKes = document.getElementById('lblPeriodeKesimpulanMutu');
-            const lblMutu = document.getElementById('lblPeriodeMutu');
-            if (lblKes && lblMutu) {
-                lblKes.textContent = lblMutu.textContent.toUpperCase();
+            if (lblKes) {
+                lblKes.textContent = `TAHUN ${tahunVal} (JANUARI - DESEMBER)`;
             }
 
-            const nasionalItems = rekapList.filter(i => i.kelompok === 'nasional');
-            const prioritasItems = rekapList.filter(i => i.kelompok === 'prioritas');
-            const unitItems = rekapList.filter(i => i.kelompok === 'unit');
+            const currentToken = ++tokenRenderKesimpulanTahunan;
 
-            renderTabelBlokKesimpulan('tbodyKesimpulanNasional', nasionalItems);
-            renderTabelBlokKesimpulan('tbodyKesimpulanPrioritas', prioritasItems);
-            renderTabelBlokKesimpulan('tbodyKesimpulanUnit', unitItems);
+            ambilRekapTahunanDariFirebase(tahunVal).then((tahunan) => {
+                if (currentToken !== tokenRenderKesimpulanTahunan) return;
 
-            renderGrafikBlokKesimpulan('chartKesimpulanNasional', 'KesimpulanNasional', nasionalItems, 'Persentase');
-            renderGrafikBlokKesimpulan('chartKesimpulanPrioritas', 'KesimpulanPrioritas', prioritasItems, 'Persentase');
-            renderGrafikBlokKesimpulan('chartKesimpulanUnit', 'KesimpulanUnit', unitItems, 'Persentase');
+                renderTabelBlokKesimpulan('tbodyKesimpulanNasional', tahunan.nasional);
+                renderTabelBlokKesimpulan('tbodyKesimpulanPrioritas', tahunan.prioritas);
+                renderTabelBlokKesimpulan('tbodyKesimpulanUnit', tahunan.unit);
+
+                renderGrafikBlokKesimpulan('chartKesimpulanNasional', 'KesimpulanNasional', tahunan.nasional, 'Persentase');
+                renderGrafikBlokKesimpulan('chartKesimpulanPrioritas', 'KesimpulanPrioritas', tahunan.prioritas, 'Persentase');
+                renderGrafikBlokKesimpulan('chartKesimpulanUnit', 'KesimpulanUnit', tahunan.unit, 'Persentase');
+            });
         }
 
         function hitungTotalMutuHarian() {
