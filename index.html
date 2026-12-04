@@ -1153,6 +1153,128 @@
                 grid-template-columns: 1fr;
             }
         }
+
+        .kesimpulan-sheet-card {
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+        }
+
+        .kesimpulan-sheet-judul {
+            text-align: center;
+            font-size: 15px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 18px;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+
+        .kesimpulan-block {
+            margin-bottom: 28px;
+        }
+
+        .kesimpulan-block:last-child {
+            margin-bottom: 6px;
+        }
+
+        .kesimpulan-split-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+            gap: 18px;
+            align-items: stretch;
+        }
+
+        .table-kesimpulan-excel {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11.5px;
+        }
+
+        .table-kesimpulan-excel th {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            font-weight: 700;
+            border: 1px solid #94a3b8;
+            padding: 7px 6px;
+            text-align: center;
+        }
+
+        .table-kesimpulan-excel td {
+            border: 1px solid #94a3b8;
+            padding: 5px 6px;
+            color: #0f172a;
+        }
+
+        .table-kesimpulan-excel tr.kes-section-row th {
+            background-color: #e2e8f0;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 7px 8px;
+            text-transform: uppercase;
+        }
+
+        .kes-nd-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-align: center;
+            background-color: #f8fafc;
+        }
+
+        .kes-total-val {
+            text-align: right !important;
+            font-weight: 600;
+            padding-right: 8px !important;
+            background-color: #ffffff;
+        }
+
+        .kes-pct-cell {
+            text-align: center !important;
+            font-weight: 800;
+            font-size: 12px;
+            min-width: 58px;
+        }
+
+        .kesimpulan-chart-panel {
+            border: 1px solid #94a3b8;
+            border-radius: 6px;
+            padding: 12px;
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-width: 0;
+        }
+
+        .kesimpulan-chart-title {
+            text-align: center;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .kesimpulan-chart-canvas-wrap {
+            position: relative;
+            height: 255px;
+            width: 100%;
+            min-width: 0;
+        }
+
+        @media (max-width: 960px) {
+            .kesimpulan-split-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .kesimpulan-chart-canvas-wrap {
+                height: 230px;
+            }
+        }
     </style>
 
     <!-- Firebase App (Core SDK) & Realtime Database SDK -->
@@ -1841,52 +1963,93 @@
 
                 <!-- SUB-MENU 3: KESIMPULAN -->
                 <div id="subMutuKesimpulan" class="mutu-subpage">
-                    <div class="card">
-                        <div class="card-header">
-                            <h3>📝 Kesimpulan & Ringkasan Capaian Mutu (<span id="lblPeriodeKesimpulanMutu">November 2026</span>)</h3>
+                    <div class="kesimpulan-sheet-card">
+                        <div class="kesimpulan-sheet-judul">
+                            GRAFIK KESIMPULAN - <span id="lblPeriodeKesimpulanMutu">NOVEMBER 2026</span>
                         </div>
 
-                        <div class="kesimpulan-summary-grid">
-                            <div class="kesimpulan-stat-box">
-                                <h5>Total Indikator Dipantau</h5>
-                                <p id="kesTotalIndikator">10 Indikator</p>
-                            </div>
-                            <div class="kesimpulan-stat-box" style="border-left-color: #10b981;">
-                                <h5>Rata-rata Capaian Nasional (N1-N6)</h5>
-                                <p id="kesRataNasional">0.00%</p>
-                            </div>
-                            <div class="kesimpulan-stat-box" style="border-left-color: #f97316;">
-                                <h5>Capaian Mutu Unit (U1)</h5>
-                                <p id="kesCapaianUnit">0.00%</p>
-                            </div>
-                            <div class="kesimpulan-stat-box" style="border-left-color: #6366f1;">
-                                <h5>Rata-rata Mutu Prioritas (P1-P3)</h5>
-                                <p id="kesRataPrioritas">0.00%</p>
+                        <!-- 1. INDIKATOR MUTU NASIONAL -->
+                        <div class="kesimpulan-block">
+                            <div class="kesimpulan-split-grid">
+                                <div class="table-responsive">
+                                    <table class="table-kesimpulan-excel">
+                                        <thead>
+                                            <tr class="kes-section-row">
+                                                <th colspan="5">INDIKATOR MUTU NASIONAL</th>
+                                            </tr>
+                                            <tr>
+                                                <th width="36">No</th>
+                                                <th style="text-align: left;">Indikator</th>
+                                                <th colspan="2">Total</th>
+                                                <th width="66">Persentase</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tbodyKesimpulanNasional"></tbody>
+                                    </table>
+                                </div>
+                                <div class="kesimpulan-chart-panel">
+                                    <div class="kesimpulan-chart-title">GRAFIK INDIKATOR MUTU NASIONAL</div>
+                                    <div class="kesimpulan-chart-canvas-wrap">
+                                        <canvas id="chartKesimpulanNasional"></canvas>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="table-responsive">
-                            <table class="table-kesimpulan">
-                                <thead>
-                                    <tr>
-                                        <th width="45">Kode</th>
-                                        <th>Kelompok</th>
-                                        <th style="text-align: left;">Nama Indikator</th>
-                                        <th>Total NUM</th>
-                                        <th>Total DENUM</th>
-                                        <th>Capaian (%)</th>
-                                        <th>Keterangan</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="tbodyKesimpulanMutu"></tbody>
-                            </table>
+                        <!-- 2. INDIKATOR MUTU PRIORITAS RUMAH SAKIT -->
+                        <div class="kesimpulan-block">
+                            <div class="kesimpulan-split-grid">
+                                <div class="table-responsive">
+                                    <table class="table-kesimpulan-excel">
+                                        <thead>
+                                            <tr class="kes-section-row">
+                                                <th colspan="5">INDIKATOR MUTU PRIORITAS RUMAH SAKIT</th>
+                                            </tr>
+                                            <tr>
+                                                <th width="36">No</th>
+                                                <th style="text-align: left;">Indikator</th>
+                                                <th colspan="2">Total</th>
+                                                <th width="66">Persentase</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tbodyKesimpulanPrioritas"></tbody>
+                                    </table>
+                                </div>
+                                <div class="kesimpulan-chart-panel">
+                                    <div class="kesimpulan-chart-title">GRAFIK INDIKATOR MUTU PRIORITAS RS</div>
+                                    <div class="kesimpulan-chart-canvas-wrap">
+                                        <canvas id="chartKesimpulanPrioritas"></canvas>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="kesimpulan-catatan-box">
-                            <h4>📌 Catatan Kesimpulan Otomatis</h4>
-                            <ul id="listCatatanKesimpulanMutu">
-                                <li>Memuat ringkasan capaian mutu...</li>
-                            </ul>
+                        <!-- 3. INDIKATOR MUTU UNIT -->
+                        <div class="kesimpulan-block">
+                            <div class="kesimpulan-split-grid">
+                                <div class="table-responsive">
+                                    <table class="table-kesimpulan-excel">
+                                        <thead>
+                                            <tr class="kes-section-row">
+                                                <th colspan="5">INDIKATOR MUTU UNIT</th>
+                                            </tr>
+                                            <tr>
+                                                <th width="36">No</th>
+                                                <th style="text-align: left;">Indikator</th>
+                                                <th colspan="2">Total</th>
+                                                <th width="66">Persentase</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tbodyKesimpulanUnit"></tbody>
+                                    </table>
+                                </div>
+                                <div class="kesimpulan-chart-panel">
+                                    <div class="kesimpulan-chart-title">GRAFIK INDIKATOR MUTU UNIT</div>
+                                    <div class="kesimpulan-chart-canvas-wrap">
+                                        <canvas id="chartKesimpulanUnit"></canvas>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -2012,7 +2175,7 @@
             if (target) target.classList.add('active');
             if (btn) btn.classList.add('active');
 
-            if (subId === 'subMutuGrafik') {
+            if (subId === 'subMutuGrafik' || subId === 'subMutuKesimpulan') {
                 setTimeout(() => {
                     hitungTotalMutuHarian();
                 }, 60);
@@ -2206,63 +2369,177 @@
             });
         }
 
-        function updateKesimpulanMutu(rekapList) {
-            const tbodyKes = document.getElementById('tbodyKesimpulanMutu');
-            if (!tbodyKes) return;
+        const pluginLabelBatangKesimpulan = {
+            id: 'pluginLabelBatangKesimpulan',
+            afterDatasetsDraw(chart) {
+                const { ctx } = chart;
+                ctx.save();
+                ctx.font = 'bold 10.5px sans-serif';
+                ctx.fillStyle = '#0f172a';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
 
-            const lblKes = document.getElementById('lblPeriodeKesimpulanMutu');
-            const lblMutu = document.getElementById('lblPeriodeMutu');
-            if (lblKes && lblMutu) lblKes.textContent = lblMutu.textContent;
+                const meta = chart.getDatasetMeta(0);
+                if (meta && meta.data) {
+                    meta.data.forEach((bar, index) => {
+                        const val = chart.data.datasets[0].data[index];
+                        if (val !== undefined && val !== null) {
+                            ctx.fillText(`${val}%`, bar.x, bar.y - 3);
+                        }
+                    });
+                }
+                ctx.restore();
+            }
+        };
 
-            tbodyKes.innerHTML = rekapList.map(item => {
-                const badgeClass = item.persenNum >= 80 ? 'badge-success' : (item.persenNum >= 50 ? 'badge-warning' : 'badge-danger');
-                const ketText = item.tipe === 'kejadian'
-                    ? (item.sumNum === 0 ? '0 Kejadian (Bebas Insiden)' : `${item.sumNum} Kejadian Tercatat`)
-                    : (item.persenNum >= 80 ? 'Capaian Tinggi' : 'Perlu Evaluasi');
+        function renderTabelBlokKesimpulan(tbodyId, items) {
+            const tbody = document.getElementById(tbodyId);
+            if (!tbody) return;
 
-                return `
+            const warnaSelPersen = [
+                '#60a5fa',
+                '#f59e0b',
+                '#9ca3af',
+                '#facc15',
+                '#38bdf8',
+                '#22c55e'
+            ];
+
+            let html = '';
+            items.forEach((item, idx) => {
+                const bgPct = warnaSelPersen[idx % warnaSelPersen.length];
+                const persenBulat = `${Math.round(item.persenNum)}%`;
+
+                html += `
                     <tr>
-                        <td><strong>${item.id}</strong></td>
-                        <td><span class="badge badge-info">${item.kelompokSingkat}</span></td>
-                        <td style="text-align: left; font-weight: 600;">${item.nama}</td>
-                        <td><strong>${item.sumNum}</strong></td>
-                        <td>${item.sumDenum}</td>
-                        <td><strong style="color: #0f766e;">${item.persenStr}%</strong></td>
-                        <td><span class="badge ${badgeClass}">${ketText}</span></td>
+                        <td rowspan="2" style="text-align: center; font-weight: 700;">${idx + 1}</td>
+                        <td rowspan="2" style="text-align: left; font-weight: 500;">${item.nama}</td>
+                        <td class="kes-nd-label" width="52">NUM</td>
+                        <td class="kes-total-val" width="64">${item.sumNum}</td>
+                        <td rowspan="2" class="kes-pct-cell" style="background-color: ${bgPct}; color: #0f172a;">${persenBulat}</td>
+                    </tr>
+                    <tr>
+                        <td class="kes-nd-label">DENUM</td>
+                        <td class="kes-total-val">${item.sumDenum}</td>
                     </tr>
                 `;
-            }).join('');
+            });
+
+            tbody.innerHTML = html;
+        }
+
+        function renderGrafikBlokKesimpulan(canvasId, keyInstance, items, judulSumbuY = 'Persentase') {
+            const canvasEl = document.getElementById(canvasId);
+            if (!canvasEl || typeof Chart === 'undefined') return;
+
+            if (chartMutuInstances[keyInstance]) {
+                chartMutuInstances[keyInstance].destroy();
+            }
+
+            const warnaBatang = [
+                '#3b82f6',
+                '#f97316',
+                '#eab308',
+                '#2563eb',
+                '#16a34a',
+                '#0ea5e9'
+            ];
+
+            const labels = items.map((_, i) => String(i + 1));
+            const values = items.map(item => Math.round(item.persenNum));
+            const bgColors = items.map((_, i) => warnaBatang[i % warnaBatang.length]);
+
+            const angkaVals = values.filter(v => !isNaN(v));
+            const minVal = angkaVals.length ? Math.min(...angkaVals) : 0;
+            const maxVal = angkaVals.length ? Math.max(...angkaVals) : 100;
+
+            let yMin = 0;
+            let yMax = 100;
+            if (angkaVals.length > 0 && !(minVal === 0 && maxVal === 0)) {
+                yMin = Math.max(0, Math.floor((minVal - 2) / 1) * 1);
+                yMax = Math.min(100, Math.ceil((maxVal + 2) / 1) * 1);
+                if (yMax <= yMin) yMax = Math.min(100, yMin + 5);
+            }
+
+            const ctx = canvasEl.getContext('2d');
+            chartMutuInstances[keyInstance] = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: judulSumbuY,
+                        data: values,
+                        backgroundColor: bgColors,
+                        borderColor: bgColors,
+                        borderWidth: 1,
+                        barPercentage: 0.72,
+                        categoryPercentage: 0.78
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    layout: {
+                        padding: { top: 18 }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                title: (ctxItems) => {
+                                    const idx = ctxItems[0].dataIndex;
+                                    return items[idx] ? `${items[idx].id} - ${items[idx].nama}` : '';
+                                },
+                                label: (ctxItem) => `Persentase: ${ctxItem.parsed.y}%`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: judulSumbuY,
+                                font: { size: 11, weight: 'bold' },
+                                color: '#0f172a'
+                            },
+                            grid: { display: false },
+                            ticks: { font: { size: 11 }, color: '#0f172a' }
+                        },
+                        y: {
+                            min: yMin,
+                            max: yMax,
+                            ticks: {
+                                callback: (val) => `${val}%`,
+                                font: { size: 10.5 },
+                                color: '#334155'
+                            },
+                            grid: { color: '#e2e8f0' }
+                        }
+                    }
+                },
+                plugins: [pluginLabelBatangKesimpulan]
+            });
+        }
+
+        function updateKesimpulanMutu(rekapList) {
+            const lblKes = document.getElementById('lblPeriodeKesimpulanMutu');
+            const lblMutu = document.getElementById('lblPeriodeMutu');
+            if (lblKes && lblMutu) {
+                lblKes.textContent = lblMutu.textContent.toUpperCase();
+            }
 
             const nasionalItems = rekapList.filter(i => i.kelompok === 'nasional');
-            const unitItems = rekapList.filter(i => i.kelompok === 'unit');
             const prioritasItems = rekapList.filter(i => i.kelompok === 'prioritas');
+            const unitItems = rekapList.filter(i => i.kelompok === 'unit');
 
-            const avg = arr => arr.length ? (arr.reduce((s, x) => s + x.persenNum, 0) / arr.length).toFixed(2) : '0.00';
+            renderTabelBlokKesimpulan('tbodyKesimpulanNasional', nasionalItems);
+            renderTabelBlokKesimpulan('tbodyKesimpulanPrioritas', prioritasItems);
+            renderTabelBlokKesimpulan('tbodyKesimpulanUnit', unitItems);
 
-            const elRataNas = document.getElementById('kesRataNasional');
-            const elCapUnit = document.getElementById('kesCapaianUnit');
-            const elRataPrio = document.getElementById('kesRataPrioritas');
-            if (elRataNas) elRataNas.textContent = avg(nasionalItems) + '%';
-            if (elCapUnit) elCapUnit.textContent = avg(unitItems) + '%';
-            if (elRataPrio) elRataPrio.textContent = avg(prioritasItems) + '%';
-
-            const listCatatan = document.getElementById('listCatatanKesimpulanMutu');
-            if (listCatatan) {
-                const catatan = [];
-                catatan.push(`Indikator Nasional Mutu (N1–N6) mencatat rata-rata capaian <strong>${avg(nasionalItems)}%</strong>.`);
-
-                const totalKejadian = rekapList
-                    .filter(i => i.tipe === 'kejadian')
-                    .reduce((s, i) => s + i.sumNum, 0);
-                catatan.push(`Total akumulasi insiden/kejadian (Dekubitus, Kesalahan Pemberian Obat, dan Pulang Paksa) pada periode ini sebanyak <strong>${totalKejadian}</strong> kejadian.`);
-
-                const terendah = [...rekapList].sort((a, b) => a.persenNum - b.persenNum)[0];
-                if (terendah) {
-                    catatan.push(`Capaian terendah berada pada <strong>${terendah.id} - ${terendah.nama}</strong> dengan nilai <strong>${terendah.persenStr}%</strong>.`);
-                }
-
-                listCatatan.innerHTML = catatan.map(c => `<li>${c}</li>`).join('');
-            }
+            renderGrafikBlokKesimpulan('chartKesimpulanNasional', 'KesimpulanNasional', nasionalItems, 'Persentase');
+            renderGrafikBlokKesimpulan('chartKesimpulanPrioritas', 'KesimpulanPrioritas', prioritasItems, 'Persentase');
+            renderGrafikBlokKesimpulan('chartKesimpulanUnit', 'KesimpulanUnit', unitItems, 'Persentase');
         }
 
         function hitungTotalMutuHarian() {
