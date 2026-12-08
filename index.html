@@ -461,28 +461,114 @@
             color: #0f172a;
         }
 
-        .table-profil-indikator {
+        /* --- FORM PROFIL INDIKATOR (21 POIN) --- */
+        .profil-form-wrapper {
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 18px;
+        }
+
+        .profil-form-judul {
+            text-align: center;
+            font-size: 15px;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 14px;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+
+        .table-profil-form {
             width: 100%;
             border-collapse: collapse;
-            font-size: 11.5px;
-            text-align: left;
+            font-size: 12px;
         }
 
-        .table-profil-indikator th {
-            background-color: #e2e8f0;
-            color: #0f172a;
-            font-weight: 700;
-            border: 1px solid #94a3b8;
+        .table-profil-form td {
+            border: 1px solid #475569;
             padding: 8px 10px;
+            color: #0f172a;
+            vertical-align: top;
+        }
+
+        .table-profil-form td.col-profil-label {
+            width: 28%;
+            font-weight: 700;
+            background-color: #f8fafc;
             text-align: left;
         }
 
-        .table-profil-indikator td {
-            border: 1px solid #94a3b8;
-            padding: 7px 10px;
-            color: #1e293b;
+        .table-profil-form td.col-profil-val {
+            width: 72%;
+            background-color: #ffffff;
             text-align: left;
-            vertical-align: top;
+        }
+
+        .dimensi-checklist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 8px 14px;
+        }
+
+        .dimensi-check-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #0f172a;
+            cursor: pointer;
+            padding: 3px 4px;
+            border-radius: 4px;
+        }
+
+        .dimensi-check-item:hover {
+            background-color: #f0fdfa;
+        }
+
+        .dimensi-check-item input[type="checkbox"] {
+            width: 15px;
+            height: 15px;
+            accent-color: #0d9488;
+            cursor: pointer;
+        }
+
+        .kriteria-sub-box {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .kriteria-row-item label {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #0f766e;
+            margin-bottom: 4px;
+        }
+
+        .periode-kumpul-grid {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .periode-kumpul-badge {
+            background-color: #f0fdfa;
+            border: 1px solid #99f6e4;
+            color: #0f766e;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+
+        .analisa-list-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
         }
 
         .table-agregasi {
@@ -2362,7 +2448,7 @@
 
                 <!-- ==================== 2. MUTU AKHIR ==================== -->
                 <div id="bagianMutuAkhir" class="mutu-bagian-panel">
-                    <!-- Sub-menu Tab Mutu Akhir: 7 Sub-bagian sesuai permintaan -->
+                    <!-- Sub-menu Tab Mutu Akhir: 7 Sub-bagian -->
                     <div class="mutu-subnav">
                         <button type="button" id="btnSubAkhirRencana" class="mutu-subnav-btn active" onclick="switchSubMutuAkhir('subAkhirRencana', this)">1. Rencana Pengumpulan Data</button>
                         <button type="button" id="btnSubAkhirProfil" class="mutu-subnav-btn" onclick="switchSubMutuAkhir('subAkhirProfil', this)">2. Profile Indikator</button>
@@ -2396,7 +2482,6 @@
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <!-- Baris 1: Judul Indikator -->
                                             <tr>
                                                 <td class="col-no">1</td>
                                                 <td class="col-item">Judul Indikator</td>
@@ -2410,8 +2495,6 @@
                                                     <select id="rencanaJudulIndikator" class="rencana-select" onchange="onGantiIndikatorRencanaData()"></select>
                                                 </td>
                                             </tr>
-
-                                            <!-- Baris 2: Sumber data -->
                                             <tr>
                                                 <td class="col-no">2</td>
                                                 <td class="col-item">Sumber data</td>
@@ -2425,8 +2508,6 @@
                                                     <div id="rencanaSumberData" class="rencana-static-val">Pasien</div>
                                                 </td>
                                             </tr>
-
-                                            <!-- Baris 3: Elemen data untuk agregasi (Num :... Denum :...) -->
                                             <tr>
                                                 <td class="col-no">3</td>
                                                 <td class="col-item">Elemen data untuk agregasi (Num :... Denum :...)</td>
@@ -2447,8 +2528,6 @@
                                                     </div>
                                                 </td>
                                             </tr>
-
-                                            <!-- Baris 4: Besar sampel, (Jumlah sampel) -->
                                             <tr>
                                                 <td class="col-no">4</td>
                                                 <td class="col-item">Besar sampel, (Jumlah sampel)</td>
@@ -2462,8 +2541,6 @@
                                                     <input type="text" id="rencanaBesarSampel" class="rencana-input" placeholder="">
                                                 </td>
                                             </tr>
-
-                                            <!-- Baris 5: Form pengumpulan data -->
                                             <tr>
                                                 <td class="col-no">5</td>
                                                 <td class="col-item">Form pengumpulan data</td>
@@ -2477,8 +2554,6 @@
                                                     <input type="text" id="rencanaFormPengumpulan" class="rencana-input" placeholder="">
                                                 </td>
                                             </tr>
-
-                                            <!-- Baris 6: Frekuensi pengumpulan data -->
                                             <tr>
                                                 <td class="col-no">6</td>
                                                 <td class="col-item">Frekuensi pengumpulan data</td>
@@ -2492,8 +2567,6 @@
                                                     <input type="text" id="rencanaFrekuensi" class="rencana-input" placeholder="">
                                                 </td>
                                             </tr>
-
-                                            <!-- Baris 7: Proses entri data (siapa & bagaimana caranya?) -->
                                             <tr>
                                                 <td class="col-no">7</td>
                                                 <td class="col-item">Proses entri data (siapa &amp; bagaimana caranya?)</td>
@@ -2507,8 +2580,6 @@
                                                     <input type="text" id="rencanaProsesEntri" class="rencana-input" placeholder="">
                                                 </td>
                                             </tr>
-
-                                            <!-- Baris 8: Metode validasi data ((KPK / MCA atau (KED / DEA) -->
                                             <tr>
                                                 <td class="col-no">8</td>
                                                 <td class="col-item">Metode validasi data ((KPK / MCA atau (KED / DEA)</td>
@@ -2525,8 +2596,6 @@
                                                     </select>
                                                 </td>
                                             </tr>
-
-                                            <!-- Baris 9: Staf pengumpul data (siapa & sudah dilatih ?) -->
                                             <tr>
                                                 <td class="col-no">9</td>
                                                 <td class="col-item">Staf pengumpul data (siapa &amp; sudah dilatih ?)</td>
@@ -2540,8 +2609,6 @@
                                                     <select id="rencanaStafPengumpul" class="rencana-select"></select>
                                                 </td>
                                             </tr>
-
-                                            <!-- Baris 10: Uji coba pengumpulan data -->
                                             <tr>
                                                 <td class="col-no">10</td>
                                                 <td class="col-item">Uji coba pengumpulan data</td>
@@ -2565,28 +2632,254 @@
                         </div>
                     </div>
 
-                    <!-- SUB 2: PROFILE INDIKATOR -->
+                    <!-- SUB 2: PROFILE INDIKATOR (FORM 21 POIN) -->
                     <div id="subAkhirProfil" class="mutu-subpage">
                         <div class="card">
                             <div class="card-header">
-                                <h3>📘 Profile Indikator Mutu Ruang Edelweis</h3>
+                                <h3>📘 Profile Indikator Mutu Ruang Edelweis (<span class="lblPeriodeAkhir">November 2026</span>)</h3>
+                                <div class="header-actions">
+                                    <button type="button" class="btn-backup" onclick="simpanProfilIndikatorForm(true)">💾 Simpan Profil Indikator</button>
+                                    <button type="button" class="btn-excel" onclick="window.print()">🖨️ Cetak Profil</button>
+                                </div>
                             </div>
-                            <div class="table-responsive">
-                                <table class="table-profil-indikator">
-                                    <thead>
-                                        <tr>
-                                            <th width="42">No</th>
-                                            <th width="70">Kode</th>
-                                            <th style="min-width: 190px;">Judul Indikator</th>
-                                            <th style="min-width: 220px;">Definisi Operasional</th>
-                                            <th width="90">Target (%)</th>
-                                            <th style="min-width: 180px;">Numerator (NUM)</th>
-                                            <th style="min-width: 180px;">Denominator (DENUM)</th>
-                                            <th style="min-width: 170px;">Formula Perhitungan</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="tbodyProfilIndikator"></tbody>
-                                </table>
+
+                            <div class="profil-form-wrapper">
+                                <div class="profil-form-judul">FORM PROFIL INDIKATOR MUTU</div>
+                                <div class="table-responsive">
+                                    <table class="table-profil-form">
+                                        <tbody>
+                                            <!-- 1. Judul Indikator -->
+                                            <tr>
+                                                <td class="col-profil-label">1. Judul Indikator</td>
+                                                <td class="col-profil-val">
+                                                    <select id="profilJudulIndikator" class="rencana-select" style="font-weight: 700;" onchange="onGantiJudulProfilIndikator()"></select>
+                                                </td>
+                                            </tr>
+
+                                            <!-- 2. Dasar Pemikiran -->
+                                            <tr>
+                                                <td class="col-profil-label">2. Dasar Pemikiran</td>
+                                                <td class="col-profil-val">
+                                                    <textarea id="profilDasarPemikiran" rows="2" class="rencana-input" placeholder="Ketik dasar pemikiran indikator..."></textarea>
+                                                </td>
+                                            </tr>
+
+                                            <!-- 3. Dimensi Mutu -->
+                                            <tr>
+                                                <td class="col-profil-label">3. Dimensi Mutu</td>
+                                                <td class="col-profil-val">
+                                                    <div class="dimensi-checklist-grid">
+                                                        <label class="dimensi-check-item">
+                                                            <input type="checkbox" class="profil-dimensi-cb" value="Efektif (effective)">
+                                                            <span>Efektif (<i>effective</i>)</span>
+                                                        </label>
+                                                        <label class="dimensi-check-item">
+                                                            <input type="checkbox" class="profil-dimensi-cb" value="Keselamatan pasien (safe)">
+                                                            <span>Keselamatan pasien (<i>safe</i>)</span>
+                                                        </label>
+                                                        <label class="dimensi-check-item">
+                                                            <input type="checkbox" class="profil-dimensi-cb" value="Berorientasi kepada pasien">
+                                                            <span>Berorientasi kepada pasien</span>
+                                                        </label>
+                                                        <label class="dimensi-check-item">
+                                                            <input type="checkbox" class="profil-dimensi-cb" value="Tepat waktu (timely)">
+                                                            <span>Tepat waktu (<i>timely</i>)</span>
+                                                        </label>
+                                                        <label class="dimensi-check-item">
+                                                            <input type="checkbox" class="profil-dimensi-cb" value="Efisiensi (efficient)">
+                                                            <span>Efisiensi (<i>efficient</i>)</span>
+                                                        </label>
+                                                        <label class="dimensi-check-item">
+                                                            <input type="checkbox" class="profil-dimensi-cb" value="Adil (Equitable)">
+                                                            <span>Adil (<i>Equitable</i>)</span>
+                                                        </label>
+                                                        <label class="dimensi-check-item">
+                                                            <input type="checkbox" class="profil-dimensi-cb" value="Terintegrasi (Integrated)">
+                                                            <span>Terintegrasi (<i>Integrated</i>)</span>
+                                                        </label>
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                            <!-- 4. Tujuan -->
+                                            <tr>
+                                                <td class="col-profil-label">4. Tujuan</td>
+                                                <td class="col-profil-val">
+                                                    <textarea id="profilTujuan" rows="2" class="rencana-input" placeholder="Ketik tujuan indikator..."></textarea>
+                                                </td>
+                                            </tr>
+
+                                            <!-- 5. Definisi Operasional -->
+                                            <tr>
+                                                <td class="col-profil-label">5. Definisi Operasional</td>
+                                                <td class="col-profil-val">
+                                                    <textarea id="profilDefinisiOperasional" rows="3" class="rencana-input" placeholder="Ketik definisi operasional..."></textarea>
+                                                </td>
+                                            </tr>
+
+                                            <!-- 6. Tipe indikator -->
+                                            <tr>
+                                                <td class="col-profil-label">6. Tipe indikator</td>
+                                                <td class="col-profil-val">
+                                                    <input type="text" id="profilTipeIndikator" class="rencana-input" placeholder="Ketik tipe indikator (contoh: Outcome / Proses / Input)...">
+                                                </td>
+                                            </tr>
+
+                                            <!-- 7. Ukuran indikator -->
+                                            <tr>
+                                                <td class="col-profil-label">7. Ukuran indikator</td>
+                                                <td class="col-profil-val">
+                                                    <input type="text" id="profilUkuranIndikator" class="rencana-input" placeholder="Ketik ukuran indikator (contoh: Persentase)...">
+                                                </td>
+                                            </tr>
+
+                                            <!-- 8. Numerator (pembilang) -->
+                                            <tr>
+                                                <td class="col-profil-label">8. Numerator (pembilang)</td>
+                                                <td class="col-profil-val">
+                                                    <textarea id="profilNumerator" rows="2" class="rencana-input" placeholder="Ketik numerator (pembilang)..."></textarea>
+                                                </td>
+                                            </tr>
+
+                                            <!-- 9. Denominator (penyebut) -->
+                                            <tr>
+                                                <td class="col-profil-label">9. Denominator (penyebut)</td>
+                                                <td class="col-profil-val">
+                                                    <textarea id="profilDenominator" rows="2" class="rencana-input" placeholder="Ketik denominator (penyebut)..."></textarea>
+                                                </td>
+                                            </tr>
+
+                                            <!-- 10. Target Pencapaian -->
+                                            <tr>
+                                                <td class="col-profil-label">10. Target Pencapaian</td>
+                                                <td class="col-profil-val">
+                                                    <input type="text" id="profilTargetPencapaian" class="rencana-input" value="≤ 5%" style="font-weight: 700;">
+                                                </td>
+                                            </tr>
+
+                                            <!-- 11. Kriteria: Inklusi dan Eksklusi -->
+                                            <tr>
+                                                <td class="col-profil-label">11. Kriteria</td>
+                                                <td class="col-profil-val">
+                                                    <div class="kriteria-sub-box">
+                                                        <div class="kriteria-row-item">
+                                                            <label for="profilKriteriaInklusi">Inklusi</label>
+                                                            <textarea id="profilKriteriaInklusi" rows="2" class="rencana-input" placeholder="Ketik kriteria inklusi..."></textarea>
+                                                        </div>
+                                                        <div class="kriteria-row-item">
+                                                            <label for="profilKriteriaEksklusi">Eksklusi</label>
+                                                            <textarea id="profilKriteriaEksklusi" rows="2" class="rencana-input" placeholder="Ketik kriteria eksklusi..."></textarea>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                            <!-- 12. Formula -->
+                                            <tr>
+                                                <td class="col-profil-label">12. Formula</td>
+                                                <td class="col-profil-val">
+                                                    <input type="text" id="profilFormula" class="rencana-input" value="Jumlah Pasien Pulan dalam 1 Bulan / jumlah seluruh pasien yang di rawat dalam 1 Bulan X 100">
+                                                </td>
+                                            </tr>
+
+                                            <!-- 13. Sumber data -->
+                                            <tr>
+                                                <td class="col-profil-label">13. Sumber data</td>
+                                                <td class="col-profil-val">
+                                                    <input type="text" id="profilSumberData" class="rencana-input" value="Data dan Rekam Medis">
+                                                </td>
+                                            </tr>
+
+                                            <!-- 14. Frekuensi pengumpulan data -->
+                                            <tr>
+                                                <td class="col-profil-label">14. Frekuensi pengumpulan data</td>
+                                                <td class="col-profil-val">
+                                                    <input type="text" id="profilFrekuensiPengumpulan" class="rencana-input" value="" placeholder="Ketik frekuensi pengumpulan data...">
+                                                </td>
+                                            </tr>
+
+                                            <!-- 15. Periode pengumpulan data -->
+                                            <tr>
+                                                <td class="col-profil-label">15. Periode pengumpulan data</td>
+                                                <td class="col-profil-val">
+                                                    <div class="periode-kumpul-grid">
+                                                        <span class="periode-kumpul-badge">1 bulan</span>
+                                                        <select id="profilPeriodeBulan" class="filter-select" style="width: auto;">
+                                                            <option value="1">Januari</option>
+                                                            <option value="2">Februari</option>
+                                                            <option value="3">Maret</option>
+                                                            <option value="4">April</option>
+                                                            <option value="5">Mei</option>
+                                                            <option value="6">Juni</option>
+                                                            <option value="7">Juli</option>
+                                                            <option value="8">Agustus</option>
+                                                            <option value="9">September</option>
+                                                            <option value="10">Oktober</option>
+                                                            <option value="11" selected>November</option>
+                                                            <option value="12">Desember</option>
+                                                        </select>
+                                                        <select id="profilPeriodeTahun" class="filter-select" style="width: auto;">
+                                                            <option value="2026" selected>2026</option>
+                                                            <option value="2025">2025</option>
+                                                            <option value="2024">2024</option>
+                                                        </select>
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                            <!-- 16. Periode analisa -->
+                                            <tr>
+                                                <td class="col-profil-label">16. Periode analisa</td>
+                                                <td class="col-profil-val">
+                                                    <div class="analisa-list-stack">
+                                                        <input type="text" id="profilPeriodeAnalisa1" class="rencana-input" value="1. Analisis dilakukan setiap triwulan/tahunan">
+                                                        <input type="text" id="profilPeriodeAnalisa2" class="rencana-input" value="2. Pelaporan dilakukan setiap bulan/ triwulan/tahunan">
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                            <!-- 17. Metode Pengumpulan Data -->
+                                            <tr>
+                                                <td class="col-profil-label">17. Metode Pengumpulan Data</td>
+                                                <td class="col-profil-val">
+                                                    <input type="text" id="profilMetodePengumpulan" class="rencana-input" value="Tabel, run chart atau grafik">
+                                                </td>
+                                            </tr>
+
+                                            <!-- 18. Sampel -->
+                                            <tr>
+                                                <td class="col-profil-label">18. Sampel</td>
+                                                <td class="col-profil-val">
+                                                    <textarea id="profilSampel" rows="2" class="rencana-input" placeholder="Ketik sampel..."></textarea>
+                                                </td>
+                                            </tr>
+
+                                            <!-- 19. Rencana Analisis Data -->
+                                            <tr>
+                                                <td class="col-profil-label">19. Rencana Analisis Data</td>
+                                                <td class="col-profil-val">
+                                                    <textarea id="profilRencanaAnalisis" rows="2" class="rencana-input" placeholder="Ketik rencana analisis data..."></textarea>
+                                                </td>
+                                            </tr>
+
+                                            <!-- 20. Instrumen Pengambilan Data -->
+                                            <tr>
+                                                <td class="col-profil-label">20. Instrumen Pengambilan Data</td>
+                                                <td class="col-profil-val">
+                                                    <input type="text" id="profilInstrumenPengambilan" class="rencana-input" value="Instrumen pasien pulang paksa">
+                                                </td>
+                                            </tr>
+
+                                            <!-- 21. Penanggung Jawab -->
+                                            <tr>
+                                                <td class="col-profil-label">21. Penanggung Jawab</td>
+                                                <td class="col-profil-val">
+                                                    <select id="profilPenanggungJawab" class="rencana-select"></select>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -2907,6 +3200,20 @@
             }
             selectTahun.value = tahunRealtime;
 
+            const selProfTahun = document.getElementById('profilPeriodeTahun');
+            if (selProfTahun) {
+                let adaProfThn = Array.from(selProfTahun.options).some(o => o.value == tahunRealtime);
+                if (!adaProfThn) {
+                    const optP = document.createElement('option');
+                    optP.value = tahunRealtime;
+                    optP.textContent = tahunRealtime;
+                    selProfTahun.insertBefore(optP, selProfTahun.firstChild);
+                }
+                selProfTahun.value = tahunRealtime;
+            }
+            const selProfBulan = document.getElementById('profilPeriodeBulan');
+            if (selProfBulan) selProfBulan.value = bulanRealtime;
+
             const today = tanggalSekarang.toISOString().split('T')[0];
             document.getElementById('filterTglAwal').value = today;
             document.getElementById('filterTglAkhir').value = today;
@@ -3063,6 +3370,18 @@
         let rekapTahunanRencanaCache = {};
         let tokenRencanaTahunan = 0;
 
+        function dapatkanDaftarPerawatLengkap() {
+            const sumberList = [...daftarPerawatRencana];
+            const dl = document.getElementById('listOpsiPJ');
+            if (dl) {
+                dl.querySelectorAll('option').forEach(o => {
+                    const v = (o.value || '').trim();
+                    if (v && !sumberList.includes(v)) sumberList.push(v);
+                });
+            }
+            return sumberList;
+        }
+
         function inisialisasiDropdownFormRencana() {
             const selInd = document.getElementById('rencanaJudulIndikator');
             if (selInd && selInd.options.length === 0) {
@@ -3078,15 +3397,7 @@
 
             const selStaf = document.getElementById('rencanaStafPengumpul');
             if (selStaf && selStaf.options.length === 0) {
-                // Ambil juga nama perawat tambahan jika ada di datalist listOpsiPJ
-                const sumberList = [...daftarPerawatRencana];
-                const dl = document.getElementById('listOpsiPJ');
-                if (dl) {
-                    dl.querySelectorAll('option').forEach(o => {
-                        const v = (o.value || '').trim();
-                        if (v && !sumberList.includes(v)) sumberList.push(v);
-                    });
-                }
+                const sumberList = dapatkanDaftarPerawatLengkap();
                 sumberList.forEach(nama => {
                     const opt = document.createElement('option');
                     opt.value = nama;
@@ -3097,6 +3408,224 @@
                     selStaf.value = 'Nurwulan Ika, A.Md.Kep';
                 }
             }
+        }
+
+        function inisialisasiFormProfilIndikator() {
+            const selJudul = document.getElementById('profilJudulIndikator');
+            if (selJudul && selJudul.options.length === 0) {
+                semuaIndikatorMutu.forEach(ind => {
+                    const opt = document.createElement('option');
+                    opt.value = ind.id;
+                    opt.textContent = `${ind.id} - ${ind.nama}`;
+                    selJudul.appendChild(opt);
+                });
+                const defaultU1 = semuaIndikatorMutu.find(x => x.id === 'U1');
+                selJudul.value = defaultU1 ? 'U1' : (semuaIndikatorMutu[0] ? semuaIndikatorMutu[0].id : '');
+            }
+
+            const selPJ = document.getElementById('profilPenanggungJawab');
+            if (selPJ && selPJ.options.length === 0) {
+                const listPerawat = dapatkanDaftarPerawatLengkap();
+                listPerawat.forEach(nama => {
+                    const opt = document.createElement('option');
+                    opt.value = nama;
+                    opt.textContent = nama;
+                    selPJ.appendChild(opt);
+                });
+                if (listPerawat.includes('Dwian Sidik Nugraha, A.Md.Kep')) {
+                    selPJ.value = 'Dwian Sidik Nugraha, A.Md.Kep';
+                }
+            }
+
+            const { bulanVal, tahunVal } = getPeriodeMutuAktif();
+            const selBln = document.getElementById('profilPeriodeBulan');
+            const selThn = document.getElementById('profilPeriodeTahun');
+            if (selBln && !selBln.getAttribute('data-user-changed')) selBln.value = bulanVal;
+            if (selThn && !selThn.getAttribute('data-user-changed')) selThn.value = tahunVal;
+        }
+
+        function resetNilaiDefaultProfilIndikator(kodeInd) {
+            const indObj = semuaIndikatorMutu.find(x => x.id === kodeInd) || semuaIndikatorMutu[0];
+            const { bulanVal, tahunVal } = getPeriodeMutuAktif();
+
+            document.querySelectorAll('.profil-dimensi-cb').forEach(cb => {
+                cb.checked = false;
+            });
+
+            document.getElementById('profilDasarPemikiran').value = '';
+            document.getElementById('profilTujuan').value = '';
+            document.getElementById('profilDefinisiOperasional').value = indObj ? indObj.definisi : '';
+            document.getElementById('profilTipeIndikator').value = '';
+            document.getElementById('profilUkuranIndikator').value = '';
+            document.getElementById('profilNumerator').value = '';
+            document.getElementById('profilDenominator').value = '';
+            document.getElementById('profilTargetPencapaian').value = '≤ 5%';
+            document.getElementById('profilKriteriaInklusi').value = '';
+            document.getElementById('profilKriteriaEksklusi').value = '';
+            document.getElementById('profilFormula').value = 'Jumlah Pasien Pulan dalam 1 Bulan / jumlah seluruh pasien yang di rawat dalam 1 Bulan X 100';
+            document.getElementById('profilSumberData').value = 'Data dan Rekam Medis';
+            document.getElementById('profilFrekuensiPengumpulan').value = '';
+
+            const selBln = document.getElementById('profilPeriodeBulan');
+            const selThn = document.getElementById('profilPeriodeTahun');
+            if (selBln) selBln.value = bulanVal;
+            if (selThn) selThn.value = tahunVal;
+
+            document.getElementById('profilPeriodeAnalisa1').value = '1. Analisis dilakukan setiap triwulan/tahunan';
+            document.getElementById('profilPeriodeAnalisa2').value = '2. Pelaporan dilakukan setiap bulan/ triwulan/tahunan';
+            document.getElementById('profilMetodePengumpulan').value = 'Tabel, run chart atau grafik';
+            document.getElementById('profilSampel').value = '';
+            document.getElementById('profilRencanaAnalisis').value = '';
+            document.getElementById('profilInstrumenPengambilan').value = 'Instrumen pasien pulang paksa';
+
+            const selPJ = document.getElementById('profilPenanggungJawab');
+            if (selPJ && selPJ.options.length > 0) {
+                selPJ.selectedIndex = 0;
+            }
+        }
+
+        function terapkanDataProfilKeForm(data, kodeInd) {
+            resetNilaiDefaultProfilIndikator(kodeInd);
+            if (!data) return;
+
+            if (Array.isArray(data.dimensiMutu)) {
+                document.querySelectorAll('.profil-dimensi-cb').forEach(cb => {
+                    cb.checked = data.dimensiMutu.includes(cb.value);
+                });
+            }
+
+            if (data.dasarPemikiran !== undefined) document.getElementById('profilDasarPemikiran').value = data.dasarPemikiran;
+            if (data.tujuan !== undefined) document.getElementById('profilTujuan').value = data.tujuan;
+            if (data.definisiOperasional !== undefined) document.getElementById('profilDefinisiOperasional').value = data.definisiOperasional;
+            if (data.tipeIndikator !== undefined) document.getElementById('profilTipeIndikator').value = data.tipeIndikator;
+            if (data.ukuranIndikator !== undefined) document.getElementById('profilUkuranIndikator').value = data.ukuranIndikator;
+            if (data.numerator !== undefined) document.getElementById('profilNumerator').value = data.numerator;
+            if (data.denominator !== undefined) document.getElementById('profilDenominator').value = data.denominator;
+            if (data.targetPencapaian !== undefined) document.getElementById('profilTargetPencapaian').value = data.targetPencapaian;
+            if (data.kriteriaInklusi !== undefined) document.getElementById('profilKriteriaInklusi').value = data.kriteriaInklusi;
+            if (data.kriteriaEksklusi !== undefined) document.getElementById('profilKriteriaEksklusi').value = data.kriteriaEksklusi;
+            if (data.formula !== undefined) document.getElementById('profilFormula').value = data.formula;
+            if (data.sumberData !== undefined) document.getElementById('profilSumberData').value = data.sumberData;
+            if (data.frekuensiPengumpulan !== undefined) document.getElementById('profilFrekuensiPengumpulan').value = data.frekuensiPengumpulan;
+
+            const selBln = document.getElementById('profilPeriodeBulan');
+            const selThn = document.getElementById('profilPeriodeTahun');
+            if (selBln && data.periodeBulan) selBln.value = data.periodeBulan;
+            if (selThn && data.periodeTahun) selThn.value = data.periodeTahun;
+
+            if (data.periodeAnalisa1 !== undefined) document.getElementById('profilPeriodeAnalisa1').value = data.periodeAnalisa1;
+            if (data.periodeAnalisa2 !== undefined) document.getElementById('profilPeriodeAnalisa2').value = data.periodeAnalisa2;
+            if (data.metodePengumpulan !== undefined) document.getElementById('profilMetodePengumpulan').value = data.metodePengumpulan;
+            if (data.sampel !== undefined) document.getElementById('profilSampel').value = data.sampel;
+            if (data.rencanaAnalisis !== undefined) document.getElementById('profilRencanaAnalisis').value = data.rencanaAnalisis;
+            if (data.instrumenPengambilan !== undefined) document.getElementById('profilInstrumenPengambilan').value = data.instrumenPengambilan;
+
+            const selPJ = document.getElementById('profilPenanggungJawab');
+            if (selPJ && data.penanggungJawab) {
+                const adaOpsi = Array.from(selPJ.options).some(o => o.value === data.penanggungJawab);
+                if (!adaOpsi) {
+                    const optBaru = document.createElement('option');
+                    optBaru.value = data.penanggungJawab;
+                    optBaru.textContent = data.penanggungJawab;
+                    selPJ.appendChild(optBaru);
+                }
+                selPJ.value = data.penanggungJawab;
+            }
+        }
+
+        function muatProfilIndikatorDariPenyimpanan() {
+            inisialisasiFormProfilIndikator();
+            const selJudul = document.getElementById('profilJudulIndikator');
+            const kodeInd = selJudul ? (selJudul.value || 'U1') : 'U1';
+            const { bulanVal, tahunVal } = getPeriodeMutuAktif();
+            const keySave = `${tahunVal}_${bulanVal}_${kodeInd}`;
+
+            let lokalMap = {};
+            try {
+                lokalMap = JSON.parse(localStorage.getItem('profilIndikatorEdelweis') || '{}');
+            } catch (e) {
+                lokalMap = {};
+            }
+
+            terapkanDataProfilKeForm(lokalMap[keySave] || null, kodeInd);
+
+            database.ref(`mutuAkhirProfilIndikator/${keySave}`).once('value', (snap) => {
+                const remoteVal = snap.val();
+                if (remoteVal) {
+                    lokalMap[keySave] = remoteVal;
+                    try {
+                        localStorage.setItem('profilIndikatorEdelweis', JSON.stringify(lokalMap));
+                    } catch (e) {}
+                    terapkanDataProfilKeForm(remoteVal, kodeInd);
+                }
+            });
+        }
+
+        function onGantiJudulProfilIndikator() {
+            muatProfilIndikatorDariPenyimpanan();
+        }
+
+        function simpanProfilIndikatorForm(tampilkanAlert = false) {
+            const selJudul = document.getElementById('profilJudulIndikator');
+            const kodeInd = selJudul ? (selJudul.value || 'U1') : 'U1';
+            const indObj = semuaIndikatorMutu.find(x => x.id === kodeInd) || semuaIndikatorMutu[0];
+            const { bulanVal, tahunVal } = getPeriodeMutuAktif();
+            const keySave = `${tahunVal}_${bulanVal}_${kodeInd}`;
+
+            const dimensiTerpilih = Array.from(document.querySelectorAll('.profil-dimensi-cb:checked')).map(cb => cb.value);
+            const selBln = document.getElementById('profilPeriodeBulan');
+            const selThn = document.getElementById('profilPeriodeTahun');
+
+            const payload = {
+                kodeIndikator: kodeInd,
+                judulIndikator: indObj ? indObj.nama : '',
+                dasarPemikiran: (document.getElementById('profilDasarPemikiran') || {}).value || '',
+                dimensiMutu: dimensiTerpilih,
+                tujuan: (document.getElementById('profilTujuan') || {}).value || '',
+                definisiOperasional: (document.getElementById('profilDefinisiOperasional') || {}).value || '',
+                tipeIndikator: (document.getElementById('profilTipeIndikator') || {}).value || '',
+                ukuranIndikator: (document.getElementById('profilUkuranIndikator') || {}).value || '',
+                numerator: (document.getElementById('profilNumerator') || {}).value || '',
+                denominator: (document.getElementById('profilDenominator') || {}).value || '',
+                targetPencapaian: (document.getElementById('profilTargetPencapaian') || {}).value || '≤ 5%',
+                kriteriaInklusi: (document.getElementById('profilKriteriaInklusi') || {}).value || '',
+                kriteriaEksklusi: (document.getElementById('profilKriteriaEksklusi') || {}).value || '',
+                formula: (document.getElementById('profilFormula') || {}).value || '',
+                sumberData: (document.getElementById('profilSumberData') || {}).value || '',
+                frekuensiPengumpulan: (document.getElementById('profilFrekuensiPengumpulan') || {}).value || '',
+                periodePengumpulan: '1 bulan',
+                periodeBulan: selBln ? selBln.value : String(bulanVal),
+                periodeTahun: selThn ? selThn.value : String(tahunVal),
+                periodeAnalisa1: (document.getElementById('profilPeriodeAnalisa1') || {}).value || '',
+                periodeAnalisa2: (document.getElementById('profilPeriodeAnalisa2') || {}).value || '',
+                metodePengumpulan: (document.getElementById('profilMetodePengumpulan') || {}).value || '',
+                sampel: (document.getElementById('profilSampel') || {}).value || '',
+                rencanaAnalisis: (document.getElementById('profilRencanaAnalisis') || {}).value || '',
+                instrumenPengambilan: (document.getElementById('profilInstrumenPengambilan') || {}).value || '',
+                penanggungJawab: (document.getElementById('profilPenanggungJawab') || {}).value || '',
+                diperbaruiPada: new Date().toISOString()
+            };
+
+            let lokalMap = {};
+            try {
+                lokalMap = JSON.parse(localStorage.getItem('profilIndikatorEdelweis') || '{}');
+            } catch (e) {
+                lokalMap = {};
+            }
+            lokalMap[keySave] = payload;
+            try {
+                localStorage.setItem('profilIndikatorEdelweis', JSON.stringify(lokalMap));
+            } catch (e) {}
+
+            database.ref(`mutuAkhirProfilIndikator/${keySave}`).set(payload).then(() => {
+                if (tampilkanAlert) {
+                    alert(`Profil Indikator (${kodeInd} - ${payload.judulIndikator}) berhasil disimpan!`);
+                }
+            }).catch(() => {
+                if (tampilkanAlert) {
+                    alert(`Profil Indikator (${kodeInd}) tersimpan secara lokal!`);
+                }
+            });
         }
 
         function perbaruiTampilanElemenAgregasiRencana() {
@@ -3153,30 +3682,7 @@
 
         function renderRencanaDanProfilAkhir() {
             inisialisasiDropdownFormRencana();
-
-            const tbodyProfil = document.getElementById('tbodyProfilIndikator');
-            if (tbodyProfil) {
-                let htmlProfil = '';
-                semuaIndikatorMutu.forEach((ind, idx) => {
-                    const rumusText = ind.tipe === 'kejadian'
-                        ? '((DENUM - Kejadian NUM) ÷ DENUM) × 100%'
-                        : '(NUM ÷ DENUM) × 100%';
-
-                    htmlProfil += `
-                        <tr>
-                            <td>${idx + 1}</td>
-                            <td><strong>${ind.id}</strong></td>
-                            <td style="font-weight: 700;">${ind.nama}</td>
-                            <td>${ind.definisi}</td>
-                            <td style="text-align: center; font-weight: 700;">${ind.target}%</td>
-                            <td>${ind.numDesc}</td>
-                            <td>${ind.denumDesc}</td>
-                            <td>${rumusText}</td>
-                        </tr>
-                    `;
-                });
-                tbodyProfil.innerHTML = htmlProfil;
-            }
+            muatProfilIndikatorDariPenyimpanan();
 
             const tahunVal = parseInt(document.getElementById('filterTahun').value) || 2026;
             const currentToken = ++tokenRencanaTahunan;
@@ -5121,45 +5627,47 @@
         function batalEdit() {
             barisSedangDiedit = null;
             document.getElementById('formPasien').reset();
+            document.getElementById('pUsia').value = '';
+            document.getElementById('pLamaRawat').value = 0;
+            validasiStatusKeluarRealtime();
             document.getElementById('formTitle').textContent = '+ Input Data Pasien Baru (Ruang Edelweis)';
             document.getElementById('btnSimpan').textContent = 'Simpan Data Pasien';
             document.getElementById('btnHapus').style.display = 'none';
             document.getElementById('btnBatal').style.display = 'none';
-            validasiStatusKeluarRealtime();
         }
 
         function tambahPasien(event) {
             event.preventDefault();
 
+            hitungLamaRawatOtomatis();
+
+            const nama = document.getElementById('pNama').value;
+            const rm = document.getElementById('pRM').value;
+            const tglLahir = document.getElementById('pTglLahir').value;
+            const usia = document.getElementById('pUsia').value;
             const tglMasukInput = document.getElementById('pTglMasuk').value;
+            const statusBayar = document.getElementById('pStatusBayar').value;
+            const statusPasien = document.getElementById('pStatusPasien').value;
+            const dokter = document.getElementById('pDokter').value;
             const tglKeluarInput = document.getElementById('pTglKeluar').value;
             const statusKeluar = document.getElementById('pStatusKeluar').value;
+            const lamaRawat = document.getElementById('pLamaRawat').value;
+            const diagnosa = document.getElementById('pDiagnosa').value;
+            const penanggungJawab = document.getElementById('pPenanggungJawab').value || '-';
 
             if (tglMasukInput && tglKeluarInput && tglKeluarInput < tglMasukInput) {
                 alert('Tanggal Keluar tidak boleh lebih awal dari Tanggal Masuk!');
-                document.getElementById('pTglKeluar').focus();
                 return;
             }
 
             if (tglKeluarInput && (!statusKeluar || statusKeluar === 'Masih di rawat')) {
-                alert('Karena Tanggal Keluar sudah diisi, Status Keluar wajib diganti dari "Masih di rawat"!');
+                alert('Jika Tanggal Keluar sudah diisi, Status Keluar tidak boleh "Masih di rawat". Silakan pilih status keluar yang sesuai.');
                 document.getElementById('pStatusKeluar').focus();
-                validasiStatusKeluarRealtime();
                 return;
             }
 
-            const nama = formatTitleCase(document.getElementById('pNama').value.trim());
-            const rm = document.getElementById('pRM').value.trim();
-            const tglLahir = document.getElementById('pTglLahir').value;
-            const usia = document.getElementById('pUsia').value;
-            const tglMasuk = konversiKeDDMMYYYY(tglMasukInput);
-            const statusBayar = document.getElementById('pStatusBayar').value;
-            const statusPasien = document.getElementById('pStatusPasien').value;
-            const dokter = document.getElementById('pDokter').value;
-            const tglKeluar = konversiKeDDMMYYYY(tglKeluarInput);
-            const lamaRawat = document.getElementById('pLamaRawat').value || '0';
-            const diagnosa = document.getElementById('pDiagnosa').value.trim();
-            const penanggungJawab = document.getElementById('pPenanggungJawab').value.trim() || '-';
+            const tglMasukFormatted = konversiKeDDMMYYYY(tglMasukInput);
+            const tglKeluarFormatted = konversiKeDDMMYYYY(tglKeluarInput);
 
             let badgeStatusKeluar = 'badge-info';
             if (statusKeluar === 'Pulang Izin Dokter') badgeStatusKeluar = 'badge-success';
@@ -5168,29 +5676,35 @@
             else if (statusKeluar.includes('Rujuk')) badgeStatusKeluar = 'badge-warning';
             else if (statusKeluar.includes('Pindah Ke')) badgeStatusKeluar = 'badge-warning';
 
-            let isLongStay = (statusKeluar === 'Masih di rawat' || statusKeluar === '-') && parseInt(lamaRawat) > 10;
+            const rawLamaAngka = parseInt(lamaRawat) || 0;
+            let isLongStay = (statusKeluar === 'Masih di rawat' || statusKeluar === '-') && rawLamaAngka > 10;
+
+            const rowHtml = `
+                <td></td>
+                <td><strong>${nama}</strong> ${isLongStay ? '⚠️<small>(Long-Stay)</small>' : ''}</td>
+                <td class="nowrap">${rm}</td>
+                <td class="nowrap">${tglLahir}</td>
+                <td class="nowrap">${usia}</td>
+                <td class="nowrap">${tglMasukFormatted}</td>
+                <td>${statusBayar}</td>
+                <td><span class="badge badge-info">${singkatStatusPasien(statusPasien)}</span></td>
+                <td>${singkatDokter(dokter)}</td>
+                <td class="nowrap">${tglKeluarFormatted}</td>
+                <td><span class="badge ${badgeStatusKeluar}">${statusKeluar}</span></td>
+                <td class="nowrap">${lamaRawat} Hari</td>
+                <td>${diagnosa}</td>
+                <td>${penanggungJawab}</td>
+            `;
 
             if (barisSedangDiedit) {
+                barisSedangDiedit.innerHTML = rowHtml;
                 barisSedangDiedit.setAttribute('data-dokter', dokter);
                 barisSedangDiedit.setAttribute('data-statuspasien', statusPasien);
                 if (isLongStay) barisSedangDiedit.classList.add('row-long-stay');
                 else barisSedangDiedit.classList.remove('row-long-stay');
 
-                barisSedangDiedit.cells[1].innerHTML = `<strong>${nama}</strong> ${isLongStay ? '⚠️<small>(Long-Stay)</small>' : ''}`;
-                barisSedangDiedit.cells[2].textContent = rm;
-                barisSedangDiedit.cells[3].textContent = tglLahir;
-                barisSedangDiedit.cells[4].textContent = usia;
-                barisSedangDiedit.cells[5].textContent = tglMasuk;
-                barisSedangDiedit.cells[6].textContent = statusBayar;
-                barisSedangDiedit.cells[7].innerHTML = `<span class="badge badge-info">${singkatStatusPasien(statusPasien)}</span>`;
-                barisSedangDiedit.cells[8].textContent = singkatDokter(dokter);
-                barisSedangDiedit.cells[9].textContent = tglKeluar !== '-' ? tglKeluar : '-';
-                barisSedangDiedit.cells[10].innerHTML = `<span class="badge ${badgeStatusKeluar}">${statusKeluar}</span>`;
-                barisSedangDiedit.cells[11].textContent = lamaRawat + ' Hari';
-                barisSedangDiedit.cells[12].textContent = diagnosa;
-                barisSedangDiedit.cells[13].textContent = penanggungJawab;
-
-                alert('Data pasien berhasil diperbarui!');
+                alert('Data pasien ' + nama + ' berhasil diperbarui!');
+                batalEdit();
             } else {
                 const tbody = document.getElementById('tabelPasienBody');
                 const newRow = document.createElement('tr');
@@ -5198,189 +5712,327 @@
                 newRow.setAttribute('ondblclick', 'pilihPasienUntukEdit(this)');
                 newRow.setAttribute('data-dokter', dokter);
                 newRow.setAttribute('data-statuspasien', statusPasien);
-
-                newRow.innerHTML = `
-                    <td></td>
-                    <td><strong>${nama}</strong> ${isLongStay ? '⚠️<small>(Long-Stay)</small>' : ''}</td>
-                    <td class="nowrap">${rm}</td>
-                    <td class="nowrap">${tglLahir}</td>
-                    <td class="nowrap">${usia}</td>
-                    <td class="nowrap">${tglMasuk}</td>
-                    <td>${statusBayar}</td>
-                    <td><span class="badge badge-info">${singkatStatusPasien(statusPasien)}</span></td>
-                    <td>${singkatDokter(dokter)}</td>
-                    <td class="nowrap">${tglKeluar !== '-' ? tglKeluar : '-'}</td>
-                    <td><span class="badge ${badgeStatusKeluar}">${statusKeluar}</span></td>
-                    <td class="nowrap">${lamaRawat} Hari</td>
-                    <td>${diagnosa}</td>
-                    <td>${penanggungJawab}</td>
-                `;
+                newRow.innerHTML = rowHtml;
                 tbody.appendChild(newRow);
-                alert('Data pasien berhasil ditambahkan!');
+
+                alert('Data pasien ' + nama + ' berhasil ditambahkan!');
+                batalEdit();
             }
 
             simpanDataPasienKeFirebase();
-            batalEdit();
         }
 
-        function renderRekapPetugas(mapObj, containerId) {
-            const container = document.getElementById(containerId);
-            if (!container) return;
+        function refreshVisualBayar() {
+            renderGrafikBayar(dataBayarTerakhir.bpjs, dataBayarTerakhir.umum, dataBayarTerakhir.jpkm, dataBayarTerakhir.lain);
+        }
 
-            const entries = Object.entries(mapObj).sort((a, b) => b[1] - a[1]);
-            if (entries.length === 0) {
-                container.innerHTML = `<div class="rekap-list-item"><span>Tidak ada data pada periode ini</span><span class="rekap-list-count">0</span></div>`;
+        function refreshVisualDiagnosa() {
+            renderGrafikDiagnosa(dataDiagnosaTerakhir);
+        }
+
+        function renderRincianChips(containerId, items, satuan = 'Pasien') {
+            const box = document.getElementById(containerId);
+            if (!box) return;
+            if (!items || items.length === 0) {
+                box.innerHTML = `<span class="analytics-num-chip">Belum ada data</span>`;
                 return;
             }
+            box.innerHTML = items.map(it =>
+                `<span class="analytics-num-chip"><span>${it.label}:</span><strong>${it.value} ${satuan}</strong></span>`
+            ).join('');
+        }
 
-            container.innerHTML = entries.map(([nama, jml]) => `
-                <div class="rekap-list-item">
-                    <span>${nama}</span>
-                    <span class="rekap-list-count">${jml} Pasien</span>
-                </div>
-            `).join('');
+        function renderGrafikBayar(bpjs, umum, jpkm, lain) {
+            dataBayarTerakhir = { bpjs, umum, jpkm, lain };
+            const totalBayar = bpjs + umum + jpkm + lain;
+            const totalEl = document.getElementById('totalAngkaBayar');
+            if (totalEl) totalEl.textContent = `${totalBayar} Pasien`;
+
+            renderRincianChips('rincianAngkaBayar', [
+                { label: 'BPJS', value: bpjs },
+                { label: 'Umum', value: umum },
+                { label: 'JPKM', value: jpkm },
+                { label: 'Lainnya', value: lain }
+            ], 'Pasien');
+
+            const canvasEl = document.getElementById('chartStatusBayar');
+            if (!canvasEl) return;
+            const ctx = canvasEl.getContext('2d');
+            if (chartBayarInstance) chartBayarInstance.destroy();
+
+            const selectEl = document.getElementById('modelGrafikBayar');
+            const modelDipilih = selectEl ? selectEl.value : 'doughnut';
+            const isCircular = modelDipilih === 'doughnut' || modelDipilih === 'pie';
+            const colors = ['#0d9488', '#3b82f6', '#f59e0b', '#8b5cf6'];
+
+            chartBayarInstance = new Chart(ctx, {
+                type: modelDipilih,
+                data: {
+                    labels: ['BPJS', 'Umum', 'JPKM', 'Asuransi Lain'],
+                    datasets: [{
+                        label: 'Jumlah Pasien',
+                        data: [bpjs, umum, jpkm, lain],
+                        backgroundColor: colors,
+                        borderColor: isCircular ? '#ffffff' : '#0d9488',
+                        borderWidth: isCircular ? 2 : 1.5,
+                        tension: 0.3,
+                        fill: modelDipilih === 'line' ? false : true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    scales: isCircular ? {} : {
+                        y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 10.5 } } },
+                        x: { ticks: { font: { size: 10.5 } } }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+                    }
+                }
+            });
+        }
+
+        function renderGrafikDiagnosa(mapDiagnosa) {
+            dataDiagnosaTerakhir = mapDiagnosa || {};
+            const entries = Object.entries(dataDiagnosaTerakhir).sort((a, b) => b[1] - a[1]);
+            const top5 = entries.slice(0, 5);
+
+            const totalKasus = entries.reduce((sum, [, jml]) => sum + jml, 0);
+            const totalEl = document.getElementById('totalAngkaDiagnosa');
+            if (totalEl) totalEl.textContent = `${totalKasus} Kasus`;
+
+            const labels = top5.length ? top5.map(e => e[0]) : ['Belum ada data'];
+            const values = top5.length ? top5.map(e => e[1]) : [0];
+
+            renderRincianChips(
+                'rincianAngkaDiagnosa',
+                top5.length ? top5.map(([lbl, val]) => ({ label: lbl, value: val })) : [{ label: 'Top 5', value: 0 }],
+                'Kasus'
+            );
+
+            const canvasEl = document.getElementById('chartTopDiagnosa');
+            if (!canvasEl) return;
+            const ctx = canvasEl.getContext('2d');
+            if (chartDiagnosaInstance) chartDiagnosaInstance.destroy();
+
+            const selectEl = document.getElementById('modelGrafikDiagnosa');
+            const modelDipilih = selectEl ? selectEl.value : 'bar';
+
+            let chartType = modelDipilih;
+            let indexAxis = 'x';
+            if (modelDipilih === 'horizontalBar') {
+                chartType = 'bar';
+                indexAxis = 'y';
+            }
+
+            const isCircular = chartType === 'doughnut' || chartType === 'pie';
+            const palette = ['#6366f1', '#14b8a6', '#f59e0b', '#ec4899', '#3b82f6'];
+
+            chartDiagnosaInstance = new Chart(ctx, {
+                type: chartType,
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Jumlah Kasus',
+                        data: values,
+                        backgroundColor: isCircular ? palette : '#6366f1',
+                        borderColor: isCircular ? '#ffffff' : '#4f46e5',
+                        borderWidth: 1.5,
+                        borderRadius: chartType === 'bar' ? 4 : 0,
+                        tension: 0.3,
+                        fill: false
+                    }]
+                },
+                options: {
+                    indexAxis: indexAxis,
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    scales: isCircular ? {} : {
+                        x: {
+                            beginAtZero: indexAxis === 'y',
+                            ticks: {
+                                stepSize: indexAxis === 'y' ? 1 : undefined,
+                                font: { size: 10.5 }
+                            }
+                        },
+                        y: {
+                            beginAtZero: indexAxis === 'x',
+                            ticks: {
+                                stepSize: indexAxis === 'x' ? 1 : undefined,
+                                font: { size: 10.5 }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: isCircular,
+                            position: 'bottom',
+                            labels: { boxWidth: 12, font: { size: 11 } }
+                        }
+                    }
+                }
+            });
         }
 
         function updateDataBulan() {
             const mode = document.getElementById('filterMode').value;
-            const tahunSelect = document.getElementById('filterTahun');
-            const tahunVal = parseInt(tahunSelect.value) || 2026;
-            let teksPeriode = '';
-            let awalFilter, akhirFilter;
+            const bulanVal = parseInt(document.getElementById('filterBulan').value);
+            const tahunVal = parseInt(document.getElementById('filterTahun').value);
+            const triwulanVal = parseInt(document.getElementById('filterTriwulan').value);
+            const tglAwalVal = document.getElementById('filterTglAwal').value;
+            const tglAkhirVal = document.getElementById('filterTglAkhir').value;
+
+            const namaBulanList = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+            let labelPeriodeTeks = '';
+            let jumlahHariPeriode = 30;
+            let startDateObj = null;
+            let endDateObj = null;
 
             if (mode === 'bulan') {
-                const bulanSelect = document.getElementById('filterBulan');
-                const bulanVal = parseInt(bulanSelect.value);
-
-                teksPeriode = bulanSelect.options[bulanSelect.selectedIndex].text + ' ' + tahunVal;
-                awalFilter = new Date(tahunVal, bulanVal - 1, 1);
-                akhirFilter = new Date(tahunVal, bulanVal, 0);
-
-                inisialisasiTabelMutuHarian();
+                labelPeriodeTeks = `${namaBulanList[bulanVal - 1]} ${tahunVal}`;
+                jumlahHariPeriode = new Date(tahunVal, bulanVal, 0).getDate();
+                startDateObj = new Date(tahunVal, bulanVal - 1, 1);
+                endDateObj = new Date(tahunVal, bulanVal, 0, 23, 59, 59);
             } else if (mode === 'triwulan') {
-                const twSelect = document.getElementById('filterTriwulan');
-                const twVal = parseInt(twSelect.value) || 1;
-                const bulanAwalIdx = (twVal - 1) * 3;
-                const bulanAkhirIdx = bulanAwalIdx + 2;
-                const romawi = ['I', 'II', 'III', 'IV'][twVal - 1] || twVal;
-
-                teksPeriode = `Triwulan ${romawi} ${tahunVal}`;
-                awalFilter = new Date(tahunVal, bulanAwalIdx, 1);
-                akhirFilter = new Date(tahunVal, bulanAkhirIdx + 1, 0);
-
-                inisialisasiTabelMutuHarian();
+                const startMonthIdx = (triwulanVal - 1) * 3;
+                labelPeriodeTeks = `Triwulan ${triwulanVal} (${namaBulanList[startMonthIdx]} - ${namaBulanList[startMonthIdx + 2]}) ${tahunVal}`;
+                startDateObj = new Date(tahunVal, startMonthIdx, 1);
+                endDateObj = new Date(tahunVal, startMonthIdx + 3, 0, 23, 59, 59);
+                jumlahHariPeriode = Math.round((endDateObj - startDateObj) / (1000 * 3600 * 24)) + 1;
             } else {
-                const tglAwalVal = document.getElementById('filterTglAwal').value;
-                const tglAkhirVal = document.getElementById('filterTglAkhir').value;
-                if (!tglAwalVal || !tglAkhirVal) return;
-
-                const pAwal = tglAwalVal.split('-');
-                const pAkhir = tglAkhirVal.split('-');
-
-                awalFilter = new Date(pAwal[0], pAwal[1] - 1, pAwal[2]);
-                akhirFilter = new Date(pAkhir[0], pAkhir[1] - 1, pAkhir[2]);
-                teksPeriode = `${pAwal[2]}/${pAwal[1]}/${pAwal[0]} - ${pAkhir[2]}/${pAkhir[1]}/${pAkhir[0]}`;
+                if (tglAwalVal && tglAkhirVal) {
+                    const pAwal = tglAwalVal.split('-');
+                    const pAkhir = tglAkhirVal.split('-');
+                    startDateObj = new Date(pAwal[0], pAwal[1] - 1, pAwal[2]);
+                    endDateObj = new Date(pAkhir[0], pAkhir[1] - 1, pAkhir[2], 23, 59, 59);
+                    jumlahHariPeriode = Math.max(1, Math.round((endDateObj - startDateObj) / (1000 * 3600 * 24)) + 1);
+                    labelPeriodeTeks = `${pAwal[2]}/${pAwal[1]}/${pAwal[0]} s/d ${pAkhir[2]}/${pAkhir[1]}/${pAkhir[0]}`;
+                } else {
+                    labelPeriodeTeks = `${namaBulanList[bulanVal - 1]} ${tahunVal}`;
+                }
             }
 
-            document.getElementById('lblPeriode1').textContent = teksPeriode;
-            document.getElementById('lblPeriode2').textContent = teksPeriode;
-            document.getElementById('lblPeriodeTabel').textContent = teksPeriode;
-            document.getElementById('lblPeriodeMutu').textContent = teksPeriode;
-            document.querySelectorAll('.lblPeriodeAkhir').forEach(el => {
-                el.textContent = teksPeriode;
-            });
-            if (document.getElementById('lblPeriodeKesimpulanMutu')) {
-                document.getElementById('lblPeriodeKesimpulanMutu').textContent = teksPeriode;
-            }
-            if (document.getElementById('lblPeriodeAnalytics')) {
-                document.getElementById('lblPeriodeAnalytics').textContent = teksPeriode;
-            }
-            if (document.getElementById('lblPeriodePetugas')) {
-                document.getElementById('lblPeriodePetugas').textContent = teksPeriode;
-            }
+            document.getElementById('lblPeriode1').textContent = labelPeriodeTeks;
+            document.getElementById('lblPeriode2').textContent = labelPeriodeTeks;
+            document.getElementById('lblPeriodePetugas').textContent = labelPeriodeTeks;
+            document.getElementById('lblPeriodeAnalytics').textContent = labelPeriodeTeks;
+            document.getElementById('lblPeriodeTabel').textContent = labelPeriodeTeks;
+            document.getElementById('lblPeriodeMutu').textContent = labelPeriodeTeks;
+
+            let totalPasien = 0;
+            let masihRawat = 0;
+            let pulangIzinDokter = 0;
+            let pulangPaksa = 0;
+            let meninggalDunia = 0;
+            let rujukMandiri = 0;
+            let rujukAntarRS = 0;
+            let pindahAnggrek = 0;
+            let pindahBougenville = 0;
+            let pindahCempaka = 0;
+            let pindahDahlia = 0;
+            let pindahKebidanan = 0;
+            let pindahPerina = 0;
+            let pindahICU = 0;
+
+            let bpjs = 0;
+            let umum = 0;
+            let jpkm = 0;
+            let lain = 0;
+            let mapDiagnosa = {};
+            let mapDPJP = {};
+
+            let totalHariPerawatan = 0;
+            let totalPasienKeluar = 0;
+            let totalLamaRawatPasienKeluar = 0;
 
             const rows = document.querySelectorAll('#tabelPasienBody tr');
-            
-            let total = 0, masihRawat = 0, izinDokter = 0, pulangPaksa = 0, meninggal = 0, rujukMandiri = 0, rujukAntarRS = 0;
-            let pindahAnggrek = 0, pindahBougenville = 0, pindahCempaka = 0, pindahDahlia = 0, pindahKebidanan = 0, pindahPerina = 0, pindahICU = 0;
-            let bayarBPJS = 0, bayarUmum = 0, bayarJPKM = 0, bayarLain = 0;
-            const petaDiagnosa = {};
-            const petaDPJP = {};
-            let totalHariPerawatan = 0, totalPasienKeluar = 0;
-
             rows.forEach(row => {
                 const tglMasukTxt = row.cells[5].textContent.trim();
-                const tglKeluarTxt = row.cells[9].textContent.trim();
-                if (!tglMasukTxt || tglMasukTxt === '-') return;
+                const statusBayarTxt = row.cells[6].textContent.trim();
+                const dokterLengkap = row.getAttribute('data-dokter') || row.cells[8].textContent.trim();
+                const statusKeluarTxt = row.cells[10].textContent.trim();
+                const lamaRawatTxt = row.cells[11].textContent.trim();
+                const diagnosaTxt = row.cells[12].textContent.trim();
 
-                const pMasuk = tglMasukTxt.split('/');
-                const tglMasukDate = new Date(pMasuk[2], pMasuk[1] - 1, pMasuk[0]);
-
-                let tglKeluarDate = null;
-                if (tglKeluarTxt && tglKeluarTxt !== '-') {
-                    const pKeluar = tglKeluarTxt.split('/');
-                    tglKeluarDate = new Date(pKeluar[2], pKeluar[1] - 1, pKeluar[0]);
+                let cocokPeriode = false;
+                if (tglMasukTxt && tglMasukTxt !== '-') {
+                    const parts = tglMasukTxt.split('/');
+                    if (parts.length === 3) {
+                        const rowDateObj = new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
+                        if (startDateObj && endDateObj) {
+                            cocokPeriode = (rowDateObj >= startDateObj && rowDateObj <= endDateObj);
+                        }
+                    }
                 }
 
-                if (tglMasukDate <= akhirFilter && (tglKeluarDate === null || tglKeluarDate >= awalFilter)) {
-                    row.setAttribute('data-inperiode', 'true');
-                    total++;
+                row.setAttribute('data-inperiode', cocokPeriode ? 'true' : 'false');
 
-                    const stBayar = row.cells[6].textContent.trim();
-                    if (stBayar === 'BPJS') bayarBPJS++;
-                    else if (stBayar === 'Umum') bayarUmum++;
-                    else if (stBayar === 'JPKM') bayarJPKM++;
-                    else if (stBayar.includes('Asuransi')) bayarLain++;
+                if (cocokPeriode) {
+                    totalPasien++;
 
-                    const diag = row.cells[12].textContent.trim();
-                    if (diag && diag !== '-') petaDiagnosa[diag] = (petaDiagnosa[diag] || 0) + 1;
+                    if (statusKeluarTxt === 'Masih di rawat' || statusKeluarTxt === '-') masihRawat++;
+                    else if (statusKeluarTxt === 'Pulang Izin Dokter') pulangIzinDokter++;
+                    else if (statusKeluarTxt === 'Pulang Paksa') pulangPaksa++;
+                    else if (statusKeluarTxt === 'Meninggal Dunia') meninggalDunia++;
+                    else if (statusKeluarTxt === 'Rujuk Mandiri') rujukMandiri++;
+                    else if (statusKeluarTxt === 'Rujuk Antar Rumah Sakit') rujukAntarRS++;
+                    else if (statusKeluarTxt === 'Pindah Ke Anggrek') pindahAnggrek++;
+                    else if (statusKeluarTxt === 'Pindah Ke Bougenville') pindahBougenville++;
+                    else if (statusKeluarTxt === 'Pindah Ke Cempaka') pindahCempaka++;
+                    else if (statusKeluarTxt === 'Pindah Ke Dahlia') pindahDahlia++;
+                    else if (statusKeluarTxt === 'Pindah Ke Kebidanan') pindahKebidanan++;
+                    else if (statusKeluarTxt === 'Pindah Ke Perina') pindahPerina++;
+                    else if (statusKeluarTxt === 'Pindah Ke ICU') pindahICU++;
 
-                    const namaDPJP = (row.getAttribute('data-dokter') || row.cells[8].textContent).trim();
-                    if (namaDPJP && namaDPJP !== '-') {
-                        petaDPJP[namaDPJP] = (petaDPJP[namaDPJP] || 0) + 1;
+                    if (statusBayarTxt === 'BPJS') bpjs++;
+                    else if (statusBayarTxt === 'Umum') umum++;
+                    else if (statusBayarTxt === 'JPKM') jpkm++;
+                    else lain++;
+
+                    if (diagnosaTxt && diagnosaTxt !== '-') {
+                        mapDiagnosa[diagnosaTxt] = (mapDiagnosa[diagnosaTxt] || 0) + 1;
                     }
 
-                    const statusKeluarTxt = row.cells[10].textContent.trim();
-                    const rawLama = row.cells[11].textContent.trim().replace(/\D/g, '');
-                    totalHariPerawatan += parseInt(rawLama) || 0;
+                    if (dokterLengkap && dokterLengkap !== '-') {
+                        mapDPJP[dokterLengkap] = (mapDPJP[dokterLengkap] || 0) + 1;
+                    }
 
-                    if (statusKeluarTxt === 'Masih di rawat' || statusKeluarTxt === '-') {
-                        masihRawat++;
-                    } else {
+                    const lamaAngka = parseInt(lamaRawatTxt) || 0;
+                    totalHariPerawatan += lamaAngka;
+
+                    if (statusKeluarTxt !== 'Masih di rawat' && statusKeluarTxt !== '-') {
                         totalPasienKeluar++;
-                        if (statusKeluarTxt === 'Pulang Izin Dokter') izinDokter++;
-                        else if (statusKeluarTxt === 'Pulang Paksa') pulangPaksa++;
-                        else if (statusKeluarTxt === 'Meninggal Dunia') meninggal++;
-                        else if (statusKeluarTxt === 'Rujuk Mandiri') rujukMandiri++;
-                        else if (statusKeluarTxt === 'Rujuk Antar Rumah Sakit') rujukAntarRS++;
-                        else if (statusKeluarTxt === 'Pindah Ke Anggrek') pindahAnggrek++;
-                        else if (statusKeluarTxt === 'Pindah Ke Bougenville') pindahBougenville++;
-                        else if (statusKeluarTxt === 'Pindah Ke Cempaka') pindahCempaka++;
-                        else if (statusKeluarTxt === 'Pindah Ke Dahlia') pindahDahlia++;
-                        else if (statusKeluarTxt === 'Pindah Ke Kebidanan') pindahKebidanan++;
-                        else if (statusKeluarTxt === 'Pindah Ke Perina') pindahPerina++;
-                        else if (statusKeluarTxt === 'Pindah Ke ICU') pindahICU++;
+                        totalLamaRawatPasienKeluar += lamaAngka;
                     }
-                } else {
-                    row.setAttribute('data-inperiode', 'false');
-                    row.style.display = 'none';
                 }
             });
 
-            dataBayarTerakhir = { bpjs: bayarBPJS, umum: bayarUmum, jpkm: bayarJPKM, lain: bayarLain };
-            dataDiagnosaTerakhir = petaDiagnosa;
-
             terapkanFilterCepatTabel();
-            renderRekapPetugas(petaDPJP, 'rekapPerDPJP');
-            refreshVisualBayar();
-            refreshVisualDiagnosa();
-            renderChartTrenBulanan1Tahun();
 
-            document.getElementById('valTotal').textContent = total + ' Pasien';
+            const kapasitasHari = KAPASITAS_TT * jumlahHariPeriode;
+            const bor = kapasitasHari > 0 ? ((totalHariPerawatan / kapasitasHari) * 100).toFixed(2) : 0;
+            const alos = totalPasienKeluar > 0 ? (totalLamaRawatPasienKeluar / totalPasienKeluar).toFixed(2) : 0;
+            const toi = totalPasienKeluar > 0 ? (((kapasitasHari - totalHariPerawatan) / totalPasienKeluar)).toFixed(2) : 0;
+
+            document.getElementById('valBOR').textContent = bor + ' %';
+            document.getElementById('valALOS').textContent = alos + ' Hari';
+            document.getElementById('valTOI').textContent = toi + ' Hari';
+
+            perbaruiIndikatorAmbangBatas(parseFloat(bor) || 0, parseFloat(alos) || 0, parseFloat(toi) || 0);
+
+            document.getElementById('rumusBOR').innerHTML = `Rumus: <code>(Hari Perawatan ÷ (TT × Hari)) × 100%</code><br>Komponen: ${totalHariPerawatan} ÷ (${KAPASITAS_TT} × ${jumlahHariPeriode}) = ${totalHariPerawatan} hari perawatan`;
+            document.getElementById('rumusALOS').innerHTML = `Rumus: <code>Total Lama Rawat ÷ Pasien Keluar</code><br>Komponen: ${totalLamaRawatPasienKeluar} hari ÷ ${totalPasienKeluar} pasien keluar`;
+            document.getElementById('rumusTOI').innerHTML = `Rumus: <code>((TT × Hari) - Hari Perawatan) ÷ Pasien Keluar</code><br>Komponen: (${kapasitasHari} - ${totalHariPerawatan}) ÷ ${totalPasienKeluar} pasien keluar`;
+
+            document.getElementById('valTotal').textContent = totalPasien + ' Pasien';
             document.getElementById('valMasihRawat').textContent = masihRawat + ' Pasien';
-            document.getElementById('valIzinDokter').textContent = izinDokter + ' Pasien';
+            document.getElementById('valIzinDokter').textContent = pulangIzinDokter + ' Pasien';
             document.getElementById('valPulangPaksa').textContent = pulangPaksa + ' Pasien';
-            document.getElementById('valMeninggal').textContent = meninggal + ' Pasien';
+            document.getElementById('valMeninggal').textContent = meninggalDunia + ' Pasien';
             document.getElementById('valRujukMandiri').textContent = rujukMandiri + ' Pasien';
             document.getElementById('valRujukAntarRS').textContent = rujukAntarRS + ' Pasien';
             document.getElementById('valPindahAnggrek').textContent = pindahAnggrek + ' Pasien';
@@ -5391,225 +6043,103 @@
             document.getElementById('valPindahPerina').textContent = pindahPerina + ' Pasien';
             document.getElementById('valPindahICU').textContent = pindahICU + ' Pasien';
 
-            const selisihHari = Math.max(1, Math.round((akhirFilter - awalFilter) / (1000 * 60 * 60 * 24)) + 1);
-            const kapasitasPeriode = KAPASITAS_TT * selisihHari;
-            
-            const borNum = parseFloat(((totalHariPerawatan / kapasitasPeriode) * 100).toFixed(2));
-            const alosNum = totalPasienKeluar > 0 ? parseFloat((totalHariPerawatan / totalPasienKeluar).toFixed(1)) : 0;
-            const toiNum = totalPasienKeluar > 0 ? parseFloat(((kapasitasPeriode - totalHariPerawatan) / totalPasienKeluar).toFixed(1)) : 0;
-
-            document.getElementById('valBOR').textContent = borNum.toFixed(2) + ' %';
-            document.getElementById('valALOS').textContent = alosNum + ' Hari';
-            document.getElementById('valTOI').textContent = toiNum + ' Hari';
-
-            perbaruiIndikatorAmbangBatas(borNum, alosNum, toiNum);
-
-            document.getElementById('rumusBOR').innerHTML = `
-                Rumus: <code>(Hari Perawatan ÷ (TT × Hari)) × 100%</code><br>
-                Komponen: ${totalHariPerawatan} ÷ (${KAPASITAS_TT} × ${selisihHari} = ${kapasitasPeriode})
-            `;
-            document.getElementById('rumusALOS').innerHTML = `
-                Rumus: <code>Total Lama Rawat ÷ Pasien Keluar</code><br>
-                Komponen: ${totalHariPerawatan} hari ÷ ${totalPasienKeluar} pasien keluar
-            `;
-            document.getElementById('rumusTOI').innerHTML = `
-                Rumus: <code>((TT × Hari) - Hari Perawatan) ÷ Pasien Keluar</code><br>
-                Komponen: (${kapasitasPeriode} - ${totalHariPerawatan}) ÷ ${totalPasienKeluar} pasien keluar
-            `;
-        }
-
-        function refreshVisualBayar() {
-            const { bpjs, umum, jpkm, lain } = dataBayarTerakhir;
-            const totalBayar = bpjs + umum + jpkm + lain;
-            const pilihan = document.getElementById('modelGrafikBayar') ? document.getElementById('modelGrafikBayar').value : 'doughnut';
-
-            document.getElementById('totalAngkaBayar').textContent = `${totalBayar} Pasien`;
-
-            const rincianItems = [
-                { label: 'BPJS', val: bpjs },
-                { label: 'Umum', val: umum },
-                { label: 'JPKM', val: jpkm },
-                { label: 'Asuransi Lain', val: lain }
-            ];
-
-            document.getElementById('rincianAngkaBayar').innerHTML = rincianItems.map(item => `
-                <div class="analytics-num-chip">
-                    <span>${item.label}:</span>
-                    <strong>${item.val}</strong>
-                </div>
-            `).join('');
-
-            const ctx = document.getElementById('chartStatusBayar').getContext('2d');
-            if (chartBayarInstance) chartBayarInstance.destroy();
-
-            const labels = ['BPJS', 'Umum', 'JPKM', 'Asuransi Lain'];
-            const values = [bpjs, umum, jpkm, lain];
-            const colors = ['#0d9488', '#3b82f6', '#f59e0b', '#8b5cf6'];
-
-            const isCircular = pilihan === 'doughnut' || pilihan === 'pie';
-            const chartConfig = {
-                type: pilihan,
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: 'Jumlah Pasien',
-                        data: values,
-                        backgroundColor: isCircular ? colors : (pilihan === 'bar' ? colors : 'rgba(13, 148, 136, 0.18)'),
-                        borderColor: isCircular ? '#ffffff' : (pilihan === 'line' ? '#0d9488' : colors),
-                        borderWidth: isCircular ? 2 : 2.5,
-                        borderRadius: pilihan === 'bar' ? 6 : 0,
-                        fill: pilihan === 'line',
-                        tension: 0.35
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: isCircular, position: 'bottom' }
-                    },
-                    scales: isCircular ? {} : {
-                        y: { beginAtZero: true, ticks: { stepSize: 1 } }
-                    }
+            const dpjpContainer = document.getElementById('rekapPerDPJP');
+            const dpjpEntries = Object.entries(mapDPJP).sort((a, b) => b[1] - a[1]);
+            if (dpjpContainer) {
+                if (dpjpEntries.length === 0) {
+                    dpjpContainer.innerHTML = `<div class="rekap-list-item"><span>Belum ada data pada periode ini</span><span class="rekap-list-count">0</span></div>`;
+                } else {
+                    dpjpContainer.innerHTML = dpjpEntries.map(([dok, jml]) =>
+                        `<div class="rekap-list-item"><span>${dok}</span><span class="rekap-list-count">${jml} Pasien</span></div>`
+                    ).join('');
                 }
-            };
-
-            chartBayarInstance = new Chart(ctx, chartConfig);
-        }
-
-        function refreshVisualDiagnosa() {
-            const sorted = Object.keys(dataDiagnosaTerakhir)
-                .map(k => ({ nama: k, jumlah: dataDiagnosaTerakhir[k] }))
-                .sort((a, b) => b.jumlah - a.jumlah)
-                .slice(0, 5);
-
-            const totalKasusTop5 = sorted.reduce((acc, item) => acc + item.jumlah, 0);
-            const pilihan = document.getElementById('modelGrafikDiagnosa') ? document.getElementById('modelGrafikDiagnosa').value : 'bar';
-
-            document.getElementById('totalAngkaDiagnosa').textContent = `${totalKasusTop5} Kasus (Top 5)`;
-
-            if (sorted.length === 0) {
-                document.getElementById('rincianAngkaDiagnosa').innerHTML = `
-                    <div class="analytics-num-chip"><span>Belum ada diagnosa pada periode ini</span><strong>0</strong></div>
-                `;
-            } else {
-                document.getElementById('rincianAngkaDiagnosa').innerHTML = sorted.map((item, idx) => `
-                    <div class="analytics-num-chip">
-                        <span>${idx + 1}. ${item.nama}:</span>
-                        <strong>${item.jumlah}</strong>
-                    </div>
-                `).join('');
             }
 
-            const ctx = document.getElementById('chartTopDiagnosa').getContext('2d');
-            if (chartDiagnosaInstance) chartDiagnosaInstance.destroy();
+            renderGrafikBayar(bpjs, umum, jpkm, lain);
+            renderGrafikDiagnosa(mapDiagnosa);
 
-            const labels = sorted.length > 0 ? sorted.map(i => i.nama) : ['Tidak Ada Data'];
-            const values = sorted.length > 0 ? sorted.map(i => i.jumlah) : [0];
-            const palette = ['#6366f1', '#3b82f6', '#0d9488', '#f59e0b', '#ec4899'];
-
-            let chartType = pilihan;
-            let indexAxis = 'x';
-            let isCircular = false;
-
-            if (pilihan === 'horizontalBar') {
-                chartType = 'bar';
-                indexAxis = 'y';
-            } else if (pilihan === 'doughnut') {
-                isCircular = true;
-            }
-
-            chartDiagnosaInstance = new Chart(ctx, {
-                type: chartType,
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: 'Jumlah Pasien',
-                        data: values,
-                        backgroundColor: isCircular ? palette : (chartType === 'bar' ? '#6366f1' : 'rgba(99, 102, 241, 0.18)'),
-                        borderColor: isCircular ? '#ffffff' : '#6366f1',
-                        borderWidth: isCircular ? 2 : 2.5,
-                        borderRadius: chartType === 'bar' ? 6 : 0,
-                        fill: chartType === 'line',
-                        tension: 0.35
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    indexAxis: isCircular ? 'x' : indexAxis,
-                    plugins: {
-                        legend: { display: isCircular, position: 'bottom' }
-                    },
-                    scales: isCircular ? {} : (indexAxis === 'y'
-                        ? { x: { beginAtZero: true, ticks: { stepSize: 1 } } }
-                        : { y: { beginAtZero: true, ticks: { stepSize: 1 } } })
-                }
-            });
-        }
-
-        function renderChartTrenBulanan1Tahun() {
-            const ctx = document.getElementById('chartTrenBulanan').getContext('2d');
-            const namaBulanList = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'];
-            
-            const tahunPilih = parseInt(document.getElementById('filterTahun').value) || 2026;
-            let labelsBulan = [];
-            let dataBorHistoris = [];
-            let dataAlosHistoris = [];
-
-            const rows = document.querySelectorAll('#tabelPasienBody tr');
+            let arrBorTren = [];
+            let arrAlosTren = [];
+            let arrToiTren = [];
 
             for (let b = 0; b < 12; b++) {
-                labelsBulan.push(`${namaBulanList[b]} ${tahunPilih}`);
-
-                let awalBulan = new Date(tahunPilih, b, 1);
-                let akhirBulan = new Date(tahunPilih, b + 1, 0);
-                let jmlHariBulan = akhirBulan.getDate();
-                let kapasitasBulan = KAPASITAS_TT * jmlHariBulan;
-
-                let hPerawatanBulan = 0;
-                let pKeluarBulan = 0;
+                const daysInB = new Date(tahunVal, b + 1, 0).getDate();
+                let hpB = 0;
+                let pkB = 0;
+                let lrB = 0;
 
                 rows.forEach(row => {
-                    const tglMasukTxt = row.cells[5].textContent.trim();
-                    const tglKeluarTxt = row.cells[9].textContent.trim();
-                    if (!tglMasukTxt || tglMasukTxt === '-') return;
+                    const tglM = row.cells[5].textContent.trim();
+                    const stK = row.cells[10].textContent.trim();
+                    const lr = parseInt(row.cells[11].textContent) || 0;
 
-                    const pMasuk = tglMasukTxt.split('/');
-                    let tMasuk = new Date(pMasuk[2], pMasuk[1] - 1, pMasuk[0]);
-
-                    let tKeluar = null;
-                    if (tglKeluarTxt && tglKeluarTxt !== '-') {
-                        const pKel = tglKeluarTxt.split('/');
-                        tKeluar = new Date(pKel[2], pKel[1] - 1, pKel[0]);
-                    }
-
-                    if (tMasuk <= akhirBulan && (tKeluar === null || tKeluar >= awalBulan)) {
-                        const rawLama = row.cells[11].textContent.trim().replace(/\D/g, '');
-                        hPerawatanBulan += parseInt(rawLama) || 0;
-                        if (tKeluar !== null && tKeluar >= awalBulan && tKeluar <= akhirBulan) {
-                            pKeluarBulan++;
+                    if (tglM && tglM !== '-') {
+                        const p = tglM.split('/');
+                        if (p.length === 3) {
+                            const rB = parseInt(p[1]) - 1;
+                            const rY = parseInt(p[2]);
+                            if (rB === b && rY === tahunVal) {
+                                hpB += lr;
+                                if (stK !== 'Masih di rawat' && stK !== '-') {
+                                    pkB++;
+                                    lrB += lr;
+                                }
+                            }
                         }
                     }
                 });
 
-                dataBorHistoris.push(parseFloat(((hPerawatanBulan / kapasitasBulan) * 100).toFixed(1)));
-                dataAlosHistoris.push(pKeluarBulan > 0 ? parseFloat((hPerawatanBulan / pKeluarBulan).toFixed(1)) : 0);
+                const kapB = KAPASITAS_TT * daysInB;
+                arrBorTren.push(kapB > 0 ? parseFloat(((hpB / kapB) * 100).toFixed(2)) : 0);
+                arrAlosTren.push(pkB > 0 ? parseFloat((lrB / pkB).toFixed(2)) : 0);
+                arrToiTren.push(pkB > 0 ? parseFloat((((kapB - hpB) / pkB)).toFixed(2)) : 0);
             }
 
+            const ctxTren = document.getElementById('chartTrenBulanan').getContext('2d');
             if (chartTrenInstance) chartTrenInstance.destroy();
-
-            chartTrenInstance = new Chart(ctx, {
+            chartTrenInstance = new Chart(ctxTren, {
                 type: 'line',
                 data: {
-                    labels: labelsBulan,
+                    labels: namaBulanList,
                     datasets: [
-                        { label: 'BOR (%)', data: dataBorHistoris, borderColor: '#3b82f6', backgroundColor: 'rgba(59, 130, 246, 0.1)', fill: true, tension: 0.35, borderWidth: 3 },
-                        { label: 'ALOS (Hari)', data: dataAlosHistoris, borderColor: '#8b5cf6', backgroundColor: 'rgba(139, 92, 246, 0.1)', fill: true, tension: 0.35, borderWidth: 3 }
+                        {
+                            label: 'BOR (%)',
+                            data: arrBorTren,
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            tension: 0.3,
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'ALOS (Hari)',
+                            data: arrAlosTren,
+                            borderColor: '#8b5cf6',
+                            backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                            tension: 0.3,
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'TOI (Hari)',
+                            data: arrToiTren,
+                            borderColor: '#f59e0b',
+                            backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                            tension: 0.3,
+                            borderWidth: 2
+                        }
                     ]
                 },
-                options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true } }, plugins: { legend: { position: 'bottom' } } }
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    scales: { y: { beginAtZero: true } },
+                    plugins: { legend: { position: 'bottom' } }
+                }
             });
+
+            if (document.getElementById('pageMutu').classList.contains('active')) {
+                inisialisasiTabelMutuHarian();
+            }
         }
     </script>
 </body>
