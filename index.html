@@ -2888,9 +2888,10 @@
                     <div id="subAkhirRaw" class="mutu-subpage">
                         <div class="card">
                             <div class="card-header">
-                                <h3>🧾 RAW Data Harian (<span class="lblPeriodeAkhir">November 2026</span>)</h3>
+                                <h3>🧾 RAW Data Kejadian Pulang Paksa (<span class="lblPeriodeAkhir">November 2026</span>)</h3>
                                 <div class="header-actions">
                                     <select id="filterIndikatorRawData" class="quick-filter-select" onchange="renderMutuAkhirSemua()">
+                                        <option value="U1" selected>U1 - Kejadian Pulang Paksa</option>
                                         <option value="ALL">Semua Indikator (N1 - P3)</option>
                                     </select>
                                     <button type="button" class="btn-backup" onclick="sinkronisasiMutuOtomatisDariPasien(true); renderMutuAkhirSemua();">🔄 Refresh dari Data Mutu</button>
@@ -2900,13 +2901,18 @@
                                 <table class="table-agregasi">
                                     <thead>
                                         <tr>
-                                            <th width="42">No</th>
-                                            <th width="100">Tanggal</th>
-                                            <th width="65">Kode</th>
-                                            <th style="text-align: left;">Nama Indikator</th>
-                                            <th width="80">NUM</th>
-                                            <th width="80">DENUM</th>
-                                            <th width="90">Capaian (%)</th>
+                                            <th rowspan="2" width="110">Nama</th>
+                                            <th rowspan="2" width="100">No</th>
+                                            <th rowspan="2" width="105">Tgl</th>
+                                            <th colspan="2">Dependen variable</th>
+                                            <th colspan="3">Independent variable</th>
+                                        </tr>
+                                        <tr>
+                                            <th width="95">Pulang Paksa</th>
+                                            <th width="80">Tidak</th>
+                                            <th width="95">Jumlah pasien</th>
+                                            <th width="105">Ruangan</th>
+                                            <th style="text-align: left;">Dokter</th>
                                         </tr>
                                     </thead>
                                     <tbody id="tbodyRawDataMutuAkhir"></tbody>
@@ -3271,13 +3277,19 @@
             const selRaw = document.getElementById('filterIndikatorRawData');
             const selRun = document.getElementById('pilihIndikatorRunChart');
 
-            if (selRaw && selRaw.options.length <= 1) {
+            if (selRaw) {
                 semuaIndikatorMutu.forEach(ind => {
-                    const opt = document.createElement('option');
-                    opt.value = ind.id;
-                    opt.textContent = `${ind.id} - ${ind.nama}`;
-                    selRaw.appendChild(opt);
+                    const sudahAda = Array.from(selRaw.options).some(o => o.value === ind.id);
+                    if (!sudahAda) {
+                        const opt = document.createElement('option');
+                        opt.value = ind.id;
+                        opt.textContent = `${ind.id} - ${ind.nama}`;
+                        selRaw.appendChild(opt);
+                    }
                 });
+                if (!selRaw.value) {
+                    selRaw.value = 'U1';
+                }
             }
 
             if (selRun && selRun.options.length === 0) {
@@ -3733,41 +3745,175 @@
             });
         }
 
+        function formatNamaInisialRaw(namaLengkap) {
+            if (!namaLengkap) return '-';
+            const bersih = String(namaLengkap).replace(/⚠️.*$/, '').trim();
+            const sapaanMatch = bersih.match(/^(An\.?|Tn\.?|Ny\.?|Nn\.?|By\.?|Sdr\.?)\s+/i);
+            let prefix = 'An.';
+            let sisaNama = bersih;
+
+            if (sapaanMatch) {
+                const rawPrefix = sapaanMatch[1].replace(/\.$/, '');
+                prefix = rawPrefix.charAt(0).toUpperCase() + rawPrefix.slice(1).toLowerCase() + '.';
+                sisaNama = bersih.slice(sapaanMatch[0].length).trim();
+            }
+
+            const hurufMatch = sisaNama.match(/[A-Za-z]/);
+            const inisial = hurufMatch ? hurufMatch[0].toUpperCase() + '.' : '-';
+            return `${prefix} ${inisial}`;
+        }
+
+        function parseTanggalDMY(tglStr) {
+            if (!tglStr || tglStr === '-') return null;
+            const parts = String(tglStr).trim().split('/');
+            if (parts.length !== 3) return null;
+            const d = new Date(parseInt(parts[2], 10), parseInt(parts[1], 10) - 1, parseInt(parts[0], 10));
+            return isNaN(d.getTime()) ? null : d;
+        }
+
         function renderRawDanAgregasiAkhir(semuaData) {
             const tbodyRaw = document.getElementById('tbodyRawDataMutuAkhir');
             const filterRawSel = document.getElementById('filterIndikatorRawData');
-            const kodeFilter = filterRawSel ? filterRawSel.value : 'ALL';
+            const kodeFilter = filterRawSel ? filterRawSel.value : 'U1';
 
             if (tbodyRaw) {
-                const rowsRaw = [];
-                semuaData.forEach(item => {
-                    if (kodeFilter !== 'ALL' && item.id !== kodeFilter) return;
-                    item.harian.forEach(h => {
-                        rowsRaw.push({
-                            tanggal: h.tanggal,
-                            kode: item.id,
-                            nama: item.nama,
-                            num: h.num,
-                            denum: h.denum,
-                            pct: h.pct
+                if (kodeFilter !== 'ALL' && kodeFilter !== 'U1') {
+                    const rowsRaw = [];
+                    semuaData.forEach(item => {
+                        if (item.id !== kodeFilter) return;
+                        item.harian.forEach(h => {
+                            rowsRaw.push({
+                                nama: item.id,
+                                no: item.nama,
+                                tgl: h.tanggal,
+                                pp: item.tipe === 'kejadian' ? h.num : '',
+                                tdk: item.tipe === 'kejadian' ? Math.max(0, h.denum - h.num) : h.num,
+                                jml: h.denum,
+                                ruangan: 'Edelweis',
+                                dokter: '-'
+                            });
                         });
                     });
-                });
 
-                if (rowsRaw.length === 0) {
-                    tbodyRaw.innerHTML = `<tr><td colspan="7">Tidak ada RAW data untuk filter ini</td></tr>`;
+                    if (rowsRaw.length === 0) {
+                        tbodyRaw.innerHTML = `<tr><td colspan="8">Tidak ada RAW data untuk indikator ini</td></tr>`;
+                    } else {
+                        const totPP = rowsRaw.reduce((s, r) => s + (parseFloat(r.pp) || 0), 0);
+                        const totTdk = rowsRaw.reduce((s, r) => s + (parseFloat(r.tdk) || 0), 0);
+                        const totJml = rowsRaw.reduce((s, r) => s + (parseFloat(r.jml) || 0), 0);
+                        tbodyRaw.innerHTML = rowsRaw.map(r => `
+                            <tr>
+                                <td><strong>${r.nama}</strong></td>
+                                <td class="nowrap">${r.no}</td>
+                                <td class="nowrap">${r.tgl}</td>
+                                <td>${r.pp === '' ? '' : r.pp}</td>
+                                <td>${r.tdk}</td>
+                                <td>${r.jml}</td>
+                                <td>${r.ruangan}</td>
+                                <td style="text-align: left;">${r.dokter}</td>
+                            </tr>
+                        `).join('') + `
+                            <tr style="font-weight: 800; background-color: #f8fafc;">
+                                <td colspan="3" style="text-align: right;">Total</td>
+                                <td>${totPP}</td>
+                                <td>${totTdk}</td>
+                                <td>${totJml}</td>
+                                <td colspan="2"></td>
+                            </tr>
+                        `;
+                    }
                 } else {
-                    tbodyRaw.innerHTML = rowsRaw.map((r, idx) => `
-                        <tr>
-                            <td>${idx + 1}</td>
-                            <td class="nowrap">${r.tanggal}</td>
-                            <td><strong>${r.kode}</strong></td>
-                            <td style="text-align: left;">${r.nama}</td>
-                            <td>${r.num}</td>
-                            <td>${r.denum}</td>
-                            <td style="font-weight: 700;">${r.pct}%</td>
-                        </tr>
-                    `).join('');
+                    const { bulanVal, tahunVal } = getPeriodeMutuAktif();
+                    const jmlHari = new Date(tahunVal, bulanVal, 0).getDate();
+
+                    const listPasien = [];
+                    document.querySelectorAll('#tabelPasienBody tr').forEach(row => {
+                        listPasien.push({
+                            nama: row.cells[1] ? row.cells[1].textContent.replace(/⚠️.*$/, '').trim() : '-',
+                            rm: row.cells[2] ? row.cells[2].textContent.trim() : '-',
+                            tglMasuk: row.cells[5] ? row.cells[5].textContent.trim() : '-',
+                            dokter: row.getAttribute('data-dokter') || (row.cells[8] ? row.cells[8].textContent.trim() : '-'),
+                            tglKeluar: row.cells[9] ? row.cells[9].textContent.trim() : '-',
+                            statusKeluar: row.cells[10] ? row.cells[10].textContent.trim() : '-'
+                        });
+                    });
+
+                    const rowsRaw = [];
+                    let totalPulangPaksa = 0;
+                    let totalTidak = 0;
+                    let totalJumlahPasien = 0;
+
+                    for (let d = 1; d <= jmlHari; d++) {
+                        const tglTarget = new Date(tahunVal, bulanVal - 1, d);
+                        const tglStr = `${String(d).padStart(2, '0')}/${String(bulanVal).padStart(2, '0')}/${tahunVal}`;
+
+                        const pasienHariIni = listPasien.filter(p => {
+                            const tMasuk = parseTanggalDMY(p.tglMasuk);
+                            if (!tMasuk) return false;
+                            const tKeluar = parseTanggalDMY(p.tglKeluar);
+                            return tMasuk <= tglTarget && (tKeluar === null || tKeluar >= tglTarget);
+                        });
+
+                        const adaKejadianPulangPaksaHariIni = pasienHariIni.some(p => {
+                            const tKeluar = parseTanggalDMY(p.tglKeluar);
+                            return tKeluar !== null &&
+                                tKeluar.getTime() === tglTarget.getTime() &&
+                                String(p.statusKeluar).trim() === 'Pulang Paksa';
+                        });
+
+                        if (adaKejadianPulangPaksaHariIni) {
+                            pasienHariIni.forEach(p => {
+                                const tKeluar = parseTanggalDMY(p.tglKeluar);
+                                const isPulangPaksa = tKeluar !== null &&
+                                    tKeluar.getTime() === tglTarget.getTime() &&
+                                    String(p.statusKeluar).trim() === 'Pulang Paksa';
+
+                                const valPP = isPulangPaksa ? 1 : '';
+                                const valTdk = isPulangPaksa ? '' : 1;
+                                const valJml = 1;
+
+                                if (isPulangPaksa) totalPulangPaksa += 1;
+                                else totalTidak += 1;
+                                totalJumlahPasien += valJml;
+
+                                rowsRaw.push({
+                                    namaInisial: formatNamaInisialRaw(p.nama),
+                                    noRM: p.rm,
+                                    tgl: tglStr,
+                                    valPP,
+                                    valTdk,
+                                    valJml,
+                                    ruangan: 'Edelweis',
+                                    dokter: p.dokter || '-'
+                                });
+                            });
+                        }
+                    }
+
+                    if (rowsRaw.length === 0) {
+                        tbodyRaw.innerHTML = `<tr><td colspan="8">Tidak ada kejadian Pulang Paksa pada periode ${document.getElementById('lblPeriodeMutu').textContent}</td></tr>`;
+                    } else {
+                        tbodyRaw.innerHTML = rowsRaw.map(r => `
+                            <tr>
+                                <td style="font-weight: 600;">${r.namaInisial}</td>
+                                <td class="nowrap">${r.noRM}</td>
+                                <td class="nowrap">${r.tgl}</td>
+                                <td style="font-weight: ${r.valPP === 1 ? '700' : '400'};">${r.valPP}</td>
+                                <td>${r.valTdk}</td>
+                                <td>${r.valJml}</td>
+                                <td>Edelweis</td>
+                                <td style="text-align: left;">${r.dokter}</td>
+                            </tr>
+                        `).join('') + `
+                            <tr style="font-weight: 800; background-color: #f8fafc;">
+                                <td colspan="3" style="text-align: right;">Total</td>
+                                <td>${totalPulangPaksa}</td>
+                                <td>${totalTidak}</td>
+                                <td>${totalJumlahPasien}</td>
+                                <td colspan="2"></td>
+                            </tr>
+                        `;
+                    }
                 }
             }
 
