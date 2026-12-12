@@ -5747,16 +5747,28 @@
             document.getElementById('pStatusKeluar').value = tr.cells[10].textContent.trim();
             document.getElementById('pLamaRawat').value = parseInt(tr.cells[11].textContent) || 0;
             document.getElementById('pDiagnosa').value = tr.cells[12].textContent.trim();
-            document.getElementById('pPenanggungJawab').value = tr.cells[13].textContent.trim();
+            document.getElementById('pPenanggungJawab').value = tr.cells[13].textContent.trim() === '-' ? '' : tr.cells[13].textContent.trim();
 
             validasiStatusKeluarRealtime();
 
-            document.getElementById('formTitle').innerHTML = '✏️ Edit Data Pasien: ' + document.getElementById('pNama').value;
-            document.getElementById('btnSimpan').textContent = 'Simpan Perubahan Data';
-            document.getElementById('btnHapus').style.display = 'inline-block';
-            document.getElementById('btnBatal').style.display = 'inline-block';
+            document.getElementById('formTitle').textContent = '✏️ Edit / Hapus Data Pasien';
+            document.getElementById('btnSimpan').textContent = 'Perbarui Data Pasien';
+            document.getElementById('btnHapus').style.display = 'block';
+            document.getElementById('btnBatal').style.display = 'block';
 
-            document.getElementById('formPasien').scrollIntoView({ behavior: 'smooth' });
+            window.scrollTo({ top: 350, behavior: 'smooth' });
+        }
+
+        function hapusPasienDipilih() {
+            if (barisSedangDiedit) {
+                const namaPasien = formatTitleCase(barisSedangDiedit.cells[1].textContent.replace(/⚠️.*$/, '').trim());
+                if (confirm(`Apakah Anda yakin ingin menghapus data pasien ${namaPasien}?`)) {
+                    barisSedangDiedit.remove();
+                    simpanDataPasienKeFirebase();
+                    alert(`Data pasien ${namaPasien} berhasil dihapus!`);
+                    batalEdit();
+                }
+            }
         }
 
         function batalEdit() {
@@ -5765,104 +5777,96 @@
             document.getElementById('pUsia').value = '';
             document.getElementById('pLamaRawat').value = 0;
             validasiStatusKeluarRealtime();
-            document.getElementById('formTitle').innerHTML = '+ Input Data Pasien Baru (Ruang Edelweis)';
+            document.getElementById('formTitle').textContent = '+ Input Data Pasien Baru (Ruang Edelweis)';
             document.getElementById('btnSimpan').textContent = 'Simpan Data Pasien';
             document.getElementById('btnHapus').style.display = 'none';
             document.getElementById('btnBatal').style.display = 'none';
         }
 
-        function hapusPasienDipilih() {
-            if (!barisSedangDiedit) return;
-            const namaPasien = barisSedangDiedit.cells[1].textContent.replace(/⚠️.*$/, '').trim();
-            if (confirm(`Apakah Anda yakin ingin menghapus data pasien "${namaPasien}" dari database online?`)) {
-                barisSedangDiedit.remove();
-                batalEdit();
-                simpanDataPasienKeFirebase();
-                sinkronisasiMutuOtomatisDariPasien(true);
-            }
-        }
-
         function tambahPasien(event) {
             event.preventDefault();
 
-            const nama = formatTitleCase(document.getElementById('pNama').value.trim());
-            const rm = document.getElementById('pRM').value.trim();
-            const tglLahir = document.getElementById('pTglLahir').value.trim();
-            const usia = document.getElementById('pUsia').value.trim();
-            const tglMasukRaw = document.getElementById('pTglMasuk').value;
+            hitungLamaRawatOtomatis();
+
+            const nama = formatTitleCase(document.getElementById('pNama').value);
+            const rm = document.getElementById('pRM').value;
+            const tglLahir = document.getElementById('pTglLahir').value;
+            const usia = document.getElementById('pUsia').value;
+            const tglMasukInput = document.getElementById('pTglMasuk').value;
             const statusBayar = document.getElementById('pStatusBayar').value;
             const statusPasien = document.getElementById('pStatusPasien').value;
             const dokter = document.getElementById('pDokter').value;
-            const tglKeluarRaw = document.getElementById('pTglKeluar').value;
+            const tglKeluarInput = document.getElementById('pTglKeluar').value;
             const statusKeluar = document.getElementById('pStatusKeluar').value;
             const lamaRawat = document.getElementById('pLamaRawat').value;
-            const diagnosa = formatTitleCase(document.getElementById('pDiagnosa').value.trim());
-            const penanggungJawab = formatTitleCase(document.getElementById('pPenanggungJawab').value.trim());
+            const diagnosa = document.getElementById('pDiagnosa').value;
+            const penanggungJawab = document.getElementById('pPenanggungJawab').value || '-';
 
-            if (tglKeluarRaw) {
-                if (tglMasukRaw && tglKeluarRaw < tglMasukRaw) {
-                    alert('Tanggal Keluar tidak boleh lebih awal dari Tanggal Masuk!');
-                    return;
-                }
-                if (!statusKeluar || statusKeluar === 'Masih di rawat') {
-                    alert('Jika Tanggal Keluar sudah diisi, Status Keluar tidak boleh "Masih di rawat". Silakan pilih status keluar yang sesuai.');
-                    document.getElementById('pStatusKeluar').focus();
-                    return;
-                }
-            }
-
-            if (!statusKeluar) {
-                alert('Silakan pilih Status Keluar terlebih dahulu.');
+            if (tglMasukInput && tglKeluarInput && tglKeluarInput < tglMasukInput) {
+                alert('Tanggal Keluar tidak boleh lebih awal dari Tanggal Masuk!');
                 return;
             }
 
-            const tglMasuk = konversiKeDDMMYYYY(tglMasukRaw);
-            const tglKeluar = konversiKeDDMMYYYY(tglKeluarRaw);
+            if (tglKeluarInput && (!statusKeluar || statusKeluar === 'Masih di rawat')) {
+                alert('Jika Tanggal Keluar sudah diisi, Status Keluar tidak boleh "Masih di rawat". Silakan pilih status keluar yang sesuai.');
+                document.getElementById('pStatusKeluar').focus();
+                return;
+            }
+
+            const tglMasukFormatted = konversiKeDDMMYYYY(tglMasukInput);
+            const tglKeluarFormatted = konversiKeDDMMYYYY(tglKeluarInput);
 
             let badgeStatusKeluar = 'badge-info';
-            if (statusKeluar.includes('Pulang Izin Dokter')) badgeStatusKeluar = 'badge-success';
-            else if (statusKeluar.includes('Pulang Paksa')) badgeStatusKeluar = 'badge-warning';
-            else if (statusKeluar.includes('Meninggal')) badgeStatusKeluar = 'badge-danger';
+            if (statusKeluar === 'Pulang Izin Dokter') badgeStatusKeluar = 'badge-success';
+            else if (statusKeluar === 'Pulang Paksa') badgeStatusKeluar = 'badge-warning';
+            else if (statusKeluar === 'Meninggal Dunia') badgeStatusKeluar = 'badge-danger';
             else if (statusKeluar.includes('Rujuk')) badgeStatusKeluar = 'badge-warning';
             else if (statusKeluar.includes('Pindah Ke')) badgeStatusKeluar = 'badge-warning';
 
             const rawLamaAngka = parseInt(lamaRawat) || 0;
             let isLongStay = (statusKeluar === 'Masih di rawat' || statusKeluar === '-') && rawLamaAngka > 10;
 
-            let targetRow = barisSedangDiedit;
-            if (!targetRow) {
-                const tbody = document.getElementById('tabelPasienBody');
-                targetRow = document.createElement('tr');
-                targetRow.setAttribute('ondblclick', 'pilihPasienUntukEdit(this)');
-                tbody.appendChild(targetRow);
-            }
-
-            targetRow.classList.remove('row-long-stay');
-            if (isLongStay) targetRow.classList.add('row-long-stay');
-
-            targetRow.setAttribute('data-dokter', dokter);
-            targetRow.setAttribute('data-statuspasien', statusPasien);
-
-            targetRow.innerHTML = `
+            const rowHtml = `
                 <td></td>
                 <td><strong>${nama}</strong> ${isLongStay ? '⚠️<small>(Long-Stay)</small>' : ''}</td>
                 <td class="nowrap">${rm}</td>
                 <td class="nowrap">${tglLahir}</td>
                 <td class="nowrap">${usia}</td>
-                <td class="nowrap">${tglMasuk}</td>
+                <td class="nowrap">${tglMasukFormatted}</td>
                 <td>${statusBayar}</td>
                 <td><span class="badge badge-info">${singkatStatusPasien(statusPasien)}</span></td>
                 <td>${singkatDokter(dokter)}</td>
-                <td class="nowrap">${tglKeluar}</td>
+                <td class="nowrap">${tglKeluarFormatted}</td>
                 <td><span class="badge ${badgeStatusKeluar}">${statusKeluar}</span></td>
                 <td class="nowrap">${lamaRawat} Hari</td>
                 <td>${diagnosa}</td>
                 <td>${penanggungJawab}</td>
             `;
 
-            batalEdit();
+            if (barisSedangDiedit) {
+                barisSedangDiedit.innerHTML = rowHtml;
+                barisSedangDiedit.setAttribute('data-dokter', dokter);
+                barisSedangDiedit.setAttribute('data-statuspasien', statusPasien);
+                if (isLongStay) barisSedangDiedit.classList.add('row-long-stay');
+                else barisSedangDiedit.classList.remove('row-long-stay');
+
+                alert('Data pasien ' + nama + ' berhasil diperbarui!');
+                batalEdit();
+            } else {
+                const tbody = document.getElementById('tabelPasienBody');
+                const newRow = document.createElement('tr');
+                if (isLongStay) newRow.classList.add('row-long-stay');
+                newRow.setAttribute('ondblclick', 'pilihPasienUntukEdit(this)');
+                newRow.setAttribute('data-dokter', dokter);
+                newRow.setAttribute('data-statuspasien', statusPasien);
+                newRow.innerHTML = rowHtml;
+                tbody.appendChild(newRow);
+
+                alert('Data pasien ' + nama + ' berhasil ditambahkan!');
+                batalEdit();
+            }
+
             simpanDataPasienKeFirebase();
-            sinkronisasiMutuOtomatisDariPasien(true);
         }
 
         function refreshVisualBayar() {
@@ -5870,254 +5874,63 @@
         }
 
         function refreshVisualDiagnosa() {
-            renderGrafikTopDiagnosa(dataDiagnosaTerakhir);
+            renderGrafikDiagnosa(dataDiagnosaTerakhir);
         }
 
-        function updateDataBulan() {
-            const mode = document.getElementById('filterMode').value;
-            const bulanVal = parseInt(document.getElementById('filterBulan').value);
-            const tahunVal = parseInt(document.getElementById('filterTahun').value);
-            const triwulanVal = parseInt(document.getElementById('filterTriwulan').value);
-            const tglAwalVal = document.getElementById('filterTglAwal').value;
-            const tglAkhirVal = document.getElementById('filterTglAkhir').value;
-
-            const namaBulanList = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-            const namaBulan = namaBulanList[bulanVal - 1] || 'November';
-
-            let labelPeriode = '';
-            let startDate = null;
-            let endDate = null;
-            let jmlHariPeriode = 30;
-
-            if (mode === 'bulan') {
-                labelPeriode = `${namaBulan} ${tahunVal}`;
-                startDate = new Date(tahunVal, bulanVal - 1, 1, 0, 0, 0);
-                endDate = new Date(tahunVal, bulanVal, 0, 23, 59, 59);
-                jmlHariPeriode = new Date(tahunVal, bulanVal, 0).getDate();
-            } else if (mode === 'triwulan') {
-                const startMonth = (triwulanVal - 1) * 3;
-                const endMonth = startMonth + 2;
-                const labelTw = ['I (Jan - Mar)', 'II (Apr - Jun)', 'III (Jul - Sep)', 'IV (Okt - Des)'][triwulanVal - 1];
-                labelPeriode = `Triwulan ${labelTw} ${tahunVal}`;
-                startDate = new Date(tahunVal, startMonth, 1, 0, 0, 0);
-                endDate = new Date(tahunVal, endMonth + 1, 0, 23, 59, 59);
-                jmlHariPeriode = Math.max(1, Math.round((endDate - startDate) / (1000 * 3600 * 24)));
-            } else {
-                if (tglAwalVal && tglAkhirVal) {
-                    const pAwal = tglAwalVal.split('-');
-                    const pAkhir = tglAkhirVal.split('-');
-                    startDate = new Date(pAwal[0], pAwal[1] - 1, pAwal[2], 0, 0, 0);
-                    endDate = new Date(pAkhir[0], pAkhir[1] - 1, pAkhir[2], 23, 59, 59);
-                    labelPeriode = `${konversiKeDDMMYYYY(tglAwalVal)} s/d ${konversiKeDDMMYYYY(tglAkhirVal)}`;
-                    jmlHariPeriode = Math.max(1, Math.round((endDate - startDate) / (1000 * 3600 * 24)) + 1);
-                } else {
-                    labelPeriode = `${namaBulan} ${tahunVal}`;
-                    startDate = new Date(tahunVal, bulanVal - 1, 1, 0, 0, 0);
-                    endDate = new Date(tahunVal, bulanVal, 0, 23, 59, 59);
-                    jmlHariPeriode = new Date(tahunVal, bulanVal, 0).getDate();
-                }
-            }
-
-            document.getElementById('lblPeriode1').textContent = labelPeriode;
-            document.getElementById('lblPeriode2').textContent = labelPeriode;
-            document.getElementById('lblPeriodePetugas').textContent = labelPeriode;
-            document.getElementById('lblPeriodeAnalytics').textContent = labelPeriode;
-            document.getElementById('lblPeriodeTabel').textContent = labelPeriode;
-            document.getElementById('lblPeriodeMutu').textContent = labelPeriode;
-
-            const rows = document.querySelectorAll('#tabelPasienBody tr');
-
-            let totalPasien = 0;
-            let masihDirawat = 0;
-            let pulangIzin = 0;
-            let pulangPaksa = 0;
-            let meninggal = 0;
-            let rujukMandiri = 0;
-            let rujukAntarRS = 0;
-            let pindahAnggrek = 0;
-            let pindahBougenville = 0;
-            let pindahCempaka = 0;
-            let pindahDahlia = 0;
-            let pindahKebidanan = 0;
-            let pindahPerina = 0;
-            let pindahICU = 0;
-
-            let totalLamaRawat = 0;
-            let jumlahPasienKeluar = 0;
-
-            let countBPJS = 0;
-            let countUmum = 0;
-            let countJPKM = 0;
-            let countLain = 0;
-
-            let frekuensiDiagnosa = {};
-            let frekuensiDPJP = {};
-
-            rows.forEach(row => {
-                const tglMasukTxt = row.cells[5].textContent.trim();
-                const tglKeluarTxt = row.cells[9].textContent.trim();
-                const dokterLengkap = row.getAttribute('data-dokter') || row.cells[8].textContent.trim();
-                const statusKeluar = row.cells[10].textContent.trim();
-                const rawLamaAngka = parseInt(row.cells[11].textContent) || 0;
-                const bayar = row.cells[6].textContent.trim();
-                const diagnosa = formatTitleCase(row.cells[12].textContent.trim());
-
-                let inPeriode = false;
-                if (tglMasukTxt && tglMasukTxt !== '-') {
-                    const pMasuk = tglMasukTxt.split('/');
-                    if (pMasuk.length === 3) {
-                        const dMasuk = new Date(pMasuk[2], pMasuk[1] - 1, pMasuk[0]);
-                        let dKeluar = null;
-                        if (tglKeluarTxt && tglKeluarTxt !== '-') {
-                            const pKel = tglKeluarTxt.split('/');
-                            dKeluar = new Date(pKel[2], pKel[1] - 1, pKel[0]);
-                        }
-                        if (dMasuk <= endDate && (dKeluar === null || dKeluar >= startDate)) {
-                            inPeriode = true;
-                        }
-                    }
-                }
-
-                row.setAttribute('data-inperiode', inPeriode ? 'true' : 'false');
-
-                if (!inPeriode) return;
-
-                totalPasien++;
-                totalLamaRawat += rawLamaAngka;
-
-                if (statusKeluar === 'Masih di rawat' || statusKeluar === '-') {
-                    masihDirawat++;
-                } else {
-                    jumlahPasienKeluar++;
-                    if (statusKeluar === 'Pulang Izin Dokter') pulangIzin++;
-                    else if (statusKeluar === 'Pulang Paksa') pulangPaksa++;
-                    else if (statusKeluar === 'Meninggal Dunia') meninggal++;
-                    else if (statusKeluar === 'Rujuk Mandiri') rujukMandiri++;
-                    else if (statusKeluar === 'Rujuk Antar Rumah Sakit') rujukAntarRS++;
-                    else if (statusKeluar === 'Pindah Ke Anggrek') pindahAnggrek++;
-                    else if (statusKeluar === 'Pindah Ke Bougenville') pindahBougenville++;
-                    else if (statusKeluar === 'Pindah Ke Cempaka') pindahCempaka++;
-                    else if (statusKeluar === 'Pindah Ke Dahlia') pindahDahlia++;
-                    else if (statusKeluar === 'Pindah Ke Kebidanan') pindahKebidanan++;
-                    else if (statusKeluar === 'Pindah Ke Perina') pindahPerina++;
-                    else if (statusKeluar === 'Pindah Ke ICU') pindahICU++;
-                }
-
-                if (bayar === 'BPJS') countBPJS++;
-                else if (bayar === 'Umum') countUmum++;
-                else if (bayar === 'JPKM') countJPKM++;
-                else countLain++;
-
-                if (diagnosa) {
-                    frekuensiDiagnosa[diagnosa] = (frekuensiDiagnosa[diagnosa] || 0) + 1;
-                }
-
-                if (dokterLengkap && dokterLengkap !== '-') {
-                    frekuensiDPJP[dokterLengkap] = (frekuensiDPJP[dokterLengkap] || 0) + 1;
-                }
-            });
-
-            terapkanFilterCepatTabel();
-
-            document.getElementById('valTotal').textContent = totalPasien + ' Pasien';
-            document.getElementById('valMasihRawat').textContent = masihDirawat + ' Pasien';
-            document.getElementById('valIzinDokter').textContent = pulangIzin + ' Pasien';
-            document.getElementById('valPulangPaksa').textContent = pulangPaksa + ' Pasien';
-            document.getElementById('valMeninggal').textContent = meninggal + ' Pasien';
-            document.getElementById('valRujukMandiri').textContent = rujukMandiri + ' Pasien';
-            document.getElementById('valRujukAntarRS').textContent = rujukAntarRS + ' Pasien';
-            document.getElementById('valPindahAnggrek').textContent = pindahAnggrek + ' Pasien';
-            document.getElementById('valPindahBougenville').textContent = pindahBougenville + ' Pasien';
-            document.getElementById('valPindahCempaka').textContent = pindahCempaka + ' Pasien';
-            document.getElementById('valPindahDahlia').textContent = pindahDahlia + ' Pasien';
-            document.getElementById('valPindahKebidanan').textContent = pindahKebidanan + ' Pasien';
-            document.getElementById('valPindahPerina').textContent = pindahPerina + ' Pasien';
-            document.getElementById('valPindahICU').textContent = pindahICU + ' Pasien';
-
-            renderDaftarRekap('rekapPerDPJP', frekuensiDPJP);
-
-            const kapasitasTotalPeriode = KAPASITAS_TT * jmlHariPeriode;
-            const borNum = kapasitasTotalPeriode > 0 ? parseFloat(((totalLamaRawat / kapasitasTotalPeriode) * 100).toFixed(2)) : 0;
-            const alosNum = jumlahPasienKeluar > 0 ? parseFloat((totalLamaRawat / jumlahPasienKeluar).toFixed(2)) : 0;
-            const toiNum = jumlahPasienKeluar > 0 ? parseFloat(((kapasitasTotalPeriode - totalLamaRawat) / jumlahPasienKeluar).toFixed(2)) : 0;
-
-            document.getElementById('valBOR').textContent = borNum + ' %';
-            document.getElementById('valALOS').textContent = alosNum + ' Hari';
-            document.getElementById('valTOI').textContent = toiNum + ' Hari';
-
-            document.getElementById('rumusBOR').innerHTML = `Rumus: <code>(Hari Perawatan ÷ (TT × Hari)) × 100%</code><br>Komponen: ${totalLamaRawat} ÷ (${KAPASITAS_TT} × ${jmlHariPeriode}) = ${borNum}%`;
-            document.getElementById('rumusALOS').innerHTML = `Rumus: <code>Total Lama Rawat ÷ Pasien Keluar</code><br>Komponen: ${totalLamaRawat} hari ÷ ${jumlahPasienKeluar} pasien keluar`;
-            document.getElementById('rumusTOI').innerHTML = `Rumus: <code>((TT × Hari) - Hari Perawatan) ÷ Pasien Keluar</code><br>Komponen: (${kapasitasTotalPeriode} - ${totalLamaRawat}) ÷ ${jumlahPasienKeluar} pasien keluar`;
-
-            perbaruiIndikatorAmbangBatas(borNum, alosNum, toiNum);
-
-            dataBayarTerakhir = { bpjs: countBPJS, umum: countUmum, jpkm: countJPKM, lain: countLain };
-            dataDiagnosaTerakhir = frekuensiDiagnosa;
-
-            renderGrafikBayar(countBPJS, countUmum, countJPKM, countLain);
-            renderGrafikTopDiagnosa(frekuensiDiagnosa);
-            renderGrafikTrenBulanan(tahunVal);
-        }
-
-        function renderDaftarRekap(containerId, objData) {
-            const container = document.getElementById(containerId);
-            if (!container) return;
-
-            const entries = Object.entries(objData).sort((a, b) => b[1] - a[1]);
-            if (entries.length === 0) {
-                container.innerHTML = `<div class="rekap-list-item"><span>Belum ada data pada periode ini</span><span class="rekap-list-count">0</span></div>`;
+        function renderRincianChips(containerId, items, satuan = 'Pasien') {
+            const box = document.getElementById(containerId);
+            if (!box) return;
+            if (!items || items.length === 0) {
+                box.innerHTML = `<span class="analytics-num-chip">Belum ada data</span>`;
                 return;
             }
-
-            container.innerHTML = entries.map(([nama, jml]) => `
-                <div class="rekap-list-item">
-                    <span>${nama}</span>
-                    <span class="rekap-list-count">${jml} Pasien</span>
-                </div>
-            `).join('');
+            box.innerHTML = items.map(it =>
+                `<span class="analytics-num-chip"><span>${it.label}:</span><strong>${it.value} ${satuan}</strong></span>`
+            ).join('');
         }
 
         function renderGrafikBayar(bpjs, umum, jpkm, lain) {
-            const canvasEl = document.getElementById('chartStatusBayar');
-            if (!canvasEl) return;
-            const ctx = canvasEl.getContext('2d');
-            if (chartBayarInstance) chartBayarInstance.destroy();
-
-            const total = bpjs + umum + jpkm + lain;
+            dataBayarTerakhir = { bpjs, umum, jpkm, lain };
+            const totalBayar = bpjs + umum + jpkm + lain;
             const totalEl = document.getElementById('totalAngkaBayar');
-            if (totalEl) totalEl.textContent = `${total} Pasien`;
+            if (totalEl) totalEl.textContent = `${totalBayar} Pasien`;
 
-            const rincianEl = document.getElementById('rincianAngkaBayar');
-            if (rincianEl) {
-                const items = [
-                    { label: 'BPJS', val: bpjs, color: '#10b981' },
-                    { label: 'Umum', val: umum, color: '#3b82f6' },
-                    { label: 'JPKM', val: jpkm, color: '#f59e0b' },
-                    { label: 'Asuransi Lain', val: lain, color: '#8b5cf6' }
-                ];
-                rincianEl.innerHTML = items.map(it => {
-                    const pct = total > 0 ? ((it.val / total) * 100).toFixed(1) : '0.0';
-                    return `<span class="analytics-num-chip"><span style="width:8px;height:8px;border-radius:50%;background:${it.color};display:inline-block;"></span>${it.label}: <strong>${it.val}</strong> (${pct}%)</span>`;
-                }).join('');
+            renderRincianChips('rincianAngkaBayar', [
+                { label: 'BPJS', value: bpjs },
+                { label: 'Umum', value: umum },
+                { label: 'JPKM', value: jpkm },
+                { label: 'Asuransi Lain', value: lain }
+            ], 'Pasien');
+
+            const canvasEl = document.getElementById('chartStatusBayar');
+            if (!canvasEl || typeof Chart === 'undefined') return;
+
+            if (chartBayarInstance) {
+                chartBayarInstance.destroy();
             }
 
             const modelEl = document.getElementById('modelGrafikBayar');
-            const modelPilihan = modelEl ? modelEl.value : 'doughnut';
-            const isCircular = modelPilihan === 'doughnut' || modelPilihan === 'pie';
-            const warnaArr = ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6'];
+            const chartType = modelEl ? modelEl.value : 'doughnut';
+            const values = [bpjs, umum, jpkm, lain];
+            const labels = ['BPJS', 'Umum', 'JPKM', 'Asuransi Lain'];
+            const colors = ['#0d9488', '#3b82f6', '#f59e0b', '#8b5cf6'];
 
-            chartBayarInstance = new Chart(ctx, {
-                type: modelPilihan,
+            const isCircular = chartType === 'doughnut' || chartType === 'pie';
+            const isLine = chartType === 'line';
+
+            chartBayarInstance = new Chart(canvasEl.getContext('2d'), {
+                type: chartType,
                 data: {
-                    labels: ['BPJS', 'Umum', 'JPKM', 'Asuransi Lain'],
+                    labels,
                     datasets: [{
                         label: 'Jumlah Pasien',
-                        data: [bpjs, umum, jpkm, lain],
-                        backgroundColor: modelPilihan === 'line' ? 'rgba(13, 148, 136, 0.15)' : warnaArr,
-                        borderColor: modelPilihan === 'line' ? '#0d9488' : '#ffffff',
-                        borderWidth: isCircular ? 2 : (modelPilihan === 'line' ? 2.5 : 1),
+                        data: values,
+                        backgroundColor: isLine ? 'rgba(13, 148, 136, 0.2)' : colors,
+                        borderColor: isLine ? '#0d9488' : (isCircular ? '#ffffff' : colors),
+                        borderWidth: isCircular ? 2 : (isLine ? 3 : 1),
                         tension: 0.3,
-                        fill: modelPilihan === 'line'
+                        fill: isLine,
+                        pointRadius: isLine ? 4 : 0
                     }]
                 },
                 options: {
@@ -6127,193 +5940,189 @@
                     scales: isCircular ? {} : {
                         y: {
                             beginAtZero: true,
-                            ticks: { stepSize: 1, font: { size: 11 } }
-                        },
-                        x: {
-                            ticks: { font: { size: 11 } }
+                            ticks: { stepSize: 1 }
                         }
                     },
-                    plugins: {
-                        legend: {
-                            position: 'bottom',
-                            labels: { boxWidth: 12, font: { size: 11 } }
-                        },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    const val = context.parsed.y !== undefined ? context.parsed.y : context.parsed;
-                                    const pct = total > 0 ? ((val / total) * 100).toFixed(1) : 0;
-                                    return `${context.label}: ${val} Pasien (${pct}%)`;
-                                }
-                            }
-                        }
-                    }
-                }
-            });
-        }
-
-        function renderGrafikTopDiagnosa(frekuensiDiagnosa) {
-            const canvasEl = document.getElementById('chartTopDiagnosa');
-            if (!canvasEl) return;
-            const ctx = canvasEl.getContext('2d');
-            if (chartDiagnosaInstance) chartDiagnosaInstance.destroy();
-
-            const sorted = Object.entries(frekuensiDiagnosa).sort((a, b) => b[1] - a[1]).slice(0, 5);
-            const totalKasus = sorted.reduce((acc, item) => acc + item[1], 0);
-
-            const totalEl = document.getElementById('totalAngkaDiagnosa');
-            if (totalEl) totalEl.textContent = `${totalKasus} Kasus`;
-
-            const rincianEl = document.getElementById('rincianAngkaDiagnosa');
-            if (rincianEl) {
-                if (sorted.length === 0) {
-                    rincianEl.innerHTML = `<span class="analytics-num-chip">Belum ada data diagnosa pada periode ini</span>`;
-                } else {
-                    rincianEl.innerHTML = sorted.map(([diag, jml], idx) => `
-                        <span class="analytics-num-chip">#${idx + 1} ${diag}: <strong>${jml}</strong></span>
-                    `).join('');
-                }
-            }
-
-            const labels = sorted.length > 0 ? sorted.map(item => item[0]) : ['Tidak ada data'];
-            const values = sorted.length > 0 ? sorted.map(item => item[1]) : [0];
-
-            const modelEl = document.getElementById('modelGrafikDiagnosa');
-            const modelPilihan = modelEl ? modelEl.value : 'bar';
-
-            let tipeChart = 'bar';
-            let indexAxisVal = 'x';
-            let isCircular = false;
-
-            if (modelPilihan === 'horizontalBar') {
-                tipeChart = 'bar';
-                indexAxisVal = 'y';
-            } else if (modelPilihan === 'doughnut') {
-                tipeChart = 'doughnut';
-                isCircular = true;
-            } else if (modelPilihan === 'line') {
-                tipeChart = 'line';
-            }
-
-            const warnaDiag = ['#6366f1', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899'];
-
-            chartDiagnosaInstance = new Chart(ctx, {
-                type: tipeChart,
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: 'Jumlah Kasus',
-                        data: values,
-                        backgroundColor: tipeChart === 'line' ? 'rgba(99, 102, 241, 0.15)' : warnaDiag.slice(0, labels.length),
-                        borderColor: tipeChart === 'line' ? '#6366f1' : '#ffffff',
-                        borderWidth: isCircular ? 2 : (tipeChart === 'line' ? 2.5 : 1),
-                        borderRadius: tipeChart === 'bar' ? 5 : 0,
-                        tension: 0.3,
-                        fill: tipeChart === 'line'
-                    }]
-                },
-                options: {
-                    indexAxis: indexAxisVal,
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    animation: false,
                     plugins: {
                         legend: {
                             display: isCircular,
-                            position: 'bottom',
-                            labels: { boxWidth: 12, font: { size: 11 } }
-                        }
-                    },
-                    scales: isCircular ? {} : {
-                        x: {
-                            beginAtZero: indexAxisVal === 'y',
-                            ticks: { stepSize: indexAxisVal === 'y' ? 1 : undefined, font: { size: 10.5 } }
-                        },
-                        y: {
-                            beginAtZero: indexAxisVal === 'x',
-                            ticks: { stepSize: indexAxisVal === 'x' ? 1 : undefined, font: { size: 10.5 } }
+                            position: 'bottom'
                         }
                     }
                 }
             });
         }
 
-        function renderGrafikTrenBulanan(tahunVal) {
+        function renderGrafikDiagnosa(diagMap) {
+            dataDiagnosaTerakhir = diagMap || {};
+            const sortedDiag = Object.entries(dataDiagnosaTerakhir)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5);
+
+            const totalKasus = sortedDiag.reduce((acc, [, count]) => acc + count, 0);
+            const totalEl = document.getElementById('totalAngkaDiagnosa');
+            if (totalEl) totalEl.textContent = `${totalKasus} Kasus`;
+
+            const labels = sortedDiag.map(([name]) => name);
+            const values = sortedDiag.map(([, count]) => count);
+
+            renderRincianChips(
+                'rincianAngkaDiagnosa',
+                sortedDiag.map(([label, value]) => ({ label, value })),
+                'Kasus'
+            );
+
+            const canvasEl = document.getElementById('chartTopDiagnosa');
+            if (!canvasEl || typeof Chart === 'undefined') return;
+
+            if (chartDiagnosaInstance) {
+                chartDiagnosaInstance.destroy();
+            }
+
+            const modelEl = document.getElementById('modelGrafikDiagnosa');
+            const selectedModel = modelEl ? modelEl.value : 'bar';
+            const isHorizontal = selectedModel === 'horizontalBar';
+            const chartType = isHorizontal ? 'bar' : selectedModel;
+            const isCircular = chartType === 'doughnut';
+            const isLine = chartType === 'line';
+            const palette = ['#6366f1', '#0d9488', '#f59e0b', '#ec4899', '#3b82f6'];
+
+            chartDiagnosaInstance = new Chart(canvasEl.getContext('2d'), {
+                type: chartType,
+                data: {
+                    labels: labels.length ? labels : ['Belum Ada Data'],
+                    datasets: [{
+                        label: 'Jumlah Kasus',
+                        data: values.length ? values : [0],
+                        backgroundColor: isLine ? 'rgba(99, 102, 241, 0.2)' : (isCircular ? palette : '#6366f1'),
+                        borderColor: isCircular ? '#ffffff' : '#4f46e5',
+                        borderWidth: isCircular ? 2 : (isLine ? 3 : 1),
+                        tension: 0.3,
+                        fill: isLine,
+                        pointRadius: isLine ? 4 : 0
+                    }]
+                },
+                options: {
+                    indexAxis: isHorizontal ? 'y' : 'x',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    scales: isCircular ? {} : {
+                        [isHorizontal ? 'x' : 'y']: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: isCircular,
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderGrafikTrenTahunan(rows, tahunVal) {
             const canvasEl = document.getElementById('chartTrenBulanan');
-            if (!canvasEl) return;
-            const ctx = canvasEl.getContext('2d');
-            if (chartTrenInstance) chartTrenInstance.destroy();
+            if (!canvasEl || typeof Chart === 'undefined') return;
+
+            if (chartTrenInstance) {
+                chartTrenInstance.destroy();
+            }
 
             const namaBulanSingkat = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
-            let dataBORBulanan = new Array(12).fill(0);
-            let dataALOSBulanan = new Array(12).fill(0);
+            const borSeries = [];
+            const alosSeries = [];
+            const toiSeries = [];
 
-            const rows = document.querySelectorAll('#tabelPasienBody tr');
+            for (let b = 1; b <= 12; b++) {
+                const jmlHariBulan = new Date(tahunVal, b, 0).getDate();
+                const awalBulan = new Date(tahunVal, b - 1, 1);
+                const akhirBulan = new Date(tahunVal, b - 1, jmlHariBulan, 23, 59, 59, 999);
 
-            for (let b = 0; b < 12; b++) {
-                let startBulan = new Date(tahunVal, b, 1, 0, 0, 0);
-                let endBulan = new Date(tahunVal, b + 1, 0, 23, 59, 59);
-                let jmlHariBulan = new Date(tahunVal, b + 1, 0).getDate();
-
-                let totalHariRawatBulan = 0;
-                let totalKeluarBulan = 0;
+                let totalHariRawatBln = 0;
+                let totalPasienKeluarBln = 0;
 
                 rows.forEach(row => {
                     const tglMasukTxt = row.cells[5].textContent.trim();
                     const tglKeluarTxt = row.cells[9].textContent.trim();
-                    const statusKeluar = row.cells[10].textContent.trim();
-                    const rawLamaAngka = parseInt(row.cells[11].textContent) || 0;
+                    if (!tglMasukTxt || tglMasukTxt === '-') return;
 
-                    if (tglMasukTxt && tglMasukTxt !== '-') {
-                        const pMasuk = tglMasukTxt.split('/');
-                        if (pMasuk.length === 3) {
-                            const dMasuk = new Date(pMasuk[2], pMasuk[1] - 1, pMasuk[0]);
-                            let dKeluar = null;
-                            if (tglKeluarTxt && tglKeluarTxt !== '-') {
-                                const pKel = tglKeluarTxt.split('/');
-                                dKeluar = new Date(pKel[2], pKel[1] - 1, pKel[0]);
-                            }
-                            if (dMasuk <= endBulan && (dKeluar === null || dKeluar >= startBulan)) {
-                                totalHariRawatBulan += rawLamaAngka;
-                                if (statusKeluar !== 'Masih di rawat' && statusKeluar !== '-') {
-                                    totalKeluarBulan++;
-                                }
-                            }
+                    const pMasuk = tglMasukTxt.split('/');
+                    const tMasuk = new Date(pMasuk[2], pMasuk[1] - 1, pMasuk[0]);
+
+                    let tKeluar = null;
+                    let sudahKeluar = false;
+                    if (tglKeluarTxt && tglKeluarTxt !== '-') {
+                        const pKel = tglKeluarTxt.split('/');
+                        tKeluar = new Date(pKel[2], pKel[1] - 1, pKel[0]);
+                        sudahKeluar = true;
+                    }
+
+                    const statusKeluarTxt = row.cells[10].textContent.trim();
+                    const isMasihRawatStatus = statusKeluarTxt === 'Masih di rawat' || statusKeluarTxt === '-';
+
+                    const tAkhirEfektif = (sudahKeluar && !isMasihRawatStatus && tKeluar)
+                        ? tKeluar
+                        : new Date(tahunVal, b - 1, jmlHariBulan);
+
+                    const startOverlap = tMasuk > awalBulan ? tMasuk : awalBulan;
+                    const endOverlap = tAkhirEfektif < akhirBulan ? tAkhirEfektif : akhirBulan;
+
+                    if (startOverlap <= endOverlap) {
+                        const hariDiBulanIni = Math.floor((endOverlap.getTime() - startOverlap.getTime()) / (1000 * 3600 * 24)) + 1;
+                        if (hariDiBulanIni > 0) {
+                            totalHariRawatBln += hariDiBulanIni;
                         }
+                    }
+
+                    if (sudahKeluar && !isMasihRawatStatus && tKeluar && tKeluar >= awalBulan && tKeluar <= akhirBulan) {
+                        totalPasienKeluarBln++;
                     }
                 });
 
-                let borBulan = (totalHariRawatBulan / (KAPASITAS_TT * jmlHariBulan)) * 100;
-                dataBORBulanan[b] = parseFloat(borBulan.toFixed(1));
+                const kapasitasHariBln = KAPASITAS_TT * jmlHariBulan;
+                const borBln = kapasitasHariBln > 0 ? parseFloat(((totalHariRawatBln / kapasitasHariBln) * 100).toFixed(2)) : 0;
+                const alosBln = totalPasienKeluarBln > 0 ? parseFloat((totalHariRawatBln / totalPasienKeluarBln).toFixed(2)) : 0;
+                const toiBln = totalPasienKeluarBln > 0 ? parseFloat(((kapasitasHariBln - totalHariRawatBln) / totalPasienKeluarBln).toFixed(2)) : 0;
 
-                let alosBulan = totalKeluarBulan > 0 ? (totalHariRawatBulan / totalKeluarBulan) : 0;
-                dataALOSBulanan[b] = parseFloat(alosBulan.toFixed(1));
+                borSeries.push(borBln);
+                alosSeries.push(alosBln);
+                toiSeries.push(toiBln);
             }
 
-            chartTrenInstance = new Chart(ctx, {
+            chartTrenInstance = new Chart(canvasEl.getContext('2d'), {
                 type: 'line',
                 data: {
                     labels: namaBulanSingkat,
                     datasets: [
                         {
                             label: 'BOR (%)',
-                            data: dataBORBulanan,
+                            data: borSeries,
                             borderColor: '#3b82f6',
-                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                            borderWidth: 2.5,
+                            backgroundColor: 'rgba(59, 130, 246, 0.15)',
                             tension: 0.3,
-                            fill: true,
-                            yAxisID: 'y'
+                            borderWidth: 2.5,
+                            yAxisID: 'yPersen'
                         },
                         {
                             label: 'ALOS (Hari)',
-                            data: dataALOSBulanan,
+                            data: alosSeries,
                             borderColor: '#8b5cf6',
-                            backgroundColor: 'rgba(139, 92, 246, 0.1)',
-                            borderWidth: 2.5,
+                            backgroundColor: 'rgba(139, 92, 246, 0.15)',
                             tension: 0.3,
-                            fill: false,
-                            yAxisID: 'y1'
+                            borderWidth: 2.5,
+                            yAxisID: 'yHari'
+                        },
+                        {
+                            label: 'TOI (Hari)',
+                            data: toiSeries,
+                            borderColor: '#f59e0b',
+                            backgroundColor: 'rgba(245, 158, 11, 0.15)',
+                            tension: 0.3,
+                            borderWidth: 2.5,
+                            yAxisID: 'yHari'
                         }
                     ]
                 },
@@ -6322,20 +6131,18 @@
                     maintainAspectRatio: false,
                     animation: false,
                     scales: {
-                        y: {
+                        yPersen: {
                             type: 'linear',
-                            display: true,
                             position: 'left',
                             beginAtZero: true,
-                            title: { display: true, text: 'BOR (%)' }
+                            ticks: { callback: v => v + '%' }
                         },
-                        y1: {
+                        yHari: {
                             type: 'linear',
-                            display: true,
                             position: 'right',
                             beginAtZero: true,
-                            title: { display: true, text: 'ALOS (Hari)' },
-                            grid: { drawOnChartArea: false }
+                            grid: { drawOnChartArea: false },
+                            ticks: { callback: v => v + ' hr' }
                         }
                     },
                     plugins: {
@@ -6344,6 +6151,233 @@
                 }
             });
         }
+
+        function updateDataBulan() {
+            const mode = document.getElementById('filterMode').value;
+            const bulanVal = parseInt(document.getElementById('filterBulan').value) || 1;
+            const tahunVal = parseInt(document.getElementById('filterTahun').value) || 2026;
+            const triwulanVal = parseInt(document.getElementById('filterTriwulan').value) || 1;
+            const tglAwalStr = document.getElementById('filterTglAwal').value;
+            const tglAkhirStr = document.getElementById('filterTglAkhir').value;
+
+            const namaBulan = [
+                'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+            ];
+
+            let labelPeriode = '';
+            let startDate;
+            let endDate;
+            let jmlHariPeriode;
+
+            if (mode === 'bulan') {
+                labelPeriode = `${namaBulan[bulanVal - 1]} ${tahunVal}`;
+                jmlHariPeriode = new Date(tahunVal, bulanVal, 0).getDate();
+                startDate = new Date(tahunVal, bulanVal - 1, 1, 0, 0, 0, 0);
+                endDate = new Date(tahunVal, bulanVal - 1, jmlHariPeriode, 23, 59, 59, 999);
+            } else if (mode === 'triwulan') {
+                const bulanAwalTw = (triwulanVal - 1) * 3;
+                const bulanAkhirTw = bulanAwalTw + 2;
+                const romawi = ['I', 'II', 'III', 'IV'][triwulanVal - 1];
+                labelPeriode = `Triwulan ${romawi} (${namaBulan[bulanAwalTw]} - ${namaBulan[bulanAkhirTw]}) ${tahunVal}`;
+                startDate = new Date(tahunVal, bulanAwalTw, 1, 0, 0, 0, 0);
+                const akhirHariTw = new Date(tahunVal, bulanAkhirTw + 1, 0).getDate();
+                endDate = new Date(tahunVal, bulanAkhirTw, akhirHariTw, 23, 59, 59, 999);
+                jmlHariPeriode = Math.round((endDate.getTime() - startDate.getTime()) / (1000 * 3600 * 24)) + 1;
+            } else {
+                const pAwal = tglAwalStr ? tglAwalStr.split('-') : [tahunVal, String(bulanVal).padStart(2, '0'), '01'];
+                const pAkhir = tglAkhirStr ? tglAkhirStr.split('-') : [tahunVal, String(bulanVal).padStart(2, '0'), '01'];
+                startDate = new Date(parseInt(pAwal[0]), parseInt(pAwal[1]) - 1, parseInt(pAwal[2]), 0, 0, 0, 0);
+                endDate = new Date(parseInt(pAkhir[0]), parseInt(pAkhir[1]) - 1, parseInt(pAkhir[2]), 23, 59, 59, 999);
+
+                if (startDate > endDate) {
+                    const temp = startDate;
+                    startDate = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate(), 0, 0, 0, 0);
+                    endDate = new Date(temp.getFullYear(), temp.getMonth(), temp.getDate(), 23, 59, 59, 999);
+                }
+
+                jmlHariPeriode = Math.max(1, Math.round((endDate.getTime() - startDate.getTime()) / (1000 * 3600 * 24)) + 1);
+                labelPeriode = `${konversiKeDDMMYYYY(startDate.toISOString().split('T')[0])} s/d ${konversiKeDDMMYYYY(endDate.toISOString().split('T')[0])}`;
+            }
+
+            document.getElementById('lblPeriode1').textContent = labelPeriode;
+            document.getElementById('lblPeriode2').textContent = labelPeriode;
+            document.getElementById('lblPeriodePetugas').textContent = labelPeriode;
+            document.getElementById('lblPeriodeAnalytics').textContent = labelPeriode;
+            document.getElementById('lblPeriodeTabel').textContent = labelPeriode;
+            document.getElementById('lblPeriodeMutu').textContent = labelPeriode;
+            document.querySelectorAll('.lblPeriodeAkhir').forEach(el => {
+                el.textContent = labelPeriode;
+            });
+
+            const rows = Array.from(document.querySelectorAll('#tabelPasienBody tr'));
+
+            let totalDirawat = 0;
+            let masihDirawat = 0;
+            let izinDokter = 0;
+            let pulangPaksa = 0;
+            let meninggal = 0;
+            let rujukMandiri = 0;
+            let rujukAntarRS = 0;
+
+            let pindahAnggrek = 0;
+            let pindahBougenville = 0;
+            let pindahCempaka = 0;
+            let pindahDahlia = 0;
+            let pindahKebidanan = 0;
+            let pindahPerina = 0;
+            let pindahICU = 0;
+
+            let totalHariPerawatan = 0;
+            let totalPasienKeluar = 0;
+
+            let countBPJS = 0;
+            let countUmum = 0;
+            let countJPKM = 0;
+            let countLain = 0;
+
+            let mapDiagnosa = {};
+            let mapDPJP = {};
+
+            rows.forEach(row => {
+                const tglMasukTxt = row.cells[5].textContent.trim();
+                const tglKeluarTxt = row.cells[9].textContent.trim();
+                if (!tglMasukTxt || tglMasukTxt === '-') {
+                    row.setAttribute('data-inperiode', 'false');
+                    return;
+                }
+
+                const pMasuk = tglMasukTxt.split('/');
+                const tMasuk = new Date(pMasuk[2], pMasuk[1] - 1, pMasuk[0]);
+
+                let tKeluar = null;
+                let sudahKeluar = false;
+                if (tglKeluarTxt && tglKeluarTxt !== '-') {
+                    const pKel = tglKeluarTxt.split('/');
+                    tKeluar = new Date(pKel[2], pKel[1] - 1, pKel[0]);
+                    sudahKeluar = true;
+                }
+
+                const statusKeluarTxt = row.cells[10].textContent.trim();
+                const isMasihRawatStatus = statusKeluarTxt === 'Masih di rawat' || statusKeluarTxt === '-';
+
+                const isMasukDiPeriode = (tMasuk >= startDate && tMasuk <= endDate);
+                const isKeluarDiPeriode = (sudahKeluar && !isMasihRawatStatus && tKeluar >= startDate && tKeluar <= endDate);
+                const isSedangDirawatPeriode = (tMasuk <= endDate) && (isMasihRawatStatus || !sudahKeluar || (tKeluar && tKeluar >= startDate));
+
+                const tAkhirEfektif = (sudahKeluar && !isMasihRawatStatus && tKeluar) ? tKeluar : endDate;
+                const startOverlap = tMasuk > startDate ? tMasuk : startDate;
+                const endOverlap = tAkhirEfektif < endDate ? tAkhirEfektif : endDate;
+
+                if (startOverlap <= endOverlap) {
+                    const hariDiPeriodeIni = Math.floor((endOverlap.getTime() - startOverlap.getTime()) / (1000 * 3600 * 24)) + 1;
+                    if (hariDiPeriodeIni > 0) {
+                        totalHariPerawatan += hariDiPeriodeIni;
+                    }
+                }
+
+                const cocokPeriode = isMasukDiPeriode || isKeluarDiPeriode || isSedangDirawatPeriode;
+                row.setAttribute('data-inperiode', cocokPeriode ? 'true' : 'false');
+
+                if (cocokPeriode) {
+                    totalDirawat++;
+
+                    const bayarTxt = row.cells[6].textContent.trim();
+                    if (bayarTxt === 'BPJS') countBPJS++;
+                    else if (bayarTxt === 'Umum') countUmum++;
+                    else if (bayarTxt === 'JPKM') countJPKM++;
+                    else countLain++;
+
+                    const diagTxt = row.cells[12].textContent.trim();
+                    if (diagTxt && diagTxt !== '-') {
+                        mapDiagnosa[diagTxt] = (mapDiagnosa[diagTxt] || 0) + 1;
+                    }
+
+                    const dokterTxt = (row.getAttribute('data-dokter') || row.cells[8].textContent || '-').trim();
+                    if (dokterTxt && dokterTxt !== '-') {
+                        mapDPJP[dokterTxt] = (mapDPJP[dokterTxt] || 0) + 1;
+                    }
+
+                    if (statusKeluarTxt === 'Masih di rawat' || statusKeluarTxt === '-') {
+                        masihDirawat++;
+                    } else {
+                        totalPasienKeluar++;
+                        if (statusKeluarTxt === 'Pulang Izin Dokter') izinDokter++;
+                        else if (statusKeluarTxt === 'Pulang Paksa') pulangPaksa++;
+                        else if (statusKeluarTxt === 'Meninggal Dunia') meninggal++;
+                        else if (statusKeluarTxt === 'Rujuk Mandiri') rujukMandiri++;
+                        else if (statusKeluarTxt === 'Rujuk Antar Rumah Sakit') rujukAntarRS++;
+                        else if (statusKeluarTxt === 'Pindah Ke Anggrek') pindahAnggrek++;
+                        else if (statusKeluarTxt === 'Pindah Ke Bougenville') pindahBougenville++;
+                        else if (statusKeluarTxt === 'Pindah Ke Cempaka') pindahCempaka++;
+                        else if (statusKeluarTxt === 'Pindah Ke Dahlia') pindahDahlia++;
+                        else if (statusKeluarTxt === 'Pindah Ke Kebidanan') pindahKebidanan++;
+                        else if (statusKeluarTxt === 'Pindah Ke Perina') pindahPerina++;
+                        else if (statusKeluarTxt === 'Pindah Ke ICU') pindahICU++;
+                    }
+                }
+            });
+
+            terapkanFilterCepatTabel();
+
+            document.getElementById('valTotal').textContent = totalDirawat + ' Pasien';
+            document.getElementById('valMasihRawat').textContent = masihDirawat + ' Pasien';
+            document.getElementById('valIzinDokter').textContent = izinDokter + ' Pasien';
+            document.getElementById('valPulangPaksa').textContent = pulangPaksa + ' Pasien';
+            document.getElementById('valMeninggal').textContent = meninggal + ' Pasien';
+            document.getElementById('valRujukMandiri').textContent = rujukMandiri + ' Pasien';
+            document.getElementById('valRujukAntarRS').textContent = rujukAntarRS + ' Pasien';
+
+            document.getElementById('valPindahAnggrek').textContent = pindahAnggrek + ' Pasien';
+            document.getElementById('valPindahBougenville').textContent = pindahBougenville + ' Pasien';
+            document.getElementById('valPindahCempaka').textContent = pindahCempaka + ' Pasien';
+            document.getElementById('valPindahDahlia').textContent = pindahDahlia + ' Pasien';
+            document.getElementById('valPindahKebidanan').textContent = pindahKebidanan + ' Pasien';
+            document.getElementById('valPindahPerina').textContent = pindahPerina + ' Pasien';
+            document.getElementById('valPindahICU').textContent = pindahICU + ' Pasien';
+
+            const dpjpContainer = document.getElementById('rekapPerDPJP');
+            if (dpjpContainer) {
+                const sortedDPJP = Object.entries(mapDPJP).sort((a, b) => b[1] - a[1]);
+                if (sortedDPJP.length === 0) {
+                    dpjpContainer.innerHTML = `<div class="rekap-list-item"><span>Belum ada data</span><span class="rekap-list-count">0</span></div>`;
+                } else {
+                    dpjpContainer.innerHTML = sortedDPJP.map(([namaDokter, jml]) =>
+                        `<div class="rekap-list-item"><span>${namaDokter}</span><span class="rekap-list-count">${jml} Pasien</span></div>`
+                    ).join('');
+                }
+            }
+
+            const kapasitasHariPeriode = KAPASITAS_TT * jmlHariPeriode;
+            const bor = kapasitasHariPeriode > 0 ? ((totalHariPerawatan / kapasitasHariPeriode) * 100).toFixed(2) : '0.00';
+            const alos = totalPasienKeluar > 0 ? (totalHariPerawatan / totalPasienKeluar).toFixed(2) : '0.00';
+            const toi = totalPasienKeluar > 0 ? ((kapasitasHariPeriode - totalHariPerawatan) / totalPasienKeluar).toFixed(2) : '0.00';
+
+            document.getElementById('valBOR').textContent = bor + ' %';
+            document.getElementById('valALOS').textContent = alos + ' Hari';
+            document.getElementById('valTOI').textContent = toi + ' Hari';
+
+            document.getElementById('rumusBOR').innerHTML =
+                `Rumus: <code>(Hari Perawatan ÷ (${KAPASITAS_TT} TT × ${jmlHariPeriode} Hari)) × 100%</code><br>` +
+                `Komponen: ${totalHariPerawatan} ÷ ${kapasitasHariPeriode} = ${bor}%`;
+
+            document.getElementById('rumusALOS').innerHTML =
+                `Rumus: <code>Total Hari Perawatan ÷ Pasien Keluar</code><br>` +
+                `Komponen: ${totalHariPerawatan} hari ÷ ${totalPasienKeluar} pasien = ${alos} hari`;
+
+            document.getElementById('rumusTOI').innerHTML =
+                `Rumus: <code>((${KAPASITAS_TT} TT × ${jmlHariPeriode} Hari) - Hari Perawatan) ÷ Pasien Keluar</code><br>` +
+                `Komponen: (${kapasitasHariPeriode} - ${totalHariPerawatan}) ÷ ${totalPasienKeluar} = ${toi} hari`;
+
+            perbaruiIndikatorAmbangBatas(parseFloat(bor), parseFloat(alos), parseFloat(toi));
+
+            renderGrafikBayar(countBPJS, countUmum, countJPKM, countLain);
+            renderGrafikDiagnosa(mapDiagnosa);
+            renderGrafikTrenTahunan(rows, tahunVal);
+
+            inisialisasiTabelMutuHarian();
+        }
     </script>
+
 </body>
 </html>
