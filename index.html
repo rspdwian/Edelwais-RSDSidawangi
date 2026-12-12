@@ -1985,7 +1985,7 @@
                         <div class="form-grid">
                             <div class="form-group">
                                 <label>Nama Pasien</label>
-                                <input type="text" id="pNama" placeholder="Contoh: Tn. AHMAD" required>
+                                <input type="text" id="pNama" placeholder="Contoh: Tn. AHMAD" oninput="this.value = formatTitleCase(this.value)" required>
                             </div>
                             <div class="form-group">
                                 <label>Nomer RM</label>
@@ -4775,7 +4775,7 @@
 
             rows.forEach(row => {
                 dataPasien.push({
-                    nama: row.cells[1].textContent.replace(/⚠️.*$/, '').trim(),
+                    nama: formatTitleCase(row.cells[1].textContent.replace(/⚠️.*$/, '').trim()),
                     rm: row.cells[2].textContent.trim(),
                     tglLahir: row.cells[3].textContent.trim(),
                     usia: row.cells[4].textContent.trim(),
@@ -4825,6 +4825,7 @@
                 }
 
                 listPasien.forEach(p => {
+                    const namaTampil = formatTitleCase(p.nama);
                     let badgeStatusKeluar = 'badge-info';
                     if (String(p.statusKeluar).includes('Pulang Izin Dokter')) badgeStatusKeluar = 'badge-success';
                     else if (String(p.statusKeluar).includes('Pulang Paksa')) badgeStatusKeluar = 'badge-warning';
@@ -4843,7 +4844,7 @@
 
                     newRow.innerHTML = `
                         <td></td>
-                        <td><strong>${p.nama}</strong> ${isLongStay ? '⚠️<small>(Long-Stay)</small>' : ''}</td>
+                        <td><strong>${namaTampil}</strong> ${isLongStay ? '⚠️<small>(Long-Stay)</small>' : ''}</td>
                         <td class="nowrap">${p.rm}</td>
                         <td class="nowrap">${p.tglLahir}</td>
                         <td class="nowrap">${p.usia}</td>
@@ -5024,9 +5025,9 @@
 
         function formatTitleCase(str) {
             if (!str) return '';
-            return String(str).toLowerCase().split(' ').map(word => {
-                return word.charAt(0).toUpperCase() + word.slice(1);
-            }).join(' ');
+            return String(str)
+                .toLowerCase()
+                .replace(/(^|[\s.\/\-])([a-z0-9])/g, (match, sep, ch) => sep + ch.toUpperCase());
         }
 
         function exportKeExcel() {
@@ -5588,7 +5589,7 @@
         function pilihPasienUntukEdit(tr) {
             barisSedangDiedit = tr;
 
-            document.getElementById('pNama').value = tr.cells[1].textContent.replace(/⚠️.*$/, '').trim();
+            document.getElementById('pNama').value = formatTitleCase(tr.cells[1].textContent.replace(/⚠️.*$/, '').trim());
             document.getElementById('pRM').value = tr.cells[2].textContent.trim();
             document.getElementById('pTglLahir').value = tr.cells[3].textContent.trim();
             document.getElementById('pUsia').value = tr.cells[4].textContent.trim();
@@ -5614,7 +5615,7 @@
 
         function hapusPasienDipilih() {
             if (barisSedangDiedit) {
-                const namaPasien = barisSedangDiedit.cells[1].textContent.replace(/⚠️.*$/, '').trim();
+                const namaPasien = formatTitleCase(barisSedangDiedit.cells[1].textContent.replace(/⚠️.*$/, '').trim());
                 if (confirm(`Apakah Anda yakin ingin menghapus data pasien ${namaPasien}?`)) {
                     barisSedangDiedit.remove();
                     simpanDataPasienKeFirebase();
@@ -5641,7 +5642,7 @@
 
             hitungLamaRawatOtomatis();
 
-            const nama = document.getElementById('pNama').value;
+            const nama = formatTitleCase(document.getElementById('pNama').value);
             const rm = document.getElementById('pRM').value;
             const tglLahir = document.getElementById('pTglLahir').value;
             const usia = document.getElementById('pUsia').value;
@@ -5752,126 +5753,254 @@
                 { label: 'BPJS', value: bpjs },
                 { label: 'Umum', value: umum },
                 { label: 'JPKM', value: jpkm },
-                { label: 'Lainnya', value: lain }
+                { label: 'Asuransi Lain', value: lain }
             ], 'Pasien');
 
             const canvasEl = document.getElementById('chartStatusBayar');
-            if (!canvasEl) return;
-            const ctx = canvasEl.getContext('2d');
-            if (chartBayarInstance) chartBayarInstance.destroy();
+            if (!canvasEl || typeof Chart === 'undefined') return;
 
-            const selectEl = document.getElementById('modelGrafikBayar');
-            const modelDipilih = selectEl ? selectEl.value : 'doughnut';
-            const isCircular = modelDipilih === 'doughnut' || modelDipilih === 'pie';
-            const colors = ['#0d9488', '#3b82f6', '#f59e0b', '#8b5cf6'];
-
-            chartBayarInstance = new Chart(ctx, {
-                type: modelDipilih,
-                data: {
-                    labels: ['BPJS', 'Umum', 'JPKM', 'Asuransi Lain'],
-                    datasets: [{
-                        label: 'Jumlah Pasien',
-                        data: [bpjs, umum, jpkm, lain],
-                        backgroundColor: colors,
-                        borderColor: isCircular ? '#ffffff' : '#0d9488',
-                        borderWidth: isCircular ? 2 : 1.5,
-                        tension: 0.3,
-                        fill: modelDipilih === 'line' ? false : true
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    animation: false,
-                    scales: isCircular ? {} : {
-                        y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 10.5 } } },
-                        x: { ticks: { font: { size: 10.5 } } }
-                    },
-                    plugins: {
-                        legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
-                    }
-                }
-            });
-        }
-
-        function renderGrafikDiagnosa(mapDiagnosa) {
-            dataDiagnosaTerakhir = mapDiagnosa || {};
-            const entries = Object.entries(dataDiagnosaTerakhir).sort((a, b) => b[1] - a[1]);
-            const top5 = entries.slice(0, 5);
-
-            const totalKasus = entries.reduce((sum, [, jml]) => sum + jml, 0);
-            const totalEl = document.getElementById('totalAngkaDiagnosa');
-            if (totalEl) totalEl.textContent = `${totalKasus} Kasus`;
-
-            const labels = top5.length ? top5.map(e => e[0]) : ['Belum ada data'];
-            const values = top5.length ? top5.map(e => e[1]) : [0];
-
-            renderRincianChips(
-                'rincianAngkaDiagnosa',
-                top5.length ? top5.map(([lbl, val]) => ({ label: lbl, value: val })) : [{ label: 'Top 5', value: 0 }],
-                'Kasus'
-            );
-
-            const canvasEl = document.getElementById('chartTopDiagnosa');
-            if (!canvasEl) return;
-            const ctx = canvasEl.getContext('2d');
-            if (chartDiagnosaInstance) chartDiagnosaInstance.destroy();
-
-            const selectEl = document.getElementById('modelGrafikDiagnosa');
-            const modelDipilih = selectEl ? selectEl.value : 'bar';
-
-            let chartType = modelDipilih;
-            let indexAxis = 'x';
-            if (modelDipilih === 'horizontalBar') {
-                chartType = 'bar';
-                indexAxis = 'y';
+            if (chartBayarInstance) {
+                chartBayarInstance.destroy();
             }
 
-            const isCircular = chartType === 'doughnut' || chartType === 'pie';
-            const palette = ['#6366f1', '#14b8a6', '#f59e0b', '#ec4899', '#3b82f6'];
+            const modelEl = document.getElementById('modelGrafikBayar');
+            const chartType = modelEl ? modelEl.value : 'doughnut';
+            const values = [bpjs, umum, jpkm, lain];
+            const labels = ['BPJS', 'Umum', 'JPKM', 'Asuransi Lain'];
+            const colors = ['#0d9488', '#3b82f6', '#f59e0b', '#8b5cf6'];
 
-            chartDiagnosaInstance = new Chart(ctx, {
+            const isCircular = chartType === 'doughnut' || chartType === 'pie';
+            const isLine = chartType === 'line';
+
+            chartBayarInstance = new Chart(canvasEl.getContext('2d'), {
                 type: chartType,
                 data: {
-                    labels: labels,
+                    labels,
                     datasets: [{
-                        label: 'Jumlah Kasus',
+                        label: 'Jumlah Pasien',
                         data: values,
-                        backgroundColor: isCircular ? palette : '#6366f1',
-                        borderColor: isCircular ? '#ffffff' : '#4f46e5',
-                        borderWidth: 1.5,
-                        borderRadius: chartType === 'bar' ? 4 : 0,
+                        backgroundColor: isLine ? 'rgba(13, 148, 136, 0.2)' : colors,
+                        borderColor: isLine ? '#0d9488' : (isCircular ? '#ffffff' : colors),
+                        borderWidth: isCircular ? 2 : (isLine ? 3 : 1),
                         tension: 0.3,
-                        fill: false
+                        fill: isLine,
+                        pointRadius: isLine ? 4 : 0
                     }]
                 },
                 options: {
-                    indexAxis: indexAxis,
                     responsive: true,
                     maintainAspectRatio: false,
                     animation: false,
                     scales: isCircular ? {} : {
-                        x: {
-                            beginAtZero: indexAxis === 'y',
-                            ticks: {
-                                stepSize: indexAxis === 'y' ? 1 : undefined,
-                                font: { size: 10.5 }
-                            }
-                        },
                         y: {
-                            beginAtZero: indexAxis === 'x',
-                            ticks: {
-                                stepSize: indexAxis === 'x' ? 1 : undefined,
-                                font: { size: 10.5 }
-                            }
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 }
                         }
                     },
                     plugins: {
                         legend: {
                             display: isCircular,
-                            position: 'bottom',
-                            labels: { boxWidth: 12, font: { size: 11 } }
+                            position: 'bottom'
                         }
+                    }
+                }
+            });
+        }
+
+        function renderGrafikDiagnosa(diagMap) {
+            dataDiagnosaTerakhir = diagMap || {};
+            const sortedDiag = Object.entries(dataDiagnosaTerakhir)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5);
+
+            const totalKasus = sortedDiag.reduce((acc, [, count]) => acc + count, 0);
+            const totalEl = document.getElementById('totalAngkaDiagnosa');
+            if (totalEl) totalEl.textContent = `${totalKasus} Kasus`;
+
+            const labels = sortedDiag.map(([name]) => name);
+            const values = sortedDiag.map(([, count]) => count);
+
+            renderRincianChips(
+                'rincianAngkaDiagnosa',
+                sortedDiag.map(([label, value]) => ({ label, value })),
+                'Kasus'
+            );
+
+            const canvasEl = document.getElementById('chartTopDiagnosa');
+            if (!canvasEl || typeof Chart === 'undefined') return;
+
+            if (chartDiagnosaInstance) {
+                chartDiagnosaInstance.destroy();
+            }
+
+            const modelEl = document.getElementById('modelGrafikDiagnosa');
+            const selectedModel = modelEl ? modelEl.value : 'bar';
+            const isHorizontal = selectedModel === 'horizontalBar';
+            const chartType = isHorizontal ? 'bar' : selectedModel;
+            const isCircular = chartType === 'doughnut';
+            const isLine = chartType === 'line';
+            const palette = ['#6366f1', '#0d9488', '#f59e0b', '#ec4899', '#3b82f6'];
+
+            chartDiagnosaInstance = new Chart(canvasEl.getContext('2d'), {
+                type: chartType,
+                data: {
+                    labels: labels.length ? labels : ['Belum Ada Data'],
+                    datasets: [{
+                        label: 'Jumlah Kasus',
+                        data: values.length ? values : [0],
+                        backgroundColor: isLine ? 'rgba(99, 102, 241, 0.2)' : (isCircular ? palette : '#6366f1'),
+                        borderColor: isCircular ? '#ffffff' : '#4f46e5',
+                        borderWidth: isCircular ? 2 : (isLine ? 3 : 1),
+                        tension: 0.3,
+                        fill: isLine,
+                        pointRadius: isLine ? 4 : 0
+                    }]
+                },
+                options: {
+                    indexAxis: isHorizontal ? 'y' : 'x',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    scales: isCircular ? {} : {
+                        [isHorizontal ? 'x' : 'y']: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: isCircular,
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderGrafikTrenTahunan(rows, tahunVal) {
+            const canvasEl = document.getElementById('chartTrenBulanan');
+            if (!canvasEl || typeof Chart === 'undefined') return;
+
+            if (chartTrenInstance) {
+                chartTrenInstance.destroy();
+            }
+
+            const namaBulanSingkat = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+            const borSeries = [];
+            const alosSeries = [];
+            const toiSeries = [];
+
+            for (let b = 1; b <= 12; b++) {
+                const jmlHariBulan = new Date(tahunVal, b, 0).getDate();
+                const awalBulan = new Date(tahunVal, b - 1, 1);
+                const akhirBulan = new Date(tahunVal, b - 1, jmlHariBulan, 23, 59, 59, 999);
+
+                let totalHariRawatBln = 0;
+                let totalPasienKeluarBln = 0;
+
+                rows.forEach(row => {
+                    const tglMasukTxt = row.cells[5].textContent.trim();
+                    const tglKeluarTxt = row.cells[9].textContent.trim();
+                    if (!tglMasukTxt || tglMasukTxt === '-') return;
+
+                    const pMasuk = tglMasukTxt.split('/');
+                    const tMasuk = new Date(pMasuk[2], pMasuk[1] - 1, pMasuk[0]);
+
+                    let tKeluar = null;
+                    let sudahKeluar = false;
+                    if (tglKeluarTxt && tglKeluarTxt !== '-') {
+                        const pKel = tglKeluarTxt.split('/');
+                        tKeluar = new Date(pKel[2], pKel[1] - 1, pKel[0]);
+                        sudahKeluar = true;
+                    }
+
+                    const statusKeluarTxt = row.cells[10].textContent.trim();
+                    const isMasihRawatStatus = statusKeluarTxt === 'Masih di rawat' || statusKeluarTxt === '-';
+
+                    const tAkhirEfektif = (sudahKeluar && !isMasihRawatStatus && tKeluar)
+                        ? tKeluar
+                        : new Date(tahunVal, b - 1, jmlHariBulan);
+
+                    const startOverlap = tMasuk > awalBulan ? tMasuk : awalBulan;
+                    const endOverlap = tAkhirEfektif < akhirBulan ? tAkhirEfektif : akhirBulan;
+
+                    if (startOverlap <= endOverlap) {
+                        const hariDiBulanIni = Math.floor((endOverlap.getTime() - startOverlap.getTime()) / (1000 * 3600 * 24)) + 1;
+                        if (hariDiBulanIni > 0) {
+                            totalHariRawatBln += hariDiBulanIni;
+                        }
+                    }
+
+                    if (sudahKeluar && !isMasihRawatStatus && tKeluar && tKeluar >= awalBulan && tKeluar <= akhirBulan) {
+                        totalPasienKeluarBln++;
+                    }
+                });
+
+                const kapasitasHariBln = KAPASITAS_TT * jmlHariBulan;
+                const borBln = kapasitasHariBln > 0 ? parseFloat(((totalHariRawatBln / kapasitasHariBln) * 100).toFixed(2)) : 0;
+                const alosBln = totalPasienKeluarBln > 0 ? parseFloat((totalHariRawatBln / totalPasienKeluarBln).toFixed(2)) : 0;
+                const toiBln = totalPasienKeluarBln > 0 ? parseFloat(((kapasitasHariBln - totalHariRawatBln) / totalPasienKeluarBln).toFixed(2)) : 0;
+
+                borSeries.push(borBln);
+                alosSeries.push(alosBln);
+                toiSeries.push(toiBln);
+            }
+
+            chartTrenInstance = new Chart(canvasEl.getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: namaBulanSingkat,
+                    datasets: [
+                        {
+                            label: 'BOR (%)',
+                            data: borSeries,
+                            borderColor: '#3b82f6',
+                            backgroundColor: 'rgba(59, 130, 246, 0.15)',
+                            tension: 0.3,
+                            borderWidth: 2.5,
+                            yAxisID: 'yPersen'
+                        },
+                        {
+                            label: 'ALOS (Hari)',
+                            data: alosSeries,
+                            borderColor: '#8b5cf6',
+                            backgroundColor: 'rgba(139, 92, 246, 0.15)',
+                            tension: 0.3,
+                            borderWidth: 2.5,
+                            yAxisID: 'yHari'
+                        },
+                        {
+                            label: 'TOI (Hari)',
+                            data: toiSeries,
+                            borderColor: '#f59e0b',
+                            backgroundColor: 'rgba(245, 158, 11, 0.15)',
+                            tension: 0.3,
+                            borderWidth: 2.5,
+                            yAxisID: 'yHari'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    scales: {
+                        yPersen: {
+                            type: 'linear',
+                            position: 'left',
+                            beginAtZero: true,
+                            ticks: { callback: v => v + '%' }
+                        },
+                        yHari: {
+                            type: 'linear',
+                            position: 'right',
+                            beginAtZero: true,
+                            grid: { drawOnChartArea: false },
+                            ticks: { callback: v => v + ' hr' }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom' }
                     }
                 }
             });
@@ -5879,57 +6008,72 @@
 
         function updateDataBulan() {
             const mode = document.getElementById('filterMode').value;
-            const bulanVal = parseInt(document.getElementById('filterBulan').value);
-            const tahunVal = parseInt(document.getElementById('filterTahun').value);
-            const triwulanVal = parseInt(document.getElementById('filterTriwulan').value);
-            const tglAwalVal = document.getElementById('filterTglAwal').value;
-            const tglAkhirVal = document.getElementById('filterTglAkhir').value;
+            const bulanVal = parseInt(document.getElementById('filterBulan').value) || 1;
+            const tahunVal = parseInt(document.getElementById('filterTahun').value) || 2026;
+            const triwulanVal = parseInt(document.getElementById('filterTriwulan').value) || 1;
+            const tglAwalStr = document.getElementById('filterTglAwal').value;
+            const tglAkhirStr = document.getElementById('filterTglAkhir').value;
 
-            const namaBulanList = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+            const namaBulan = [
+                'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+            ];
 
-            let labelPeriodeTeks = '';
-            let jumlahHariPeriode = 30;
-            let startDateObj = null;
-            let endDateObj = null;
+            let labelPeriode = '';
+            let startDate;
+            let endDate;
+            let jmlHariPeriode;
 
             if (mode === 'bulan') {
-                labelPeriodeTeks = `${namaBulanList[bulanVal - 1]} ${tahunVal}`;
-                jumlahHariPeriode = new Date(tahunVal, bulanVal, 0).getDate();
-                startDateObj = new Date(tahunVal, bulanVal - 1, 1);
-                endDateObj = new Date(tahunVal, bulanVal, 0, 23, 59, 59);
+                labelPeriode = `${namaBulan[bulanVal - 1]} ${tahunVal}`;
+                jmlHariPeriode = new Date(tahunVal, bulanVal, 0).getDate();
+                startDate = new Date(tahunVal, bulanVal - 1, 1, 0, 0, 0, 0);
+                endDate = new Date(tahunVal, bulanVal - 1, jmlHariPeriode, 23, 59, 59, 999);
             } else if (mode === 'triwulan') {
-                const startMonthIdx = (triwulanVal - 1) * 3;
-                labelPeriodeTeks = `Triwulan ${triwulanVal} (${namaBulanList[startMonthIdx]} - ${namaBulanList[startMonthIdx + 2]}) ${tahunVal}`;
-                startDateObj = new Date(tahunVal, startMonthIdx, 1);
-                endDateObj = new Date(tahunVal, startMonthIdx + 3, 0, 23, 59, 59);
-                jumlahHariPeriode = Math.round((endDateObj - startDateObj) / (1000 * 3600 * 24)) + 1;
+                const bulanAwalTw = (triwulanVal - 1) * 3;
+                const bulanAkhirTw = bulanAwalTw + 2;
+                const romawi = ['I', 'II', 'III', 'IV'][triwulanVal - 1];
+                labelPeriode = `Triwulan ${romawi} (${namaBulan[bulanAwalTw]} - ${namaBulan[bulanAkhirTw]}) ${tahunVal}`;
+                startDate = new Date(tahunVal, bulanAwalTw, 1, 0, 0, 0, 0);
+                const akhirHariTw = new Date(tahunVal, bulanAkhirTw + 1, 0).getDate();
+                endDate = new Date(tahunVal, bulanAkhirTw, akhirHariTw, 23, 59, 59, 999);
+                jmlHariPeriode = Math.round((endDate.getTime() - startDate.getTime()) / (1000 * 3600 * 24)) + 1;
             } else {
-                if (tglAwalVal && tglAkhirVal) {
-                    const pAwal = tglAwalVal.split('-');
-                    const pAkhir = tglAkhirVal.split('-');
-                    startDateObj = new Date(pAwal[0], pAwal[1] - 1, pAwal[2]);
-                    endDateObj = new Date(pAkhir[0], pAkhir[1] - 1, pAkhir[2], 23, 59, 59);
-                    jumlahHariPeriode = Math.max(1, Math.round((endDateObj - startDateObj) / (1000 * 3600 * 24)) + 1);
-                    labelPeriodeTeks = `${pAwal[2]}/${pAwal[1]}/${pAwal[0]} s/d ${pAkhir[2]}/${pAkhir[1]}/${pAkhir[0]}`;
-                } else {
-                    labelPeriodeTeks = `${namaBulanList[bulanVal - 1]} ${tahunVal}`;
+                const pAwal = tglAwalStr ? tglAwalStr.split('-') : [tahunVal, String(bulanVal).padStart(2, '0'), '01'];
+                const pAkhir = tglAkhirStr ? tglAkhirStr.split('-') : [tahunVal, String(bulanVal).padStart(2, '0'), '01'];
+                startDate = new Date(parseInt(pAwal[0]), parseInt(pAwal[1]) - 1, parseInt(pAwal[2]), 0, 0, 0, 0);
+                endDate = new Date(parseInt(pAkhir[0]), parseInt(pAkhir[1]) - 1, parseInt(pAkhir[2]), 23, 59, 59, 999);
+
+                if (startDate > endDate) {
+                    const temp = startDate;
+                    startDate = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate(), 0, 0, 0, 0);
+                    endDate = new Date(temp.getFullYear(), temp.getMonth(), temp.getDate(), 23, 59, 59, 999);
                 }
+
+                jmlHariPeriode = Math.max(1, Math.round((endDate.getTime() - startDate.getTime()) / (1000 * 3600 * 24)) + 1);
+                labelPeriode = `${konversiKeDDMMYYYY(startDate.toISOString().split('T')[0])} s/d ${konversiKeDDMMYYYY(endDate.toISOString().split('T')[0])}`;
             }
 
-            document.getElementById('lblPeriode1').textContent = labelPeriodeTeks;
-            document.getElementById('lblPeriode2').textContent = labelPeriodeTeks;
-            document.getElementById('lblPeriodePetugas').textContent = labelPeriodeTeks;
-            document.getElementById('lblPeriodeAnalytics').textContent = labelPeriodeTeks;
-            document.getElementById('lblPeriodeTabel').textContent = labelPeriodeTeks;
-            document.getElementById('lblPeriodeMutu').textContent = labelPeriodeTeks;
+            document.getElementById('lblPeriode1').textContent = labelPeriode;
+            document.getElementById('lblPeriode2').textContent = labelPeriode;
+            document.getElementById('lblPeriodePetugas').textContent = labelPeriode;
+            document.getElementById('lblPeriodeAnalytics').textContent = labelPeriode;
+            document.getElementById('lblPeriodeTabel').textContent = labelPeriode;
+            document.getElementById('lblPeriodeMutu').textContent = labelPeriode;
+            document.querySelectorAll('.lblPeriodeAkhir').forEach(el => {
+                el.textContent = labelPeriode;
+            });
 
-            let totalPasien = 0;
-            let masihRawat = 0;
-            let pulangIzinDokter = 0;
+            const rows = Array.from(document.querySelectorAll('#tabelPasienBody tr'));
+
+            let totalDirawat = 0;
+            let masihDirawat = 0;
+            let izinDokter = 0;
             let pulangPaksa = 0;
-            let meninggalDunia = 0;
+            let meninggal = 0;
             let rujukMandiri = 0;
             let rujukAntarRS = 0;
+
             let pindahAnggrek = 0;
             let pindahBougenville = 0;
             let pindahCempaka = 0;
@@ -5938,103 +6082,106 @@
             let pindahPerina = 0;
             let pindahICU = 0;
 
-            let bpjs = 0;
-            let umum = 0;
-            let jpkm = 0;
-            let lain = 0;
+            let totalHariPerawatan = 0;
+            let totalPasienKeluar = 0;
+
+            let countBPJS = 0;
+            let countUmum = 0;
+            let countJPKM = 0;
+            let countLain = 0;
+
             let mapDiagnosa = {};
             let mapDPJP = {};
 
-            let totalHariPerawatan = 0;
-            let totalPasienKeluar = 0;
-            let totalLamaRawatPasienKeluar = 0;
-
-            const rows = document.querySelectorAll('#tabelPasienBody tr');
             rows.forEach(row => {
                 const tglMasukTxt = row.cells[5].textContent.trim();
-                const statusBayarTxt = row.cells[6].textContent.trim();
-                const dokterLengkap = row.getAttribute('data-dokter') || row.cells[8].textContent.trim();
-                const statusKeluarTxt = row.cells[10].textContent.trim();
-                const lamaRawatTxt = row.cells[11].textContent.trim();
-                const diagnosaTxt = row.cells[12].textContent.trim();
+                const tglKeluarTxt = row.cells[9].textContent.trim();
+                if (!tglMasukTxt || tglMasukTxt === '-') {
+                    row.setAttribute('data-inperiode', 'false');
+                    return;
+                }
 
-                let cocokPeriode = false;
-                if (tglMasukTxt && tglMasukTxt !== '-') {
-                    const parts = tglMasukTxt.split('/');
-                    if (parts.length === 3) {
-                        const rowDateObj = new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
-                        if (startDateObj && endDateObj) {
-                            cocokPeriode = (rowDateObj >= startDateObj && rowDateObj <= endDateObj);
-                        }
+                const pMasuk = tglMasukTxt.split('/');
+                const tMasuk = new Date(pMasuk[2], pMasuk[1] - 1, pMasuk[0]);
+
+                let tKeluar = null;
+                let sudahKeluar = false;
+                if (tglKeluarTxt && tglKeluarTxt !== '-') {
+                    const pKel = tglKeluarTxt.split('/');
+                    tKeluar = new Date(pKel[2], pKel[1] - 1, pKel[0]);
+                    sudahKeluar = true;
+                }
+
+                const statusKeluarTxt = row.cells[10].textContent.trim();
+                const isMasihRawatStatus = statusKeluarTxt === 'Masih di rawat' || statusKeluarTxt === '-';
+
+                const isMasukDiPeriode = (tMasuk >= startDate && tMasuk <= endDate);
+                const isKeluarDiPeriode = (sudahKeluar && !isMasihRawatStatus && tKeluar >= startDate && tKeluar <= endDate);
+                const isSedangDirawatPeriode = (tMasuk <= endDate) && (isMasihRawatStatus || !sudahKeluar || (tKeluar && tKeluar >= startDate));
+
+                const tAkhirEfektif = (sudahKeluar && !isMasihRawatStatus && tKeluar) ? tKeluar : endDate;
+                const startOverlap = tMasuk > startDate ? tMasuk : startDate;
+                const endOverlap = tAkhirEfektif < endDate ? tAkhirEfektif : endDate;
+
+                if (startOverlap <= endOverlap) {
+                    const hariDiPeriodeIni = Math.floor((endOverlap.getTime() - startOverlap.getTime()) / (1000 * 3600 * 24)) + 1;
+                    if (hariDiPeriodeIni > 0) {
+                        totalHariPerawatan += hariDiPeriodeIni;
                     }
                 }
 
+                const cocokPeriode = isMasukDiPeriode || isKeluarDiPeriode || isSedangDirawatPeriode;
                 row.setAttribute('data-inperiode', cocokPeriode ? 'true' : 'false');
 
                 if (cocokPeriode) {
-                    totalPasien++;
+                    totalDirawat++;
 
-                    if (statusKeluarTxt === 'Masih di rawat' || statusKeluarTxt === '-') masihRawat++;
-                    else if (statusKeluarTxt === 'Pulang Izin Dokter') pulangIzinDokter++;
-                    else if (statusKeluarTxt === 'Pulang Paksa') pulangPaksa++;
-                    else if (statusKeluarTxt === 'Meninggal Dunia') meninggalDunia++;
-                    else if (statusKeluarTxt === 'Rujuk Mandiri') rujukMandiri++;
-                    else if (statusKeluarTxt === 'Rujuk Antar Rumah Sakit') rujukAntarRS++;
-                    else if (statusKeluarTxt === 'Pindah Ke Anggrek') pindahAnggrek++;
-                    else if (statusKeluarTxt === 'Pindah Ke Bougenville') pindahBougenville++;
-                    else if (statusKeluarTxt === 'Pindah Ke Cempaka') pindahCempaka++;
-                    else if (statusKeluarTxt === 'Pindah Ke Dahlia') pindahDahlia++;
-                    else if (statusKeluarTxt === 'Pindah Ke Kebidanan') pindahKebidanan++;
-                    else if (statusKeluarTxt === 'Pindah Ke Perina') pindahPerina++;
-                    else if (statusKeluarTxt === 'Pindah Ke ICU') pindahICU++;
+                    const bayarTxt = row.cells[6].textContent.trim();
+                    if (bayarTxt === 'BPJS') countBPJS++;
+                    else if (bayarTxt === 'Umum') countUmum++;
+                    else if (bayarTxt === 'JPKM') countJPKM++;
+                    else countLain++;
 
-                    if (statusBayarTxt === 'BPJS') bpjs++;
-                    else if (statusBayarTxt === 'Umum') umum++;
-                    else if (statusBayarTxt === 'JPKM') jpkm++;
-                    else lain++;
-
-                    if (diagnosaTxt && diagnosaTxt !== '-') {
-                        mapDiagnosa[diagnosaTxt] = (mapDiagnosa[diagnosaTxt] || 0) + 1;
+                    const diagTxt = row.cells[12].textContent.trim();
+                    if (diagTxt && diagTxt !== '-') {
+                        mapDiagnosa[diagTxt] = (mapDiagnosa[diagTxt] || 0) + 1;
                     }
 
-                    if (dokterLengkap && dokterLengkap !== '-') {
-                        mapDPJP[dokterLengkap] = (mapDPJP[dokterLengkap] || 0) + 1;
+                    const dokterTxt = (row.getAttribute('data-dokter') || row.cells[8].textContent || '-').trim();
+                    if (dokterTxt && dokterTxt !== '-') {
+                        mapDPJP[dokterTxt] = (mapDPJP[dokterTxt] || 0) + 1;
                     }
 
-                    const lamaAngka = parseInt(lamaRawatTxt) || 0;
-                    totalHariPerawatan += lamaAngka;
-
-                    if (statusKeluarTxt !== 'Masih di rawat' && statusKeluarTxt !== '-') {
+                    if (statusKeluarTxt === 'Masih di rawat' || statusKeluarTxt === '-') {
+                        masihDirawat++;
+                    } else {
                         totalPasienKeluar++;
-                        totalLamaRawatPasienKeluar += lamaAngka;
+                        if (statusKeluarTxt === 'Pulang Izin Dokter') izinDokter++;
+                        else if (statusKeluarTxt === 'Pulang Paksa') pulangPaksa++;
+                        else if (statusKeluarTxt === 'Meninggal Dunia') meninggal++;
+                        else if (statusKeluarTxt === 'Rujuk Mandiri') rujukMandiri++;
+                        else if (statusKeluarTxt === 'Rujuk Antar Rumah Sakit') rujukAntarRS++;
+                        else if (statusKeluarTxt === 'Pindah Ke Anggrek') pindahAnggrek++;
+                        else if (statusKeluarTxt === 'Pindah Ke Bougenville') pindahBougenville++;
+                        else if (statusKeluarTxt === 'Pindah Ke Cempaka') pindahCempaka++;
+                        else if (statusKeluarTxt === 'Pindah Ke Dahlia') pindahDahlia++;
+                        else if (statusKeluarTxt === 'Pindah Ke Kebidanan') pindahKebidanan++;
+                        else if (statusKeluarTxt === 'Pindah Ke Perina') pindahPerina++;
+                        else if (statusKeluarTxt === 'Pindah Ke ICU') pindahICU++;
                     }
                 }
             });
 
             terapkanFilterCepatTabel();
 
-            const kapasitasHari = KAPASITAS_TT * jumlahHariPeriode;
-            const bor = kapasitasHari > 0 ? ((totalHariPerawatan / kapasitasHari) * 100).toFixed(2) : 0;
-            const alos = totalPasienKeluar > 0 ? (totalLamaRawatPasienKeluar / totalPasienKeluar).toFixed(2) : 0;
-            const toi = totalPasienKeluar > 0 ? (((kapasitasHari - totalHariPerawatan) / totalPasienKeluar)).toFixed(2) : 0;
-
-            document.getElementById('valBOR').textContent = bor + ' %';
-            document.getElementById('valALOS').textContent = alos + ' Hari';
-            document.getElementById('valTOI').textContent = toi + ' Hari';
-
-            perbaruiIndikatorAmbangBatas(parseFloat(bor) || 0, parseFloat(alos) || 0, parseFloat(toi) || 0);
-
-            document.getElementById('rumusBOR').innerHTML = `Rumus: <code>(Hari Perawatan ÷ (TT × Hari)) × 100%</code><br>Komponen: ${totalHariPerawatan} ÷ (${KAPASITAS_TT} × ${jumlahHariPeriode}) = ${totalHariPerawatan} hari perawatan`;
-            document.getElementById('rumusALOS').innerHTML = `Rumus: <code>Total Lama Rawat ÷ Pasien Keluar</code><br>Komponen: ${totalLamaRawatPasienKeluar} hari ÷ ${totalPasienKeluar} pasien keluar`;
-            document.getElementById('rumusTOI').innerHTML = `Rumus: <code>((TT × Hari) - Hari Perawatan) ÷ Pasien Keluar</code><br>Komponen: (${kapasitasHari} - ${totalHariPerawatan}) ÷ ${totalPasienKeluar} pasien keluar`;
-
-            document.getElementById('valTotal').textContent = totalPasien + ' Pasien';
-            document.getElementById('valMasihRawat').textContent = masihRawat + ' Pasien';
-            document.getElementById('valIzinDokter').textContent = pulangIzinDokter + ' Pasien';
+            document.getElementById('valTotal').textContent = totalDirawat + ' Pasien';
+            document.getElementById('valMasihRawat').textContent = masihDirawat + ' Pasien';
+            document.getElementById('valIzinDokter').textContent = izinDokter + ' Pasien';
             document.getElementById('valPulangPaksa').textContent = pulangPaksa + ' Pasien';
-            document.getElementById('valMeninggal').textContent = meninggalDunia + ' Pasien';
+            document.getElementById('valMeninggal').textContent = meninggal + ' Pasien';
             document.getElementById('valRujukMandiri').textContent = rujukMandiri + ' Pasien';
             document.getElementById('valRujukAntarRS').textContent = rujukAntarRS + ' Pasien';
+
             document.getElementById('valPindahAnggrek').textContent = pindahAnggrek + ' Pasien';
             document.getElementById('valPindahBougenville').textContent = pindahBougenville + ' Pasien';
             document.getElementById('valPindahCempaka').textContent = pindahCempaka + ' Pasien';
@@ -6044,103 +6191,47 @@
             document.getElementById('valPindahICU').textContent = pindahICU + ' Pasien';
 
             const dpjpContainer = document.getElementById('rekapPerDPJP');
-            const dpjpEntries = Object.entries(mapDPJP).sort((a, b) => b[1] - a[1]);
             if (dpjpContainer) {
-                if (dpjpEntries.length === 0) {
-                    dpjpContainer.innerHTML = `<div class="rekap-list-item"><span>Belum ada data pada periode ini</span><span class="rekap-list-count">0</span></div>`;
+                const sortedDPJP = Object.entries(mapDPJP).sort((a, b) => b[1] - a[1]);
+                if (sortedDPJP.length === 0) {
+                    dpjpContainer.innerHTML = `<div class="rekap-list-item"><span>Belum ada data</span><span class="rekap-list-count">0</span></div>`;
                 } else {
-                    dpjpContainer.innerHTML = dpjpEntries.map(([dok, jml]) =>
-                        `<div class="rekap-list-item"><span>${dok}</span><span class="rekap-list-count">${jml} Pasien</span></div>`
+                    dpjpContainer.innerHTML = sortedDPJP.map(([namaDokter, jml]) =>
+                        `<div class="rekap-list-item"><span>${namaDokter}</span><span class="rekap-list-count">${jml} Pasien</span></div>`
                     ).join('');
                 }
             }
 
-            renderGrafikBayar(bpjs, umum, jpkm, lain);
+            const kapasitasHariPeriode = KAPASITAS_TT * jmlHariPeriode;
+            const bor = kapasitasHariPeriode > 0 ? ((totalHariPerawatan / kapasitasHariPeriode) * 100).toFixed(2) : '0.00';
+            const alos = totalPasienKeluar > 0 ? (totalHariPerawatan / totalPasienKeluar).toFixed(2) : '0.00';
+            const toi = totalPasienKeluar > 0 ? ((kapasitasHariPeriode - totalHariPerawatan) / totalPasienKeluar).toFixed(2) : '0.00';
+
+            document.getElementById('valBOR').textContent = bor + ' %';
+            document.getElementById('valALOS').textContent = alos + ' Hari';
+            document.getElementById('valTOI').textContent = toi + ' Hari';
+
+            document.getElementById('rumusBOR').innerHTML =
+                `Rumus: <code>(Hari Perawatan ÷ (${KAPASITAS_TT} TT × ${jmlHariPeriode} Hari)) × 100%</code><br>` +
+                `Komponen: ${totalHariPerawatan} ÷ ${kapasitasHariPeriode} = ${bor}%`;
+
+            document.getElementById('rumusALOS').innerHTML =
+                `Rumus: <code>Total Hari Perawatan ÷ Pasien Keluar</code><br>` +
+                `Komponen: ${totalHariPerawatan} hari ÷ ${totalPasienKeluar} pasien = ${alos} hari`;
+
+            document.getElementById('rumusTOI').innerHTML =
+                `Rumus: <code>((${KAPASITAS_TT} TT × ${jmlHariPeriode} Hari) - Hari Perawatan) ÷ Pasien Keluar</code><br>` +
+                `Komponen: (${kapasitasHariPeriode} - ${totalHariPerawatan}) ÷ ${totalPasienKeluar} = ${toi} hari`;
+
+            perbaruiIndikatorAmbangBatas(parseFloat(bor), parseFloat(alos), parseFloat(toi));
+
+            renderGrafikBayar(countBPJS, countUmum, countJPKM, countLain);
             renderGrafikDiagnosa(mapDiagnosa);
+            renderGrafikTrenTahunan(rows, tahunVal);
 
-            let arrBorTren = [];
-            let arrAlosTren = [];
-            let arrToiTren = [];
-
-            for (let b = 0; b < 12; b++) {
-                const daysInB = new Date(tahunVal, b + 1, 0).getDate();
-                let hpB = 0;
-                let pkB = 0;
-                let lrB = 0;
-
-                rows.forEach(row => {
-                    const tglM = row.cells[5].textContent.trim();
-                    const stK = row.cells[10].textContent.trim();
-                    const lr = parseInt(row.cells[11].textContent) || 0;
-
-                    if (tglM && tglM !== '-') {
-                        const p = tglM.split('/');
-                        if (p.length === 3) {
-                            const rB = parseInt(p[1]) - 1;
-                            const rY = parseInt(p[2]);
-                            if (rB === b && rY === tahunVal) {
-                                hpB += lr;
-                                if (stK !== 'Masih di rawat' && stK !== '-') {
-                                    pkB++;
-                                    lrB += lr;
-                                }
-                            }
-                        }
-                    }
-                });
-
-                const kapB = KAPASITAS_TT * daysInB;
-                arrBorTren.push(kapB > 0 ? parseFloat(((hpB / kapB) * 100).toFixed(2)) : 0);
-                arrAlosTren.push(pkB > 0 ? parseFloat((lrB / pkB).toFixed(2)) : 0);
-                arrToiTren.push(pkB > 0 ? parseFloat((((kapB - hpB) / pkB)).toFixed(2)) : 0);
-            }
-
-            const ctxTren = document.getElementById('chartTrenBulanan').getContext('2d');
-            if (chartTrenInstance) chartTrenInstance.destroy();
-            chartTrenInstance = new Chart(ctxTren, {
-                type: 'line',
-                data: {
-                    labels: namaBulanList,
-                    datasets: [
-                        {
-                            label: 'BOR (%)',
-                            data: arrBorTren,
-                            borderColor: '#3b82f6',
-                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                            tension: 0.3,
-                            borderWidth: 2
-                        },
-                        {
-                            label: 'ALOS (Hari)',
-                            data: arrAlosTren,
-                            borderColor: '#8b5cf6',
-                            backgroundColor: 'rgba(139, 92, 246, 0.1)',
-                            tension: 0.3,
-                            borderWidth: 2
-                        },
-                        {
-                            label: 'TOI (Hari)',
-                            data: arrToiTren,
-                            borderColor: '#f59e0b',
-                            backgroundColor: 'rgba(245, 158, 11, 0.1)',
-                            tension: 0.3,
-                            borderWidth: 2
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    animation: false,
-                    scales: { y: { beginAtZero: true } },
-                    plugins: { legend: { position: 'bottom' } }
-                }
-            });
-
-            if (document.getElementById('pageMutu').classList.contains('active')) {
-                inisialisasiTabelMutuHarian();
-            }
+            inisialisasiTabelMutuHarian();
         }
     </script>
+
 </body>
 </html>
