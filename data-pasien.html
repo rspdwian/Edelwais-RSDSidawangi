@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Pasien - Ruang Edelweis RSD Sidawangi</title>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body>
+
+    <div id="mainApp" style="display:block; opacity:1;">
+        <div class="navbar">
+            <div>
+                <h1>Ruang Edelweis</h1>
+                <p>Rumah Sakit Daerah Sidawangi</p>
+            </div>
+            <div class="nav-links">
+                <button class="nav-btn" onclick="pindahHalaman('halaman-utama.html')">🏠 Halaman Utama</button>
+                <button class="nav-btn active" onclick="pindahHalaman('data-pasien.html')">👥 Data Pasien</button>
+                <button class="nav-btn" onclick="pindahHalaman('mutu.html')">🛡️ Mutu</button>
+            </div>
+            <div class="user-info">
+                <span>Petugas: <strong id="loggedInUser">Admin</strong></span>
+                <button class="btn-logout" onclick="handleLogout()">Keluar</button>
+            </div>
+        </div>
+
+        <div class="dashboard-container">
+
+            <div class="filter-card">
+                <div class="filter-title">
+                    📅 Periode Laporan
+                    <span id="badgeModeFilter" class="mode-badge">Mode Bulanan</span>
+                </div>
+                <div class="filter-controls">
+                    <select id="filterMode" class="filter-select" onchange="gantiModeFilter()">
+                        <option value="bulan">Mode Bulanan</option>
+                        <option value="triwulan">Mode Triwulan</option>
+                        <option value="custom">Mode Rentang Tanggal</option>
+                    </select>
+
+                    <div id="wrapperFilterBulan" style="display: flex; gap: 8px;">
+                        <select id="filterBulan" class="filter-select" onchange="updateDataBulan()">
+                            <option value="1">Januari</option>
+                            <option value="2">Februari</option>
+                            <option value="3">Maret</option>
+                            <option value="4">April</option>
+                            <option value="5">Mei</option>
+                            <option value="6">Juni</option>
+                            <option value="7">Juli</option>
+                            <option value="8">Agustus</option>
+                            <option value="9">September</option>
+                            <option value="10">Oktober</option>
+                            <option value="11">November</option>
+                            <option value="12">Desember</option>
+                        </select>
+                        <select id="filterTahun" class="filter-select" onchange="updateDataBulan()">
+                            <option value="2026" selected>2026</option>
+                            <option value="2025">2025</option>
+                            <option value="2024">2024</option>
+                        </select>
+                    </div>
+
+                    <div id="wrapperFilterTriwulan" style="display: none; gap: 8px;">
+                        <select id="filterTriwulan" class="filter-select" onchange="updateDataBulan()">
+                            <option value="1">Triwulan I (Jan - Mar)</option>
+                            <option value="2">Triwulan II (Apr - Jun)</option>
+                            <option value="3">Triwulan III (Jul - Sep)</option>
+                            <option value="4" selected>Triwulan IV (Okt - Des)</option>
+                        </select>
+                    </div>
+
+                    <div id="wrapperFilterCustom" style="display: none; align-items: center; gap: 6px;">
+                        <input type="date" id="filterTglAwal" class="filter-date" onchange="updateDataBulan()">
+                        <span style="font-size: 12px; font-weight: 600;">s/d</span>
+                        <input type="date" id="filterTglAkhir" class="filter-date" onchange="updateDataBulan()">
+                    </div>
+
+                    <button type="button" onclick="bersihkanDataLalu()" style="padding: 8px 12px; background-color: #ef4444; color: white; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;">
+                        🧹 Bersihkan Data &gt; 10 Tahun
+                    </button>
+                </div>
+            </div>
+
+            <!-- ================= HALAMAN 2: DATA PASIEN ================= -->
+            <div id="pageDataPasien" class="app-page active" style="opacity:1; transform:none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>📝 Input / Edit Data Pasien</h3>
+                        <button type="button" class="btn-secondary" onclick="resetFormPasien()">Bersihkan Form</button>
+                    </div>
+                    <form id="formPasien" onsubmit="simpanDataPasien(event)">
+                        <input type="hidden" id="editId">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>No. RM *</label>
+                                <input type="text" id="noRM" required placeholder="Contoh: 001234">
+                            </div>
+                            <div class="form-group">
+                                <label>Nama Pasien *</label>
+                                <input type="text" id="namaPasien" required placeholder="Nama lengkap pasien">
+                            </div>
+                            <div class="form-group">
+                                <label>Jenis Kelamin *</label>
+                                <select id="jk" required>
+                                    <option value="">-- Pilih --</option>
+                                    <option value="Laki-laki">Laki-laki</option>
+                                    <option value="Perempuan">Perempuan</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Tanggal Masuk *</label>
+                                <input type="date" id="tglMasuk" required onchange="hitungHariRawatOtomatis()">
+                            </div>
+                            <div class="form-group">
+                                <label>Tanggal Keluar</label>
+                                <input type="date" id="tglKeluar" onchange="hitungHariRawatOtomatis()">
+                            </div>
+                            <div class="form-group">
+                                <label>Hari Perawatan (Otomatis)</label>
+                                <input type="number" id="hariRawat" min="0" value="0" readonly style="background-color: #f1f5f9; font-weight: 600; color: #1e3a8a;">
+                            </div>
+                            <div class="form-group">
+                                <label>Cara Bayar *</label>
+                                <select id="caraBayar" required>
+                                    <option value="">-- Pilih --</option>
+                                    <option value="BPJS PBI">BPJS PBI</option>
+                                    <option value="BPJS Non PBI">BPJS Non PBI</option>
+                                    <option value="Umum">Umum</option>
+                                    <option value="Asuransi Lain">Asuransi Lain</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>DPJP *</label>
+                                <input type="text" id="dpjp" required list="listDPJP" placeholder="Nama dokter DPJP">
+                                <datalist id="listDPJP">
+                                    <option value="dr. Ahmad, Sp.PD">
+                                    <option value="dr. Budi, Sp.A">
+                                    <option value="dr. Citra, Sp.B">
+                                    <option value="dr. Dewi, Sp.OG">
+                                </datalist>
+                            </div>
+                            <div class="form-group">
+                                <label>Perawat Penanggung Jawab *</label>
+                                <select id="perawatPJ" required>
+                                    <option value="">-- Pilih Perawat --</option>
+                                    <option value="Ns. Rina, S.Kep">Ns. Rina, S.Kep</option>
+                                    <option value="Ns. Andi, S.Kep">Ns. Andi, S.Kep</option>
+                                    <option value="Ns. Sari, S.Kep">Ns. Sari, S.Kep</option>
+                                    <option value="Ns. Dedi, S.Kep">Ns. Dedi, S.Kep</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Diagnosa Medis *</label>
+                                <input type="text" id="diagnosa" required placeholder="Contoh: Febris / Typhoid">
+                            </div>
+                            <div class="form-group">
+                                <label>Status Pulang / Keluar *</label>
+                                <select id="statusPulang" required>
+                                    <option value="Masih Dirawat">Masih Dirawat</option>
+                                    <option value="Pulang Atas Izin Dokter">Pulang Atas Izin Dokter</option>
+                                    <option value="Pulang Paksa / APS">Pulang Paksa / APS</option>
+                                    <option value="Meninggal Dunia">Meninggal Dunia</option>
+                                    <option value="Rujuk Mandiri">Rujuk Mandiri</option>
+                                    <option value="Rujuk Antar RS">Rujuk Antar RS</option>
+                                    <option value="Pindah ke R. Anggrek">Pindah ke R. Anggrek</option>
+                                    <option value="Pindah ke R. Bougenville">Pindah ke R. Bougenville</option>
+                                    <option value="Pindah ke R. Cempaka">Pindah ke R. Cempaka</option>
+                                    <option value="Pindah ke R. Dahlia">Pindah ke R. Dahlia</option>
+                                    <option value="Pindah ke R. Kebidanan">Pindah ke R. Kebidanan</option>
+                                    <option value="Pindah ke R. Perina">Pindah ke R. Perina</option>
+                                    <option value="Pindah ke R. ICU">Pindah ke R. ICU</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Keterangan Tambahan</label>
+                                <input type="text" id="keterangan" placeholder="Opsional">
+                            </div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary" id="btnSimpanPasien">💾 Simpan Data Pasien</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>📋 Daftar Data Pasien (<span id="lblPeriodeTabel">November 2026</span>)</h3>
+                        <div class="table-actions">
+                            <input type="text" id="cariPasien" class="search-input" placeholder="🔍 Cari nama / No. RM / diagnosa..." onkeyup="renderTabelPasien()">
+                            <button type="button" class="btn-export" onclick="exportExcelPasien()">📊 Export Excel</button>
+                            <button type="button" class="btn-secondary" onclick="backupDataJSON()">⬇️ Backup JSON</button>
+                            <label class="btn-secondary" style="cursor: pointer; margin: 0;">
+                                ⬆️ Restore JSON
+                                <input type="file" id="fileRestoreJSON" accept=".json" style="display: none;" onchange="restoreDataJSON(event)">
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="quick-filter-bar">
+                        <span class="quick-filter-label">Filter Cepat:</span>
+                        <button type="button" class="chip-btn active" data-qf="ALL" onclick="setQuickFilter('ALL', this)">Semua</button>
+                        <button type="button" class="chip-btn" data-qf="Masih Dirawat" onclick="setQuickFilter('Masih Dirawat', this)">Masih Dirawat</button>
+                        <button type="button" class="chip-btn" data-qf="Pulang Atas Izin Dokter" onclick="setQuickFilter('Pulang Atas Izin Dokter', this)">Pulang Izin Dokter</button>
+                        <button type="button" class="chip-btn" data-qf="Meninggal Dunia" onclick="setQuickFilter('Meninggal Dunia', this)">Meninggal</button>
+                        <button type="button" class="chip-btn" data-qf="BPJS" onclick="setQuickFilter('BPJS', this)">BPJS</button>
+                        <button type="button" class="chip-btn" data-qf="Umum" onclick="setQuickFilter('Umum', this)">Umum</button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table id="tabelPasien">
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>No. RM</th>
+                                    <th>Nama Pasien</th>
+                                    <th>JK</th>
+                                    <th>Tgl Masuk</th>
+                                    <th>Tgl Keluar</th>
+                                    <th>Hari</th>
+                                    <th>Cara Bayar</th>
+                                    <th>DPJP</th>
+                                    <th>Perawat PJ</th>
+                                    <th>Diagnosa</th>
+                                    <th>Status</th>
+                                    <th>Keterangan</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelPasienBody">
+                                <tr>
+                                    <td colspan="14" style="text-align: center; padding: 20px; color: #64748b;">Memuat data pasien dari Firebase...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
