@@ -1658,6 +1658,43 @@
             color: #0f766e;
         }
 
+
+        .agregasi-excel-box {
+            padding: 8px 4px;
+            background-color: #ffffff;
+        }
+
+        .table-agregasi-excel {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+            color: #0f172a;
+            background-color: #ffffff;
+        }
+
+        .table-agregasi-excel th,
+        .table-agregasi-excel td {
+            border: 1px solid #8c96a5;
+            padding: 6px 10px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .table-agregasi-excel thead th {
+            background-color: #e9edf2;
+            color: #0f172a;
+            font-weight: 700;
+        }
+
+        .table-agregasi-excel tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .table-agregasi-excel .col-bulan-excel {
+            font-weight: 600;
+            color: #0f172a;
+        }
+
     </style>
 
     <!-- Firebase App (Core SDK) & Realtime Database SDK -->
@@ -2921,29 +2958,36 @@
                         </div>
                     </div>
 
-                    <!-- SUB 4: AGRASI DAN TABULASI DATA -->
+                    <!-- SUB 4: AGRASI DAN TABULASI DATA (12 BULAN DALAM 1 TAHUN) -->
                     <div id="subAkhirAgregasi" class="mutu-subpage">
                         <div class="card">
                             <div class="card-header">
-                                <h3>🧮 Agregasi dan Tabulasi Data (<span class="lblPeriodeAkhir">November 2026</span>)</h3>
+                                <h3>🧮 Agrasi dan Tabulasi Data (Tahun <span id="lblTahunAgregasiAkhir">2026</span>)</h3>
+                                <div class="header-actions">
+                                    <select id="pilihIndikatorAgregasiAkhir" class="quick-filter-select" onchange="renderAgregasiTabulasiTahunanAkhir()"></select>
+                                    <div style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600;">
+                                        <label for="inputTargetAgregasiAkhir">Target (%):</label>
+                                        <input type="number" id="inputTargetAgregasiAkhir" value="100" min="0" max="100" step="1" style="width: 66px; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 700; text-align: center;" oninput="renderAgregasiTabulasiTahunanAkhir()">
+                                    </div>
+                                </div>
                             </div>
-                            <div class="table-responsive">
-                                <table class="table-agregasi">
-                                    <thead>
-                                        <tr>
-                                            <th width="42">No</th>
-                                            <th width="65">Kode</th>
-                                            <th style="text-align: left;">Nama Indikator</th>
-                                            <th width="110">Kelompok</th>
-                                            <th width="85">Total NUM</th>
-                                            <th width="95">Total DENUM</th>
-                                            <th width="80">Target</th>
-                                            <th width="100">Capaian (%)</th>
-                                            <th width="115">Status Target</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="tbodyAgregasiTabulasiMutuAkhir"></tbody>
-                                </table>
+                            <div class="agregasi-excel-box">
+                                <div class="table-responsive">
+                                    <table class="table-agregasi-excel">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 12%;">Bulan</th>
+                                                <th style="width: 12%;">Num</th>
+                                                <th style="width: 12%;">Denum</th>
+                                                <th style="width: 13%;">Permil</th>
+                                                <th style="width: 15%;">Kepatuhan</th>
+                                                <th style="width: 13%;">Target</th>
+                                                <th style="width: 23%;">Persentase Varians</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="tbodyAgregasiTabulasiMutuAkhir"></tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -3276,6 +3320,7 @@
         function inisialisasiKontrolMutuAkhir() {
             const selRaw = document.getElementById('filterIndikatorRawData');
             const selRun = document.getElementById('pilihIndikatorRunChart');
+            const selAgregasi = document.getElementById('pilihIndikatorAgregasiAkhir');
 
             if (selRaw) {
                 semuaIndikatorMutu.forEach(ind => {
@@ -3289,6 +3334,18 @@
                 });
                 if (!selRaw.value) {
                     selRaw.value = 'U1';
+                }
+            }
+
+            if (selAgregasi && selAgregasi.options.length === 0) {
+                semuaIndikatorMutu.forEach(ind => {
+                    const opt = document.createElement('option');
+                    opt.value = ind.id;
+                    opt.textContent = `${ind.id} - ${ind.nama}`;
+                    selAgregasi.appendChild(opt);
+                });
+                if (semuaIndikatorMutu.some(x => x.id === 'U1')) {
+                    selAgregasi.value = 'U1';
                 }
             }
 
@@ -3917,32 +3974,115 @@
                 }
             }
 
-            const tbodyAgregasi = document.getElementById('tbodyAgregasiTabulasiMutuAkhir');
-            if (tbodyAgregasi) {
-                tbodyAgregasi.innerHTML = semuaData.map((item, idx) => {
-                    const isNas = daftarIndikatorNasional.some(x => x.id === item.id);
-                    const isUnit = daftarIndikatorUnit.some(x => x.id === item.id);
-                    const kelompok = isNas ? 'Nasional' : (isUnit ? 'Unit' : 'Prioritas RS');
-                    const tercapai = item.totalPct >= item.target;
-                    const badgeHtml = tercapai
-                        ? `<span class="badge badge-success">Memenuhi Target</span>`
-                        : `<span class="badge badge-warning">Perlu Perbaikan</span>`;
+            renderAgregasiTabulasiTahunanAkhir();
+        }
 
-                    return `
+        let tokenRenderAgregasiAkhir = 0;
+
+        function renderAgregasiTabulasiTahunanAkhir() {
+            const tbodyAgregasi = document.getElementById('tbodyAgregasiTabulasiMutuAkhir');
+            if (!tbodyAgregasi) return;
+
+            const tahunVal = parseInt(document.getElementById('filterTahun').value) || 2026;
+            const lblTahun = document.getElementById('lblTahunAgregasiAkhir');
+            if (lblTahun) lblTahun.textContent = String(tahunVal);
+
+            const selInd = document.getElementById('pilihIndikatorAgregasiAkhir');
+            const kodeInd = selInd && selInd.value ? selInd.value : 'U1';
+
+            const inpTarget = document.getElementById('inputTargetAgregasiAkhir');
+            const targetVal = inpTarget ? (parseFloat(inpTarget.value) || 0) : 100;
+
+            const namaBulanSingkatTabel = [
+                'Jan', 'Feb', 'Mar', 'April', 'Mei', 'Juni',
+                'Juli', 'Agsts', 'Sept', 'Okt', 'Nov', 'Des'
+            ];
+
+            const currentToken = ++tokenRenderAgregasiAkhir;
+            const { bulanVal: bulanAktif, tahunVal: tahunAktif } = getPeriodeMutuAktif();
+
+            const promises = [];
+            for (let bulan = 1; bulan <= 12; bulan++) {
+                const keyPeriode = `${tahunVal}_Bulan_${bulan}`;
+                promises.push(
+                    database.ref(`mutuBulananEdelweis/${keyPeriode}`).once('value').then((snap) => ({
+                        bulan,
+                        data: snap.val() || null
+                    }))
+                );
+            }
+
+            Promise.all(promises).then((hasilBulanan) => {
+                if (currentToken !== tokenRenderAgregasiAkhir) return;
+
+                let htmlRows = '';
+                hasilBulanan.forEach(({ bulan, data }) => {
+                    const jmlHari = new Date(tahunVal, bulan, 0).getDate();
+                    const pakaiDomAktif = (tahunVal === tahunAktif && bulan === bulanAktif);
+
+                    let sumNum = 0;
+                    let sumDenum = 0;
+
+                    for (let d = 1; d <= jmlHari; d++) {
+                        let vNum = 0;
+                        let vDen = 0;
+
+                        if (pakaiDomAktif) {
+                            const inpNum = document.getElementById(`mutu-${kodeInd}-${d}-NUM`);
+                            const inpDen = document.getElementById(`mutu-${kodeInd}-${d}-DENUM`);
+                            if (inpNum || inpDen) {
+                                vNum = parseFloat(inpNum ? inpNum.value : 0) || 0;
+                                vDen = parseFloat(inpDen ? inpDen.value : 0) || 0;
+                            } else if (data) {
+                                vNum = parseFloat(data[`${kodeInd}_${d}_NUM`] || 0) || 0;
+                                vDen = parseFloat(data[`${kodeInd}_${d}_DENUM`] || 0) || 0;
+                            }
+                        } else if (data) {
+                            vNum = parseFloat(data[`${kodeInd}_${d}_NUM`] || 0) || 0;
+                            vDen = parseFloat(data[`${kodeInd}_${d}_DENUM`] || 0) || 0;
+                        }
+
+                        sumNum += vNum;
+                        sumDenum += vDen;
+                    }
+
+                    // PERMIL : Hasil NUM dibagi Hasil DENUM dikali 1000
+                    const permil = sumDenum > 0 ? Math.round((sumNum / sumDenum) * 1000) : 0;
+
+                    // KEPATUHAN : Hasil NUM dibagi Hasil DENUM dikali 100 (dalam bentuk Persen)
+                    const kepatuhan = sumDenum > 0 ? Math.round((sumNum / sumDenum) * 100) : 0;
+
+                    // PERSENTASE VARIAN : TARGET dikurangi KEPATUHAN (dalam bentuk Persen)
+                    const persentaseVarians = Math.round(targetVal - kepatuhan);
+
+                    htmlRows += `
                         <tr>
-                            <td>${idx + 1}</td>
-                            <td><strong>${item.id}</strong></td>
-                            <td style="text-align: left; font-weight: 600;">${item.nama}</td>
-                            <td>${kelompok}</td>
-                            <td>${item.sumNum}</td>
-                            <td>${item.sumDenum}</td>
-                            <td>${item.target}%</td>
-                            <td style="font-weight: 800;">${item.totalPct}%</td>
-                            <td>${badgeHtml}</td>
+                            <td class="col-bulan-excel">${namaBulanSingkatTabel[bulan - 1]}</td>
+                            <td>${sumNum}</td>
+                            <td>${sumDenum}</td>
+                            <td>${permil}</td>
+                            <td>${kepatuhan}%</td>
+                            <td>${Math.round(targetVal)}%</td>
+                            <td>${persentaseVarians}%</td>
                         </tr>
                     `;
-                }).join('');
-            }
+                });
+
+                tbodyAgregasi.innerHTML = htmlRows;
+            }).catch(() => {
+                if (currentToken !== tokenRenderAgregasiAkhir) return;
+                tbodyAgregasi.innerHTML = namaBulanSingkatTabel.map((nm) => `
+                    <tr>
+                        <td class="col-bulan-excel">${nm}</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0</td>
+                        <td>0%</td>
+                        <td>${Math.round(targetVal)}%</td>
+                        <td>${Math.round(targetVal)}%</td>
+                    </tr>
+                `).join('');
+            });
         }
 
         function renderRunChartMutuAkhir(semuaData = null) {
