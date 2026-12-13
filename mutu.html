@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mutu - Ruang Edelweis RSD Sidawangi</title>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+</head>
+<body>
+
+    <div id="mainApp" style="display:block; opacity:1;">
+        <div class="navbar">
+            <div>
+                <h1>Ruang Edelweis</h1>
+                <p>Rumah Sakit Daerah Sidawangi</p>
+            </div>
+            <div class="nav-links">
+                <button class="nav-btn" onclick="pindahHalaman('halaman-utama.html')">🏠 Halaman Utama</button>
+                <button class="nav-btn" onclick="pindahHalaman('data-pasien.html')">👥 Data Pasien</button>
+                <button class="nav-btn active" onclick="pindahHalaman('mutu.html')">🛡️ Mutu</button>
+            </div>
+            <div class="user-info">
+                <span>Petugas: <strong id="loggedInUser">Admin</strong></span>
+                <button class="btn-logout" onclick="handleLogout()">Keluar</button>
+            </div>
+        </div>
+
+        <div class="dashboard-container">
+
+            <div class="filter-card">
+                <div class="filter-title">
+                    📅 Periode Laporan
+                    <span id="badgeModeFilter" class="mode-badge">Mode Bulanan</span>
+                </div>
+                <div class="filter-controls">
+                    <select id="filterMode" class="filter-select" onchange="gantiModeFilter()">
+                        <option value="bulan">Mode Bulanan</option>
+                        <option value="triwulan">Mode Triwulan</option>
+                        <option value="custom">Mode Rentang Tanggal</option>
+                    </select>
+
+                    <div id="wrapperFilterBulan" style="display: flex; gap: 8px;">
+                        <select id="filterBulan" class="filter-select" onchange="updateDataBulan()">
+                            <option value="1">Januari</option>
+                            <option value="2">Februari</option>
+                            <option value="3">Maret</option>
+                            <option value="4">April</option>
+                            <option value="5">Mei</option>
+                            <option value="6">Juni</option>
+                            <option value="7">Juli</option>
+                            <option value="8">Agustus</option>
+                            <option value="9">September</option>
+                            <option value="10">Oktober</option>
+                            <option value="11">November</option>
+                            <option value="12">Desember</option>
+                        </select>
+                        <select id="filterTahun" class="filter-select" onchange="updateDataBulan()">
+                            <option value="2026" selected>2026</option>
+                            <option value="2025">2025</option>
+                            <option value="2024">2024</option>
+                        </select>
+                    </div>
+
+                    <div id="wrapperFilterTriwulan" style="display: none; gap: 8px;">
+                        <select id="filterTriwulan" class="filter-select" onchange="updateDataBulan()">
+                            <option value="1">Triwulan I (Jan - Mar)</option>
+                            <option value="2">Triwulan II (Apr - Jun)</option>
+                            <option value="3">Triwulan III (Jul - Sep)</option>
+                            <option value="4" selected>Triwulan IV (Okt - Des)</option>
+                        </select>
+                    </div>
+
+                    <div id="wrapperFilterCustom" style="display: none; align-items: center; gap: 6px;">
+                        <input type="date" id="filterTglAwal" class="filter-date" onchange="updateDataBulan()">
+                        <span style="font-size: 12px; font-weight: 600;">s/d</span>
+                        <input type="date" id="filterTglAkhir" class="filter-date" onchange="updateDataBulan()">
+                    </div>
+
+                    <button type="button" onclick="bersihkanDataLalu()" style="padding: 8px 12px; background-color: #ef4444; color: white; border: none; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer;">
+                        🧹 Bersihkan Data &gt; 10 Tahun
+                    </button>
+                </div>
+            </div>
+
+            <!-- ================= HALAMAN 3: MUTU ================= -->
+            <div id="pageMutu" class="app-page active" style="opacity:1; transform:none;">
+                <div class="section-title">🛡️ Mutu - Ruang Edelweis (<span id="lblPeriodeMutu">November 2026</span>)</div>
+
+                <div class="mutu-main-tabs">
+                    <button type="button" class="mutu-main-tab active" id="tabBagianMutuAwal" onclick="switchBagianMutu('mutuAwal', this)">
+                        📌 Mutu Awal
+                    </button>
+                    <button type="button" class="mutu-main-tab" id="tabBagianMutuAkhir" onclick="switchBagianMutu('mutuAkhir', this)">
+                        📊 Mutu Akhir
+                    </button>
+                </div>
+
+                <!-- ==================== BAGIAN 1: MUTU AWAL ==================== -->
+                <div id="bagianMutuAwal" class="mutu-section-panel active">
+                    <div class="mutu-sub-tabs">
+                        <button type="button" class="mutu-sub-tab active" data-sub="data" onclick="switchSubMenuMutu('data', this)">📋 Data</button>
+                        <button type="button" class="mutu-sub-tab" data-sub="grafik" onclick="switchSubMenuMutu('grafik', this)">📈 Grafik</button>
+                        <button type="button" class="mutu-sub-tab" data-sub="kesimpulan" onclick="switchSubMenuMutu('kesimpulan', this)">📑 Kesimpulan</button>
+                    </div>
+
+                    <!-- SUB-MENU 1A: DATA MUTU AWAL -->
+                    <div id="subMutuData" class="mutu-sub-panel active">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>📋 Indikator Nasional Mutu (N1 - N6) Harian - <span class="lblPeriodeAkhir">November 2026</span></h3>
+                                <div class="table-actions">
+                                    <button type="button" class="btn-secondary" onclick="sinkronkanDariDataPasien()">🔄 Sinkronkan dari Data Pasien</button>
+                                    <button type="button" class="btn-primary" onclick="simpanDataMutuBulanan()">💾 Simpan Data Mutu</button>
+                                    <button type="button" class="btn-export" onclick="exportExcelMutu()">📊 Export Excel Mutu</button>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive">
+                                <table id="tabelMutuNasional" class="mutu-table">
+                                    <thead>
+                                        <tr>
+                                            <th rowspan="2">Tanggal</th>
+                                            <th colspan="2">N1: Kepatuhan Kebersihan Tangan</th>
+                                            <th colspan="2">N2: Kepatuhan Penggunaan APD</th>
+                                            <th colspan="2">N3: Kepatuhan Identifikasi Pasien</th>
+                                            <th colspan="2">N4: Waktu Tanggap Operasi SC</th>
+                                            <th colspan="2">N5: Waktu Tunggu Rawat Jalan</th>
+                                            <th colspan="2">N6: Penundaan Operasi Elektif</th>
+                                        </tr>
+                                        <tr>
+                                            <th>NUM</th>
+                                            <th>DNUM</th>
+                                            <th>NUM</th>
+                                            <th>DNUM</th>
+                                            <th>NUM</th>
+                                            <th>DNUM</th>
+                                            <th>NUM</th>
+                                            <th>DNUM</th>
+                                            <th>NUM</th>
+                                            <th>DNUM</th>
+                                            <th>NUM</th>
+                                            <th>DNUM</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbodyMutuNasional"></tbody>
+                                    <tfoot id="tfootMutuNasional"></tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUB-MENU 1B: GRAFIK MUTU AWAL -->
+                    <div id="subMutuGrafik" class="mutu-sub-panel">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>📈 Grafik Capaian Indikator Mutu Harian (N1 - N6) - <span class="lblPeriodeAkhir">November 2026</span></h3>
+                            </div>
+                            <div class="chart-container" style="height: 360px;">
+                                <canvas id="chartMutuHarian"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUB-MENU 1C: KESIMPULAN MUTU AWAL -->
+                    <div id="subMutuKesimpulan" class="mutu-sub-panel">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>📑 Kesimpulan NUM &amp; DNUM Tahunan (Januari - Desember <span id="lblTahunKesimpulan">2026</span>)</h3>
+                            </div>
+                            <div class="table-responsive">
+                                <table id="tabelKesimpulanMutu" class="mutu-table">
+                                    <thead>
+                                        <tr>
+                                            <th rowspan="2">Bulan</th>
+                                            <th colspan="2">N1</th>
+                                            <th colspan="2">N2</th>
+                                            <th colspan="2">N3</th>
+                                            <th colspan="2">N4</th>
+                                            <th colspan="2">N5</th>
+                                            <th colspan="2">N6</th>
+                                        </tr>
+                                        <tr>
+                                            <th>NUM</th>
+                                            <th>DNUM</th>
+                                            <th>NUM</th>
+                                            <th>DNUM</th>
+                                            <th>NUM</th>
+                                            <th>DNUM</th>
+                                            <th>NUM</th>
+                                            <th>DNUM</th>
+                                            <th>NUM</th>
+                                            <th>DNUM</th>
+                                            <th>NUM</th>
+                                            <th>DNUM</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbodyKesimpulanMutu"></tbody>
+                                    <tfoot id="tfootKesimpulanMutu"></tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== BAGIAN 2: MUTU AKHIR ==================== -->
+                <div id="bagianMutuAkhir" class="mutu-section-panel">
+                    <div class="mutu-sub-tabs">
+                        <button type="button" class="mutu-sub-tab active" data-akhir="rencana" onclick="switchSubMenuMutuAkhir('rencana', this)">📝 Rencana Pengumpulan Data</button>
+                        <button type="button" class="mutu-sub-tab" data-akhir="profil" onclick="switchSubMenuMutuAkhir('profil', this)">📄 Profil Indikator</button>
+                        <button type="button" class="mutu-sub-tab" data-akhir="rawdata" onclick="switchSubMenuMutuAkhir('rawdata', this)">🗂️ RAW Data</button>
+                        <button type="button" class="mutu-sub-tab" data-akhir="agregasi" onclick="switchSubMenuMutuAkhir('agregasi', this)">🧮 Agrasi dan Tabulasi Data</button>
+                        <button type="button" class="mutu-sub-tab" data-akhir="runchart" onclick="switchSubMenuMutuAkhir('runchart', this)">📉 Run Chart</button>
+                        <button type="button" class="mutu-sub-tab" data-akhir="analisa" onclick="switchSubMenuMutuAkhir('analisa', this)">🔎 Analisa Indikator Data</button>
+                        <button type="button" class="mutu-sub-tab" data-akhir="grafikakhir" onclick="switchSubMenuMutuAkhir('grafikakhir', this)">📊 Grafik</button>
+                    </div>
+
+                    <!-- SUB-MENU 2.1: RENCANA PENGUMPULAN DATA -->
+                    <div id="subAkhirRencana" class="mutu-sub-panel active">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>📝 Rencana Pengumpulan Data Indikator Mutu - <span class="lblPeriodeAkhir">November 2026</span></h3>
+                                <button type="button" class="btn-primary" onclick="simpanRencanaPengumpulanData()">💾 Simpan Rencana</button>
+                            </div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Unit / Ruangan</label>
+                                    <input type="text" id="rencanaUnit" value="Ruang Edelweis">
+                                </div>
+                                <div class="form-group">
+                                    <label>Penanggung Jawab Pengumpulan</label>
+                                    <input type="text" id="rencanaPJ" placeholder="Nama petugas / kepala ruangan">
+                                </div>
+                                <div class="form-group">
+                                    <label>Frekuensi Pengumpulan</label>
+                                    <select id="rencanaFrekuensi">
+                                        <option value="Harian">Harian</option>
+                                        <option value="Mingguan">Mingguan</option>
+                                        <option value="Bulanan" selected>Bulanan</option>
+                                        <option value="Triwulanan">Triwulanan</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Sumber Data</label>
+                                    <input type="text" id="rencanaSumber" placeholder="Rekam medis, observasi langsung, sensus harian">
+                                </div>
+                            </div>
+                            <div class="form-group" style="margin-top: 14px;">
+                                <label>Rencana / Catatan Pelaksanaan</label>
+                                <textarea id="rencanaCatatan" rows="3" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px;" placeholder="Uraikan mekanisme pencatatan, validasi, dan pelaporan data..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUB-MENU 2.2: PROFIL INDIKATOR -->
+                    <div id="subAkhirProfil" class="mutu-sub-panel">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>📄 Profil Indikator Mutu</h3>
+                                <div class="table-actions">
+                                    <select id="profilIndikatorSelect" class="filter-select" onchange="muatProfilIndikator()">
+                                        <option value="N1">N1 - Kepatuhan Kebersihan Tangan</option>
+                                        <option value="N2">N2 - Kepatuhan Penggunaan APD</option>
+                                        <option value="N3">N3 - Kepatuhan Identifikasi Pasien</option>
+                                        <option value="N4">N4 - Waktu Tanggap Operasi SC</option>
+                                        <option value="N5">N5 - Waktu Tunggu Rawat Jalan</option>
+                                        <option value="N6">N6 - Penundaan Operasi Elektif</option>
+                                    </select>
+                                    <select id="profilPeriodeBulan" class="filter-select" onchange="muatProfilIndikator()">
+                                        <option value="1">Januari</option>
+                                        <option value="2">Februari</option>
+                                        <option value="3">Maret</option>
+                                        <option value="4">April</option>
+                                        <option value="5">Mei</option>
+                                        <option value="6">Juni</option>
+                                        <option value="7">Juli</option>
+                                        <option value="8">Agustus</option>
+                                        <option value="9">September</option>
+                                        <option value="10">Oktober</option>
+                                        <option value="11">November</option>
+                                        <option value="12">Desember</option>
+                                    </select>
+                                    <select id="profilPeriodeTahun" class="filter-select" onchange="muatProfilIndikator()">
+                                        <option value="2026" selected>2026</option>
+                                        <option value="2025">2025</option>
+                                        <option value="2024">2024</option>
+                                    </select>
+                                    <button type="button" class="btn-primary" onclick="simpanProfilIndikator()">💾 Simpan Profil</button>
+                                </div>
+                            </div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Judul Indikator</label>
+                                    <input type="text" id="profilJudul">
+                                </div>
+                                <div class="form-group">
+                                    <label>Target Capaian (%)</label>
+                                    <input type="number" id="profilTarget" step="0.1" value="85">
+                                </div>
+                                <div class="form-group">
+                                    <label>Numerator (NUM)</label>
+                                    <input type="text" id="profilNumerator">
+                                </div>
+                                <div class="form-group">
+                                    <label>Denominator (DNUM)</label>
+                                    <input type="text" id="profilDenominator">
+                                </div>
+                            </div>
+                            <div class="form-group" style="margin-top: 14px;">
+                                <label>Definisi Operasional &amp; Kriteria</label>
+                                <textarea id="profilDefinisi" rows="3" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px;"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUB-MENU 2.3: RAW DATA -->
+                    <div id="subAkhirRawdata" class="mutu-sub-panel">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>🗂️ RAW Data Mutu - <span class="lblPeriodeAkhir">November 2026</span></h3>
+                                <div class="table-actions">
+                                    <select id="filterIndikatorRawData" class="filter-select" onchange="renderRawDataMutu()">
+                                        <option value="ALL">Semua Indikator (N1 - N6)</option>
+                                        <option value="N1">N1</option>
+                                        <option value="N2">N2</option>
+                                        <option value="N3">N3</option>
+                                        <option value="N4">N4</option>
+                                        <option value="N5">N5</option>
+                                        <option value="N6">N6</option>
+                                    </select>
+                                    <button type="button" class="btn-secondary" onclick="renderRawDataMutu()">🔄 Refresh RAW Data</button>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="mutu-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Tanggal</th>
+                                            <th>Indikator</th>
+                                            <th>Inisial Pasien</th>
+                                            <th>NUM</th>
+                                            <th>DNUM</th>
+                                            <th>Capaian (%)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbodyRawDataMutu"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUB-MENU 2.4: AGRASI DAN TABULASI DATA -->
+                    <div id="subAkhirAgregasi" class="mutu-sub-panel">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>🧮 Agrasi dan Tabulasi Data (Januari - Desember <span class="lblPeriodeAkhir">November 2026</span>)</h3>
+                                <div class="table-actions">
+                                    <select id="agregasiIndikatorSelect" class="filter-select" onchange="renderAgregasiTabulasiMutu()">
+                                        <option value="N1">N1 - Kepatuhan Kebersihan Tangan</option>
+                                        <option value="N2">N2 - Kepatuhan Penggunaan APD</option>
+                                        <option value="N3">N3 - Kepatuhan Identifikasi Pasien</option>
+                                        <option value="N4">N4 - Waktu Tanggap Operasi SC</option>
+                                        <option value="N5">N5 - Waktu Tunggu Rawat Jalan</option>
+                                        <option value="N6">N6 - Penundaan Operasi Elektif</option>
+                                    </select>
+                                    <button type="button" class="btn-primary" onclick="simpanTargetAgregasiMutu()">💾 Simpan Target</button>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="mutu-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Bulan</th>
+                                            <th>Num</th>
+                                            <th>Denum</th>
+                                            <th>Permil (‰)</th>
+                                            <th>Kepatuhan (%)</th>
+                                            <th>Target (%)</th>
+                                            <th>Persentase Varians (%)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbodyAgregasiMutu"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUB-MENU 2.5: RUN CHART -->
+                    <div id="subAkhirRunchart" class="mutu-sub-panel">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>📉 Run Chart Indikator Mutu - <span class="lblPeriodeAkhir">November 2026</span></h3>
+                                <select id="runchartIndikatorSelect" class="filter-select" onchange="renderRunChartMutu()">
+                                    <option value="N1">N1 - Kepatuhan Kebersihan Tangan</option>
+                                    <option value="N2">N2 - Kepatuhan Penggunaan APD</option>
+                                    <option value="N3">N3 - Kepatuhan Identifikasi Pasien</option>
+                                    <option value="N4">N4 - Waktu Tanggap Operasi SC</option>
+                                    <option value="N5">N5 - Waktu Tunggu Rawat Jalan</option>
+                                    <option value="N6">N6 - Penundaan Operasi Elektif</option>
+                                </select>
+                            </div>
+                            <div class="chart-container" style="height: 340px;">
+                                <canvas id="chartRunMutu"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUB-MENU 2.6: ANALISA INDIKATOR DATA -->
+                    <div id="subAkhirAnalisa" class="mutu-sub-panel">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>🔎 Analisa Indikator Data - <span class="lblPeriodeAkhir">November 2026</span></h3>
+                                <button type="button" class="btn-primary" onclick="simpanAnalisaMutu()">💾 Simpan Analisa</button>
+                            </div>
+                            <div class="form-group">
+                                <label>Analisis Capaian &amp; Faktor Penyebab</label>
+                                <textarea id="analisaFaktor" rows="3" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px;" placeholder="Tuliskan evaluasi capaian terhadap target, tren, serta akar masalah..."></textarea>
+                            </div>
+                            <div class="form-group" style="margin-top: 14px;">
+                                <label>Rencana Tindak Lanjut (RTL)</label>
+                                <textarea id="analisaRTL" rows="3" style="width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px;" placeholder="Tuliskan langkah perbaikan dan target waktu pelaksanaan..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SUB-MENU 2.7: GRAFIK MUTU AKHIR -->
+                    <div id="subAkhirGrafikakhir" class="mutu-sub-panel">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>📊 Grafik Perbandingan Indikator Mutu (N1 - N6) - <span class="lblPeriodeAkhir">November 2026</span></h3>
+                            </div>
+                            <div class="chart-container" style="height: 350px;">
+                                <canvas id="chartMutuAkhir"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
