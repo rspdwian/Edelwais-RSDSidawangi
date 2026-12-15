@@ -2238,7 +2238,7 @@
                             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
                                 <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                                     <span style="font-size: 13px; font-weight: 700; color: #0f172a;">Pengaturan Data Mutu Awal:</span>
-                                    <button type="button" class="btn-backup" onclick="sinkronisasiMutuOtomatisDariPasien(true); alert('Data mutu berhasil disinkronkan ulang dengan data pasien!');" style="background-color: #3b82f6;">🔄 Sinkronisasi Ulang Mutu</button>
+                                    <button type="button" class="btn-backup" onclick="konfirmasiSinkronisasiUlangMutu()" style="background-color: #3b82f6;">🔄 Sinkronisasi Ulang Mutu</button>
                                     <button type="button" class="btn-excel" onclick="exportMutuMultiTabExcel()">📊 Export Mutu ke Excel (Multi-Tab)</button>
                                 </div>
                             </div>
@@ -2929,7 +2929,7 @@
                                         <option value="U1" selected>U1 - Kejadian Pulang Paksa</option>
                                         <option value="ALL">Semua Indikator (N1 - P3)</option>
                                     </select>
-                                    <button type="button" class="btn-backup" onclick="sinkronisasiMutuOtomatisDariPasien(true); renderMutuAkhirSemua();">🔄 Refresh dari Data Mutu</button>
+                                    <button type="button" class="btn-backup" onclick="konfirmasiSinkronisasiUlangMutu(true)">🔄 Refresh dari Data Mutu</button>
                                 </div>
                             </div>
                             <div class="table-responsive">
@@ -2962,10 +2962,10 @@
                             <div class="card-header">
                                 <h3>🧮 Agrasi dan Tabulasi Data (Tahun <span id="lblTahunAgregasiAkhir">2026</span>)</h3>
                                 <div class="header-actions">
-                                    <select id="pilihIndikatorAgregasiAkhir" class="quick-filter-select" onchange="renderAgregasiTabulasiTahunanAkhir()"></select>
+                                    <select id="pilihIndikatorAgregasiAkhir" class="quick-filter-select" onchange="onGantiIndikatorAgregasiAkhir()"></select>
                                     <div style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600;">
                                         <label for="inputTargetAgregasiAkhir">Target (%):</label>
-                                        <input type="number" id="inputTargetAgregasiAkhir" value="100" min="0" max="100" step="1" style="width: 66px; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 700; text-align: center;" oninput="renderAgregasiTabulasiTahunanAkhir()">
+                                        <input type="number" id="inputTargetAgregasiAkhir" value="95" min="0" max="100" step="0.01" style="width: 74px; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 700; text-align: center;" oninput="renderAgregasiTabulasiTahunanAkhir()">
                                     </div>
                                 </div>
                             </div>
@@ -3345,6 +3345,7 @@
                 if (semuaIndikatorMutu.some(x => x.id === 'U1')) {
                     selAgregasi.value = 'U1';
                 }
+                setDefaultTargetAgregasiUntukIndikator(selAgregasi.value || 'U1');
             }
 
             if (selRun && selRun.options.length === 0) {
@@ -3977,6 +3978,34 @@
 
         let tokenRenderAgregasiAkhir = 0;
 
+        function getTargetCapaianIndikator(ind) {
+            if (!ind) return 100;
+            if (ind.tipe === 'kejadian') {
+                return parseFloat((100 - (parseFloat(ind.target) || 0)).toFixed(2));
+            }
+            return parseFloat(ind.target) || 100;
+        }
+
+        function setDefaultTargetAgregasiUntukIndikator(kodeInd) {
+            const indObj = semuaIndikatorMutu.find(x => x.id === kodeInd);
+            const inpTarget = document.getElementById('inputTargetAgregasiAkhir');
+            if (inpTarget && indObj) {
+                inpTarget.value = getTargetCapaianIndikator(indObj);
+            }
+        }
+
+        function onGantiIndikatorAgregasiAkhir() {
+            const selInd = document.getElementById('pilihIndikatorAgregasiAkhir');
+            const kodeInd = selInd && selInd.value ? selInd.value : 'U1';
+            setDefaultTargetAgregasiUntukIndikator(kodeInd);
+            renderAgregasiTabulasiTahunanAkhir();
+        }
+
+        function formatAngkaMutu(val) {
+            const num = parseFloat(val) || 0;
+            return Number.isInteger(num) ? String(num) : num.toFixed(2).replace(/\.00$/, '');
+        }
+
         function renderAgregasiTabulasiTahunanAkhir() {
             const tbodyAgregasi = document.getElementById('tbodyAgregasiTabulasiMutuAkhir');
             if (!tbodyAgregasi) return;
@@ -3987,9 +4016,10 @@
 
             const selInd = document.getElementById('pilihIndikatorAgregasiAkhir');
             const kodeInd = selInd && selInd.value ? selInd.value : 'U1';
+            const indObj = semuaIndikatorMutu.find(x => x.id === kodeInd) || { id: kodeInd, tipe: 'kepatuhan', target: 100 };
 
             const inpTarget = document.getElementById('inputTargetAgregasiAkhir');
-            const targetVal = inpTarget ? (parseFloat(inpTarget.value) || 0) : 100;
+            const targetVal = inpTarget ? (parseFloat(inpTarget.value) || 0) : getTargetCapaianIndikator(indObj);
 
             const namaBulanSingkatTabel = [
                 'Jan', 'Feb', 'Mar', 'April', 'Mei', 'Juni',
@@ -4014,6 +4044,9 @@
                 if (currentToken !== tokenRenderAgregasiAkhir) return;
 
                 let htmlRows = '';
+                let grandNum = 0;
+                let grandDenum = 0;
+
                 hasilBulanan.forEach(({ bulan, data }) => {
                     const jmlHari = new Date(tahunVal, bulan, 0).getDate();
                     const pakaiDomAktif = (tahunVal === tahunAktif && bulan === bulanAktif);
@@ -4044,9 +4077,14 @@
                         sumDenum += vDen;
                     }
 
+                    grandNum += sumNum;
+                    grandDenum += sumDenum;
+
                     const permil = sumDenum > 0 ? Math.round((sumNum / sumDenum) * 1000) : 0;
-                    const kepatuhan = sumDenum > 0 ? Math.round((sumNum / sumDenum) * 100) : 0;
-                    const persentaseVarians = Math.round(targetVal - kepatuhan);
+                    const kepatuhan = sumDenum > 0 ? hitungPersenIndikator(indObj, sumNum, sumDenum) : 0;
+                    const variansRaw = parseFloat((kepatuhan - targetVal).toFixed(2));
+                    const variansText = sumDenum > 0 ? `${variansRaw > 0 ? '+' : ''}${formatAngkaMutu(variansRaw)}%` : '-';
+                    const warnaVarians = sumDenum === 0 ? '#64748b' : (variansRaw >= 0 ? '#15803d' : '#dc2626');
 
                     htmlRows += `
                         <tr>
@@ -4054,12 +4092,30 @@
                             <td>${sumNum}</td>
                             <td>${sumDenum}</td>
                             <td>${permil}</td>
-                            <td>${kepatuhan}%</td>
-                            <td>${Math.round(targetVal)}%</td>
-                            <td>${persentaseVarians}%</td>
+                            <td style="font-weight: 700;">${sumDenum > 0 ? formatAngkaMutu(kepatuhan) + '%' : '0%'}</td>
+                            <td>${formatAngkaMutu(targetVal)}%</td>
+                            <td style="font-weight: 700; color: ${warnaVarians};">${variansText}</td>
                         </tr>
                     `;
                 });
+
+                const grandPermil = grandDenum > 0 ? Math.round((grandNum / grandDenum) * 1000) : 0;
+                const grandKepatuhan = grandDenum > 0 ? hitungPersenIndikator(indObj, grandNum, grandDenum) : 0;
+                const grandVariansRaw = parseFloat((grandKepatuhan - targetVal).toFixed(2));
+                const grandVariansText = grandDenum > 0 ? `${grandVariansRaw > 0 ? '+' : ''}${formatAngkaMutu(grandVariansRaw)}%` : '-';
+                const grandWarnaVarians = grandDenum === 0 ? '#64748b' : (grandVariansRaw >= 0 ? '#15803d' : '#dc2626');
+
+                htmlRows += `
+                    <tr style="background-color: #f0fdfa; font-weight: 800; border-top: 2px solid #0d9488;">
+                        <td class="col-bulan-excel">TOTAL</td>
+                        <td>${grandNum}</td>
+                        <td>${grandDenum}</td>
+                        <td>${grandPermil}</td>
+                        <td>${grandDenum > 0 ? formatAngkaMutu(grandKepatuhan) + '%' : '0%'}</td>
+                        <td>${formatAngkaMutu(targetVal)}%</td>
+                        <td style="color: ${grandWarnaVarians};">${grandVariansText}</td>
+                    </tr>
+                `;
 
                 tbodyAgregasi.innerHTML = htmlRows;
             }).catch(() => {
@@ -4071,8 +4127,8 @@
                         <td>0</td>
                         <td>0</td>
                         <td>0%</td>
-                        <td>${Math.round(targetVal)}%</td>
-                        <td>${Math.round(targetVal)}%</td>
+                        <td>${formatAngkaMutu(targetVal)}%</td>
+                        <td>-</td>
                     </tr>
                 `).join('');
             });
@@ -4178,9 +4234,10 @@
                     const entry = tersimpan[item.id] || {};
                     const analisaText = entry.analisa || '';
                     const tindakLanjutText = entry.tindakLanjut || '';
-                    const statusGap = item.totalPct >= item.target
-                        ? `<span class="badge badge-success">Tercapai (${item.totalPct}% ≥ ${item.target}%)</span>`
-                        : `<span class="badge badge-warning">Gap ${(item.target - item.totalPct).toFixed(2)}% (${item.totalPct}% vs ${item.target}%)</span>`;
+                    const targetCapaian = getTargetCapaianIndikator(item);
+                    const statusGap = item.totalPct >= targetCapaian
+                        ? `<span class="badge badge-success">Tercapai (${item.totalPct}% ≥ ${targetCapaian}%)</span>`
+                        : `<span class="badge badge-warning">Gap ${(targetCapaian - item.totalPct).toFixed(2)}% (${item.totalPct}% vs ${targetCapaian}%)</span>`;
 
                     return `
                         <div class="analisa-indikator-card">
@@ -4420,13 +4477,29 @@
             muatDataMutuBulananDariFirebase();
         }
 
-        function sinkronisasiMutuOtomatisDariPasien(paksa = false) {
+        function konfirmasiSinkronisasiUlangMutu(refreshAkhir = false) {
+            const yakin = confirm(
+                'Sinkronisasi ulang akan menghitung ulang DENUM dan Kejadian Pulang Paksa (U1) dari Data Pasien.\n' +
+                'Nilai NUM manual indikator lain (N1–N6, P1–P3) tetap dipertahankan.\n\n' +
+                'Lanjutkan sinkronisasi?'
+            );
+            if (!yakin) return;
+            sinkronisasiMutuOtomatisDariPasien(true, false);
+            if (refreshAkhir) {
+                renderMutuAkhirSemua();
+            } else {
+                alert('Data mutu berhasil disinkronkan dengan data pasien tanpa menghapus input manual indikator lain!');
+            }
+        }
+
+        function sinkronisasiMutuOtomatisDariPasien(paksa = false, resetSemuaManual = false) {
             const { bulanVal, tahunVal } = getPeriodeMutuAktif();
             const jmlHari = new Date(tahunVal, bulanVal, 0).getDate();
             const keyPeriode = `${tahunVal}_Bulan_${bulanVal}`;
 
             database.ref(`mutuBulananEdelweis/${keyPeriode}`).once('value', (mutuSnap) => {
-                const sudahAdaDataMutu = mutuSnap.exists() && mutuSnap.val() !== null;
+                const dataTersimpan = mutuSnap.val();
+                const sudahAdaDataMutu = mutuSnap.exists() && dataTersimpan !== null;
                 if (sudahAdaDataMutu && !paksa) {
                     hitungTotalMutuHarian();
                     return;
@@ -4468,14 +4541,20 @@
                             const inputDenum = document.getElementById(`mutu-${ind.id}-${d}-DENUM`);
 
                             if (inputNum && inputDenum) {
+                                const prevDenum = parseFloat(inputDenum.value) || 0;
+                                const prevNum = parseFloat(inputNum.value) || 0;
                                 inputDenum.value = jmlPasienTercatatHariIni;
 
                                 if (ind.id === 'U1') {
                                     inputNum.value = jmlPulangPaksaHariIni;
-                                } else if (ind.tipe === 'kejadian') {
-                                    inputNum.value = 0;
+                                } else if (!sudahAdaDataMutu || resetSemuaManual) {
+                                    inputNum.value = ind.tipe === 'kejadian' ? 0 : jmlPasienTercatatHariIni;
                                 } else {
-                                    inputNum.value = jmlPasienTercatatHariIni;
+                                    if (ind.tipe === 'kepatuhan' && prevNum === prevDenum) {
+                                        inputNum.value = jmlPasienTercatatHariIni;
+                                    } else if (prevNum > jmlPasienTercatatHariIni) {
+                                        inputNum.value = jmlPasienTercatatHariIni;
+                                    }
                                 }
                             }
                         });
