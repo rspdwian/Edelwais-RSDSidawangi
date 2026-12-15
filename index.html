@@ -4006,6 +4006,89 @@
             return Number.isInteger(num) ? String(num) : num.toFixed(2).replace(/\.00$/, '');
         }
 
+        function parseAngkaMutuAman(val) {
+            if (val === null || val === undefined || val === '') return 0;
+            if (typeof val === 'number') return isFinite(val) ? val : 0;
+            const cleaned = String(val).replace(/,/g, '.').trim();
+            const parsed = parseFloat(cleaned);
+            return isFinite(parsed) ? parsed : 0;
+        }
+
+        function ekstrakNilaiMutuSnapshot(data, idIndikator, hari, jenis) {
+            if (!data || typeof data !== 'object') return 0;
+
+            const flatKey = `${idIndikator}_${hari}_${jenis}`;
+            if (Object.prototype.hasOwnProperty.call(data, flatKey)) {
+                return parseAngkaMutuAman(data[flatKey]);
+            }
+
+            const altKey = `${idIndikator}-${hari}-${jenis}`;
+            if (Object.prototype.hasOwnProperty.call(data, altKey)) {
+                return parseAngkaMutuAman(data[altKey]);
+            }
+
+            const indNode = data[idIndikator];
+            if (indNode && typeof indNode === 'object') {
+                const dayNode = indNode[hari] || indNode[String(hari).padStart(2, '0')];
+                if (dayNode && typeof dayNode === 'object') {
+                    if (Object.prototype.hasOwnProperty.call(dayNode, jenis)) {
+                        return parseAngkaMutuAman(dayNode[jenis]);
+                    }
+                    const lowerJenis = String(jenis).toLowerCase();
+                    if (Object.prototype.hasOwnProperty.call(dayNode, lowerJenis)) {
+                        return parseAngkaMutuAman(dayNode[lowerJenis]);
+                    }
+                } else if (dayNode !== undefined) {
+                    return parseAngkaMutuAman(dayNode);
+                }
+            }
+
+            return 0;
+        }
+
+        function ambilNilaiHarianMutuKonsisten(tahunVal, bulanVal, hari, idIndikator, snapshotData, periodeAktif) {
+            const pakaiDomAktif = (
+                periodeAktif &&
+                tahunVal === periodeAktif.tahunVal &&
+                bulanVal === periodeAktif.bulanVal
+            );
+
+            if (pakaiDomAktif) {
+                const inpNum = document.getElementById(`mutu-${idIndikator}-${hari}-NUM`);
+                const inpDen = document.getElementById(`mutu-${idIndikator}-${hari}-DENUM`);
+                if (inpNum || inpDen) {
+                    return {
+                        num: parseAngkaMutuAman(inpNum ? inpNum.value : 0),
+                        denum: parseAngkaMutuAman(inpDen ? inpDen.value : 0)
+                    };
+                }
+            }
+
+            return {
+                num: ekstrakNilaiMutuSnapshot(snapshotData, idIndikator, hari, 'NUM'),
+                denum: ekstrakNilaiMutuSnapshot(snapshotData, idIndikator, hari, 'DENUM')
+            };
+        }
+
+        function ambilSemuaSnapshotTahunMutu(tahunVal) {
+            const promises = [];
+            for (let bulan = 1; bulan <= 12; bulan++) {
+                const keyPeriode = `${tahunVal}_Bulan_${bulan}`;
+                promises.push(
+                    database.ref(`mutuBulananEdelweis/${keyPeriode}`).once('value')
+                        .then((snap) => ({
+                            bulan,
+                            data: snap.exists() ? (snap.val() || {}) : {}
+                        }))
+                        .catch(() => ({
+                            bulan,
+                            data: {}
+                        }))
+                );
+            }
+            return Promise.all(promises);
+        }
+
         function renderAgregasiTabulasiTahunanAkhir() {
             const tbodyAgregasi = document.getElementById('tbodyAgregasiTabulasiMutuAkhir');
             if (!tbodyAgregasi) return;
@@ -4027,20 +4110,9 @@
             ];
 
             const currentToken = ++tokenRenderAgregasiAkhir;
-            const { bulanVal: bulanAktif, tahunVal: tahunAktif } = getPeriodeMutuAktif();
+            const periodeAktif = getPeriodeMutuAktif();
 
-            const promises = [];
-            for (let bulan = 1; bulan <= 12; bulan++) {
-                const keyPeriode = `${tahunVal}_Bulan_${bulan}`;
-                promises.push(
-                    database.ref(`mutuBulananEdelweis/${keyPeriode}`).once('value').then((snap) => ({
-                        bulan,
-                        data: snap.val() || null
-                    }))
-                );
-            }
-
-            Promise.all(promises).then((hasilBulanan) => {
+            ambilSemuaSnapshotTahunMutu(tahunVal).then((hasilBulanan) => {
                 if (currentToken !== tokenRenderAgregasiAkhir) return;
 
                 let htmlRows = '';
@@ -4049,32 +4121,21 @@
 
                 hasilBulanan.forEach(({ bulan, data }) => {
                     const jmlHari = new Date(tahunVal, bulan, 0).getDate();
-                    const pakaiDomAktif = (tahunVal === tahunAktif && bulan === bulanAktif);
 
                     let sumNum = 0;
                     let sumDenum = 0;
 
                     for (let d = 1; d <= jmlHari; d++) {
-                        let vNum = 0;
-                        let vDen = 0;
-
-                        if (pakaiDomAktif) {
-                            const inpNum = document.getElementById(`mutu-${kodeInd}-${d}-NUM`);
-                            const inpDen = document.getElementById(`mutu-${kodeInd}-${d}-DENUM`);
-                            if (inpNum || inpDen) {
-                                vNum = parseFloat(inpNum ? inpNum.value : 0) || 0;
-                                vDen = parseFloat(inpDen ? inpDen.value : 0) || 0;
-                            } else if (data) {
-                                vNum = parseFloat(data[`${kodeInd}_${d}_NUM`] || 0) || 0;
-                                vDen = parseFloat(data[`${kodeInd}_${d}_DENUM`] || 0) || 0;
-                            }
-                        } else if (data) {
-                            vNum = parseFloat(data[`${kodeInd}_${d}_NUM`] || 0) || 0;
-                            vDen = parseFloat(data[`${kodeInd}_${d}_DENUM`] || 0) || 0;
-                        }
-
-                        sumNum += vNum;
-                        sumDenum += vDen;
+                        const nilaiHari = ambilNilaiHarianMutuKonsisten(
+                            tahunVal,
+                            bulan,
+                            d,
+                            kodeInd,
+                            data,
+                            periodeAktif
+                        );
+                        sumNum += nilaiHari.num;
+                        sumDenum += nilaiHari.denum;
                     }
 
                     grandNum += sumNum;
@@ -4734,19 +4795,8 @@
 
         function ambilRekapTahunanDariFirebase(tahunVal) {
             return new Promise((resolve) => {
-                const promises = [];
-                for (let bulan = 1; bulan <= 12; bulan++) {
-                    const keyPeriode = `${tahunVal}_Bulan_${bulan}`;
-                    promises.push(
-                        database.ref(`mutuBulananEdelweis/${keyPeriode}`).once('value').then((snap) => ({
-                            bulan,
-                            data: snap.val() || null
-                        }))
-                    );
-                }
-
-                Promise.all(promises).then((hasilBulanan) => {
-                    const { bulanVal: bulanAktif, tahunVal: tahunAktif } = getPeriodeMutuAktif();
+                ambilSemuaSnapshotTahunMutu(tahunVal).then((hasilBulanan) => {
+                    const periodeAktif = getPeriodeMutuAktif();
                     const rekapMap = {};
 
                     semuaIndikatorMutu.forEach((ind) => {
@@ -4762,30 +4812,19 @@
 
                     hasilBulanan.forEach(({ bulan, data }) => {
                         const jmlHari = new Date(tahunVal, bulan, 0).getDate();
-                        const pakaiDomAktif = (tahunVal === tahunAktif && bulan === bulanAktif);
 
                         semuaIndikatorMutu.forEach((ind) => {
                             for (let d = 1; d <= jmlHari; d++) {
-                                let vNum = 0;
-                                let vDen = 0;
-
-                                if (pakaiDomAktif) {
-                                    const inpNum = document.getElementById(`mutu-${ind.id}-${d}-NUM`);
-                                    const inpDen = document.getElementById(`mutu-${ind.id}-${d}-DENUM`);
-                                    if (inpNum || inpDen) {
-                                        vNum = parseFloat(inpNum ? inpNum.value : 0) || 0;
-                                        vDen = parseFloat(inpDen ? inpDen.value : 0) || 0;
-                                    } else if (data) {
-                                        vNum = parseFloat(data[`${ind.id}_${d}_NUM`] || 0) || 0;
-                                        vDen = parseFloat(data[`${ind.id}_${d}_DENUM`] || 0) || 0;
-                                    }
-                                } else if (data) {
-                                    vNum = parseFloat(data[`${ind.id}_${d}_NUM`] || 0) || 0;
-                                    vDen = parseFloat(data[`${ind.id}_${d}_DENUM`] || 0) || 0;
-                                }
-
-                                rekapMap[ind.id].sumNum += vNum;
-                                rekapMap[ind.id].sumDenum += vDen;
+                                const nilaiHari = ambilNilaiHarianMutuKonsisten(
+                                    tahunVal,
+                                    bulan,
+                                    d,
+                                    ind.id,
+                                    data,
+                                    periodeAktif
+                                );
+                                rekapMap[ind.id].sumNum += nilaiHari.num;
+                                rekapMap[ind.id].sumDenum += nilaiHari.denum;
                             }
                         });
                     });
