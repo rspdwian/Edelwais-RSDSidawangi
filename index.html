@@ -1711,31 +1711,37 @@
             <form id="loginForm" class="form-section active" onsubmit="handleLogin(event)">
                 <div class="form-group">
                     <label for="loginUsername">Username</label>
-                    <input type="text" id="loginUsername" placeholder="Masukkan username" required>
+                    <input type="text" id="loginUsername" placeholder="Masukkan username" autocomplete="username" required>
                 </div>
                 <div class="form-group">
                     <label for="loginPassword">Kata Sandi</label>
                     <div class="password-wrapper">
-                        <input type="password" id="loginPassword" placeholder="Masukkan kata sandi" required>
+                        <input type="password" id="loginPassword" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
                         <button type="button" class="toggle-password" onclick="togglePassword('loginPassword', this)">👁️</button>
                     </div>
                 </div>
-                <button type="submit" class="btn-submit">Masuk ke Aplikasi</button>
+                <div id="loginErrorMsg" style="color:#dc2626; font-size:0.85rem; margin-bottom:10px; display:none;"></div>
+                <button type="submit" id="btnLoginSubmit" class="btn-submit">Masuk ke Aplikasi</button>
             </form>
 
             <form id="registerForm" class="form-section" onsubmit="handleRegister(event)">
                 <div class="form-group">
-                    <label for="regUsername">Username Baru</label>
-                    <input type="text" id="regUsername" placeholder="Buat username" required>
+                    <label for="regNama">Nama Lengkap & Gelar</label>
+                    <input type="text" id="regNama" placeholder="Contoh: Ns. Budi Santoso, S.Kep" required>
+                </div>
+                <div class="form-group">
+                    <label for="regUsername">Username Baru (tanpa spasi)</label>
+                    <input type="text" id="regUsername" placeholder="Contoh: budisantoso" autocomplete="username" required>
                 </div>
                 <div class="form-group">
                     <label for="regPassword">Kata Sandi Baru</label>
                     <div class="password-wrapper">
-                        <input type="password" id="regPassword" placeholder="Minimal 6 karakter" required>
+                        <input type="password" id="regPassword" placeholder="Minimal 6 karakter" minlength="6" autocomplete="new-password" required>
                         <button type="button" class="toggle-password" onclick="togglePassword('regPassword', this)">👁️</button>
                     </div>
                 </div>
-                <button type="submit" class="btn-submit">Daftar Sekarang</button>
+                <div id="regErrorMsg" style="color:#dc2626; font-size:0.85rem; margin-bottom:10px; display:none;"></div>
+                <button type="submit" id="btnRegSubmit" class="btn-submit">Daftar Sekarang</button>
             </form>
         </div>
     </div>
@@ -5250,31 +5256,93 @@
             window.print();
         }
 
-        function handleLogin(event) {
+        function bersihkanKeyUsername(raw) {
+            return String(raw || '').trim().toLowerCase().replace(/[.#$\[\]\/]/g, '_');
+        }
+
+        async function hashPassword(password) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(password + '_edelweis_salt_2026');
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(hashBuffer))
+                .map(b => b.toString(16).padStart(2, '0'))
+                .join('');
+        }
+
+        async function handleLogin(event) {
             event.preventDefault();
-            const username = document.getElementById('loginUsername').value;
+            const usernameInput = document.getElementById('loginUsername').value.trim();
+            const passwordInput = document.getElementById('loginPassword').value;
+            const errorBox = document.getElementById('loginErrorMsg');
+            const btnSubmit = document.getElementById('btnLoginSubmit');
 
-            localStorage.setItem('isLoggedIn', 'true');
-            localStorage.setItem('loggedInUser', username);
-            document.getElementById('loggedInUser').textContent = username;
+            errorBox.style.display = 'none';
+            const userKey = bersihkanKeyUsername(usernameInput);
 
-            const authApp = document.getElementById('authApp');
-            authApp.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
-            authApp.style.opacity = '0';
-            authApp.style.transform = 'scale(0.95)';
+            if (!userKey || !passwordInput) {
+                errorBox.textContent = 'Username dan kata sandi wajib diisi.';
+                errorBox.style.display = 'block';
+                return;
+            }
 
-            setTimeout(() => {
-                authApp.style.display = 'none';
-                const mainApp = document.getElementById('mainApp');
-                mainApp.style.display = 'block';
-                setTimeout(() => mainApp.classList.add('show'), 50);
-                updateDataBulan();
-            }, 400);
+            btnSubmit.disabled = true;
+            btnSubmit.textContent = 'Memeriksa akun...';
+
+            try {
+                const snapshot = await database.ref('users/' + userKey).once('value');
+                if (!snapshot.exists()) {
+                    errorBox.textContent = 'Username tidak ditemukan. Silakan daftar terlebih dahulu.';
+                    errorBox.style.display = 'block';
+                    btnSubmit.disabled = false;
+                    btnSubmit.textContent = 'Masuk ke Aplikasi';
+                    return;
+                }
+
+                const userData = snapshot.val();
+                const hashedInput = await hashPassword(passwordInput);
+
+                if (userData.passwordHash !== hashedInput) {
+                    errorBox.textContent = 'Kata sandi salah. Silakan coba lagi.';
+                    errorBox.style.display = 'block';
+                    btnSubmit.disabled = false;
+                    btnSubmit.textContent = 'Masuk ke Aplikasi';
+                    return;
+                }
+
+                const namaTampil = userData.nama || userData.username || usernameInput;
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('loggedInUser', namaTampil);
+                localStorage.setItem('loggedInUsernameKey', userKey);
+                document.getElementById('loggedInUser').textContent = namaTampil;
+
+                database.ref('users/' + userKey + '/lastLogin').set(new Date().toISOString());
+
+                const authApp = document.getElementById('authApp');
+                authApp.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+                authApp.style.opacity = '0';
+                authApp.style.transform = 'scale(0.95)';
+
+                setTimeout(() => {
+                    authApp.style.display = 'none';
+                    const mainApp = document.getElementById('mainApp');
+                    mainApp.style.display = 'block';
+                    setTimeout(() => mainApp.classList.add('show'), 50);
+                    updateDataBulan();
+                }, 400);
+            } catch (err) {
+                console.error('Error login:', err);
+                errorBox.textContent = 'Gagal terhubung ke server Firebase. Periksa koneksi internet.';
+                errorBox.style.display = 'block';
+            } finally {
+                btnSubmit.disabled = false;
+                btnSubmit.textContent = 'Masuk ke Aplikasi';
+            }
         }
 
         function handleLogout() {
             localStorage.removeItem('isLoggedIn');
             localStorage.removeItem('loggedInUser');
+            localStorage.removeItem('loggedInUsernameKey');
 
             const mainApp = document.getElementById('mainApp');
             mainApp.classList.remove('show');
@@ -5286,14 +5354,65 @@
                 authApp.style.opacity = '1';
                 authApp.style.transform = 'scale(1)';
                 document.getElementById('loginPassword').value = '';
+                document.getElementById('loginErrorMsg').style.display = 'none';
             }, 400);
         }
 
-        function handleRegister(event) {
+        async function handleRegister(event) {
             event.preventDefault();
-            const username = document.getElementById('regUsername').value;
-            alert('Pendaftaran Berhasil untuk username: ' + username + '. Silakan masuk!');
-            switchAuthTab('login');
+            const nama = document.getElementById('regNama').value.trim();
+            const usernameRaw = document.getElementById('regUsername').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const errorBox = document.getElementById('regErrorMsg');
+            const btnSubmit = document.getElementById('btnRegSubmit');
+
+            errorBox.style.display = 'none';
+
+            if (/\s/.test(usernameRaw)) {
+                errorBox.textContent = 'Username tidak boleh mengandung spasi.';
+                errorBox.style.display = 'block';
+                return;
+            }
+            if (password.length < 6) {
+                errorBox.textContent = 'Kata sandi minimal 6 karakter.';
+                errorBox.style.display = 'block';
+                return;
+            }
+
+            const userKey = bersihkanKeyUsername(usernameRaw);
+            btnSubmit.disabled = true;
+            btnSubmit.textContent = 'Mendaftarkan akun...';
+
+            try {
+                const cekUser = await database.ref('users/' + userKey).once('value');
+                if (cekUser.exists()) {
+                    errorBox.textContent = 'Username "' + usernameRaw + '" sudah digunakan. Pilih username lain.';
+                    errorBox.style.display = 'block';
+                    btnSubmit.disabled = false;
+                    btnSubmit.textContent = 'Daftar Sekarang';
+                    return;
+                }
+
+                const passwordHash = await hashPassword(password);
+                await database.ref('users/' + userKey).set({
+                    nama: formatTitleCase(nama),
+                    username: usernameRaw,
+                    passwordHash: passwordHash,
+                    createdAt: new Date().toISOString()
+                });
+
+                alert('Pendaftaran berhasil untuk ' + formatTitleCase(nama) + '! Silakan masuk menggunakan username dan kata sandi Anda.');
+                document.getElementById('registerForm').reset();
+                document.getElementById('loginUsername').value = usernameRaw;
+                switchAuthTab('login');
+            } catch (err) {
+                console.error('Error register:', err);
+                errorBox.textContent = 'Gagal menyimpan pendaftaran ke Firebase. Periksa koneksi internet.';
+                errorBox.style.display = 'block';
+            } finally {
+                btnSubmit.disabled = false;
+                btnSubmit.textContent = 'Daftar Sekarang';
+            }
         }
 
         function formatTitleCase(str) {
