@@ -4816,8 +4816,11 @@
                 dataBulananAnalisaCache = { labels: labelsBulan, persen: persenBulanan };
 
                 const saved = snapAnalisa.val() || {};
-                document.getElementById('analisaTeksCapaian').value = saved.analisa || '';
-                document.getElementById('analisaTeksRekomendasi').value = saved.rekomendasi || saved.tindakLanjut || '';
+                const defaultAnalisa = `Capaian ${indObj.nama.toLowerCase()} tahun ${tahunVal} mengalami kenaikan dari bulan ke bulan`;
+                const defaultRekomendasi = `${indObj.nama} harus dievaluasi lagi dalam hal SOP dan diaplikasikan ke dalam laporan tiap bulannya`;
+
+                document.getElementById('analisaTeksCapaian').value = saved.analisa || defaultAnalisa;
+                document.getElementById('analisaTeksRekomendasi').value = saved.rekomendasi || saved.tindakLanjut || defaultRekomendasi;
                 if (saved.target && targetInp) targetInp.value = saved.target;
 
                 renderGrafikAnalisaIndikatorAkhir();
