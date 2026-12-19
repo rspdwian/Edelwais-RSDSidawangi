@@ -3183,6 +3183,12 @@
             return Math.round((utc2 - utc1) / 86400000);
         }
 
+        function hitungHariRawatInklusif(tglAwal, tglAkhir) {
+            if (!tglAwal || !tglAkhir) return 0;
+            const selisih = hitungSelisihHariLokal(tglAwal, tglAkhir);
+            return selisih < 0 ? 0 : selisih + 1;
+        }
+
         function simpanSesiLogin(namaTampil, userKey, passwordHash) {
             const tokenSesi = btoa(encodeURIComponent(JSON.stringify({
                 u: userKey,
@@ -5507,11 +5513,9 @@
                     const tKeluarObj = parseTanggalDMYAman(p.tglKeluar);
                     if (tMasukObj) {
                         if (tKeluarObj) {
-                            const selisih = hitungSelisihHariLokal(tMasukObj, tKeluarObj);
-                            rawLamaAngka = selisih <= 0 ? 1 : selisih;
+                            rawLamaAngka = hitungHariRawatInklusif(tMasukObj, tKeluarObj);
                         } else if (statusKeluarVal === 'Masih di rawat' || statusKeluarVal === '-') {
-                            const selisih = hitungSelisihHariLokal(tMasukObj, hariIniLokal);
-                            rawLamaAngka = Math.max(0, selisih);
+                            rawLamaAngka = hitungHariRawatInklusif(tMasukObj, hariIniLokal);
                         }
                     }
 
@@ -6427,7 +6431,7 @@
             return new Date(tahun, bulan, hari, 0, 0, 0, 0);
         }
 
-        // PERBAIKAN 1: Lama rawat dihitung Tanggal Keluar - Tanggal Masuk (normalisasi jam lokal 00:00:00 agar bebas selisih UTC vs WIB)
+        // Lama rawat dihitung inklusif (tanggal masuk dihitung 1 hari)
         function hitungLamaRawatOtomatis() {
             const tglMasukVal = document.getElementById('pTglMasuk').value;
             const tglKeluarVal = document.getElementById('pTglKeluar').value;
@@ -6441,11 +6445,9 @@
             const masuk = parseTanggalLokalTengahMalam(tglMasukVal);
             const sekarang = new Date();
             let akhir = new Date(sekarang.getFullYear(), sekarang.getMonth(), sekarang.getDate(), 0, 0, 0, 0);
-            let sudahKeluar = false;
 
             if (tglKeluarVal) {
                 akhir = parseTanggalLokalTengahMalam(tglKeluarVal);
-                sudahKeluar = true;
             }
 
             if (!masuk || !akhir || akhir < masuk) {
@@ -6453,11 +6455,7 @@
                 return;
             }
 
-            let selisihHari = Math.round((akhir.getTime() - masuk.getTime()) / (1000 * 3600 * 24));
-            if (sudahKeluar && selisihHari === 0) {
-                selisihHari = 1;
-            }
-            inputLama.value = selisihHari;
+            inputLama.value = hitungHariRawatInklusif(masuk, akhir);
         }
 
         function hitungUsiaOtomatis() {
@@ -6612,13 +6610,9 @@
                     const startEffective = tMasuk < startPeriode ? startPeriode : tMasuk;
                     const endEffective = batasAkhirAktif > endPeriode ? endPeriode : batasAkhirAktif;
 
-                    // PERBAIKAN 2: Hari perawatan BOR = selisih tanggal efektif (minimal 1 hari jika masuk & keluar di hari yang sama)
+                    // Hari perawatan BOR dihitung inklusif (tanggal masuk dihitung 1 hari)
                     if (endEffective >= startEffective) {
-                        let hariPerawatanBulanIni = Math.round((endEffective - startEffective) / (1000 * 3600 * 24));
-                        if (tKeluar !== null && hariPerawatanBulanIni === 0) {
-                            hariPerawatanBulanIni = 1;
-                        }
-                        totalHariPerawatanBOR += hariPerawatanBulanIni;
+                        totalHariPerawatanBOR += hitungHariRawatInklusif(startEffective, endEffective);
                     }
 
                     const isKeluarDiPeriodeIni = (tKeluar !== null && tKeluar >= startPeriode && tKeluar <= endPeriode);
@@ -6811,11 +6805,7 @@
                         const sEff = tMasuk < startM ? startM : tMasuk;
                         const eEff = batasAkhir > endM ? endM : batasAkhir;
                         if (eEff >= sEff) {
-                            let hpHari = Math.round((eEff - sEff) / (1000 * 3600 * 24));
-                            if (tKeluar !== null && hpHari === 0) {
-                                hpHari = 1;
-                            }
-                            hpM += hpHari;
+                            hpM += hitungHariRawatInklusif(sEff, eEff);
                         }
                         if (tKeluar !== null && tKeluar >= startM && tKeluar <= endM) {
                             pasienKeluarM++;
