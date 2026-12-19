@@ -1687,6 +1687,77 @@
             color: #0f172a;
         }
 
+        /* --- LAYOUT RUN CHART BULANAN (SEPERTI EXCEL) --- */
+        .runcart-excel-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.65fr) minmax(300px, 0.95fr);
+            gap: 18px;
+            align-items: start;
+            margin-top: 10px;
+        }
+
+        .runcart-chart-panel {
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 14px 16px;
+        }
+
+        .runcart-chart-wrap {
+            position: relative;
+            height: 360px;
+            width: 100%;
+        }
+
+        .runcart-table-panel {
+            background-color: #ffffff;
+            border: 1px solid #94a3b8;
+            overflow: hidden;
+        }
+
+        .table-runcart-excel {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            color: #0f172a;
+        }
+
+        .table-runcart-excel th,
+        .table-runcart-excel td {
+            border: 1px solid #94a3b8;
+            padding: 6px 8px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .table-runcart-excel thead tr.rc-title-row th {
+            background-color: #f8fafc;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            padding: 8px;
+        }
+
+        .table-runcart-excel thead tr.rc-head-row th {
+            background-color: #ffffff;
+            font-weight: 700;
+            padding: 12px 6px;
+        }
+
+        .table-runcart-excel td.rc-col-yellow {
+            background-color: #fef08a;
+            font-weight: 600;
+        }
+
+        @media (max-width: 980px) {
+            .runcart-excel-grid {
+                grid-template-columns: 1fr;
+            }
+            .runcart-chart-wrap {
+                height: 300px;
+            }
+        }
+
     </style>
 
     <!-- Firebase App (Core SDK) & Realtime Database SDK -->
@@ -2990,19 +3061,49 @@
                         </div>
                     </div>
 
-                    <!-- SUB 5: RUN CART -->
+                    <!-- SUB 5: RUN CHART BULANAN (JANUARI - DESEMBER) -->
                     <div id="subAkhirRunChart" class="mutu-subpage">
                         <div class="card">
                             <div class="card-header">
-                                <h3>📉 Run Chart Harian (<span class="lblPeriodeAkhir">November 2026</span>)</h3>
+                                <h3>📉 Run Chart Bulanan - Tahun <span id="lblTahunRunChartAkhir">2026</span></h3>
                                 <div class="header-actions">
-                                    <select id="pilihIndikatorRunChart" class="quick-filter-select" onchange="renderRunChartMutuAkhir()">
-                                    </select>
+                                    <label for="pilihIndikatorRunChart" style="font-size: 12.5px; font-weight: 600;">Indikator:</label>
+                                    <select id="pilihIndikatorRunChart" class="quick-filter-select" onchange="onGantiIndikatorRunChartAkhir()"></select>
+                                    <label for="inputGoalRunChart" style="font-size: 12.5px; font-weight: 600;">Target/Goal (%):</label>
+                                    <input type="number" id="inputGoalRunChart" value="100" min="0" max="100" step="0.1"
+                                        style="width: 72px; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 700; text-align: center;"
+                                        oninput="renderRunChartMutuAkhir()">
                                 </div>
                             </div>
-                            <div class="runcart-summary-bar" id="runcartSummaryBar"></div>
-                            <div class="chart-container-large">
-                                <canvas id="chartRunChartMutuAkhir"></canvas>
+
+                            <div class="runcart-excel-grid">
+                                <!-- Kiri: Grafik Run Chart -->
+                                <div class="runcart-chart-panel">
+                                    <div class="runcart-chart-wrap">
+                                        <canvas id="chartRunChartMutuAkhir"></canvas>
+                                    </div>
+                                </div>
+
+                                <!-- Kanan: Tabel DATA INDIKATOR -->
+                                <div class="runcart-table-panel">
+                                    <div class="table-responsive">
+                                        <table class="table-runcart-excel">
+                                            <thead>
+                                                <tr class="rc-title-row">
+                                                    <th colspan="5">DATA INDIKATOR</th>
+                                                </tr>
+                                                <tr class="rc-head-row">
+                                                    <th width="18%">Bulan</th>
+                                                    <th width="19%">(Denum)</th>
+                                                    <th width="19%">(Num)</th>
+                                                    <th width="18%">%</th>
+                                                    <th width="26%">Target</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="tbodyRunChartExcel"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -4275,91 +4376,174 @@
             });
         }
 
+        let tokenRenderRunChartAkhir = 0;
+
+        function onGantiIndikatorRunChartAkhir() {
+            const selRun = document.getElementById('pilihIndikatorRunChart');
+            const kodeInd = selRun && selRun.value ? selRun.value : 'U1';
+            const indObj = semuaIndikatorMutu.find(x => x.id === kodeInd);
+            const inpGoal = document.getElementById('inputGoalRunChart');
+            if (inpGoal && indObj) {
+                inpGoal.value = getTargetCapaianIndikator(indObj);
+            }
+            renderRunChartMutuAkhir();
+        }
+
         function renderRunChartMutuAkhir(semuaData = null) {
-            const dataList = semuaData || semuaIndikatorMutu.map(ambilDataHarianIndikator);
+            const canvasEl = document.getElementById('chartRunChartMutuAkhir');
+            const tbody = document.getElementById('tbodyRunChartExcel');
+            if (!canvasEl || !tbody) return;
+
+            const tahunVal = parseInt(document.getElementById('filterTahun').value) || 2026;
+            const lblTahun = document.getElementById('lblTahunRunChartAkhir');
+            if (lblTahun) lblTahun.textContent = String(tahunVal);
+
             const selRun = document.getElementById('pilihIndikatorRunChart');
             const kodeDipilih = selRun && selRun.value ? selRun.value : 'N1';
-            const item = dataList.find(d => d.id === kodeDipilih) || dataList[0];
-            if (!item) return;
+            const indObj = semuaIndikatorMutu.find(d => d.id === kodeDipilih) || semuaIndikatorMutu[0];
+            if (!indObj) return;
 
-            const labels = item.harian.map(h => String(h.hari));
-            const values = item.harian.map(h => h.pct);
-            const medianVal = values.length
-                ? [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]
-                : 0;
-            const rataRata = values.length
-                ? (values.reduce((acc, v) => acc + v, 0) / values.length).toFixed(2)
-                : '0.00';
-
-            const barSummary = document.getElementById('runcartSummaryBar');
-            if (barSummary) {
-                barSummary.innerHTML = `
-                    <div class="runcart-kpi"><span>Indikator Aktif</span><strong>${item.id}</strong></div>
-                    <div class="runcart-kpi"><span>Rata-Rata Harian</span><strong>${rataRata}%</strong></div>
-                    <div class="runcart-kpi"><span>Median Harian</span><strong>${medianVal}%</strong></div>
-                    <div class="runcart-kpi"><span>Capaian Periode</span><strong>${item.totalPct}%</strong></div>
-                `;
+            const inpGoal = document.getElementById('inputGoalRunChart');
+            if (inpGoal && !inpGoal.dataset.initialized) {
+                inpGoal.value = getTargetCapaianIndikator(indObj);
+                inpGoal.dataset.initialized = 'true';
             }
+            const targetVal = inpGoal ? (parseFloat(inpGoal.value) || 0) : getTargetCapaianIndikator(indObj);
 
-            const canvasEl = document.getElementById('chartRunChartMutuAkhir');
-            if (!canvasEl || typeof Chart === 'undefined') return;
+            const labelsBulan = ['jan', 'feb', 'maret', 'april', 'mei', 'juni', 'juli', 'agsts', 'sept', 'okt', 'nov', 'des'];
+            const currentToken = ++tokenRenderRunChartAkhir;
+            const periodeAktif = getPeriodeMutuAktif();
 
-            if (chartMutuInstances['MutuAkhirRunChart']) {
-                chartMutuInstances['MutuAkhirRunChart'].destroy();
-            }
+            ambilSemuaSnapshotTahunMutu(tahunVal).then((hasilBulanan) => {
+                if (currentToken !== tokenRenderRunChartAkhir) return;
 
-            const medianSeries = labels.map(() => medianVal);
-            const targetSeries = labels.map(() => item.target);
+                const dataPersen = [];
+                const dataTarget = [];
+                let htmlRows = '';
 
-            chartMutuInstances['MutuAkhirRunChart'] = new Chart(canvasEl.getContext('2d'), {
-                type: 'line',
-                data: {
-                    labels,
-                    datasets: [
-                        {
-                            label: `Capaian Harian ${item.id} (%)`,
-                            data: values,
-                            borderColor: item.warna || '#0d9488',
-                            backgroundColor: (item.warna || '#0d9488') + '20',
-                            tension: 0.25,
-                            borderWidth: 2.5,
-                            pointRadius: 3
-                        },
-                        {
-                            label: `Median (${medianVal}%)`,
-                            data: medianSeries,
-                            borderColor: '#f59e0b',
-                            borderDash: [5, 5],
-                            borderWidth: 2,
-                            pointRadius: 0,
-                            fill: false
-                        },
-                        {
-                            label: `Target (${item.target}%)`,
-                            data: targetSeries,
-                            borderColor: '#10b981',
-                            borderDash: [2, 3],
-                            borderWidth: 2,
-                            pointRadius: 0,
-                            fill: false
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    animation: false,
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            max: 105,
-                            ticks: { callback: v => `${v}%` }
-                        }
-                    },
-                    plugins: {
-                        legend: { position: 'bottom' }
+                hasilBulanan.forEach(({ bulan, data }) => {
+                    const jmlHari = new Date(tahunVal, bulan, 0).getDate();
+                    let sumNum = 0;
+                    let sumDenum = 0;
+
+                    for (let d = 1; d <= jmlHari; d++) {
+                        const nilaiHari = ambilNilaiHarianMutuKonsisten(
+                            tahunVal,
+                            bulan,
+                            d,
+                            kodeDipilih,
+                            data,
+                            periodeAktif
+                        );
+                        sumNum += nilaiHari.num;
+                        sumDenum += nilaiHari.denum;
                     }
+
+                    const persen = sumDenum > 0 ? hitungPersenIndikator(indObj, sumNum, sumDenum) : null;
+                    const persenTampil = persen !== null
+                        ? persen.toFixed(1).replace('.', ',')
+                        : '0,0';
+
+                    dataPersen.push(persen);
+                    dataTarget.push(targetVal);
+
+                    htmlRows += `
+                        <tr>
+                            <td>${labelsBulan[bulan - 1]}</td>
+                            <td class="rc-col-yellow">${sumDenum}</td>
+                            <td class="rc-col-yellow">${sumNum}</td>
+                            <td>${persenTampil}</td>
+                            <td>${formatAngkaMutu(targetVal)}</td>
+                        </tr>
+                    `;
+                });
+
+                tbody.innerHTML = htmlRows;
+
+                if (typeof Chart === 'undefined') return;
+                if (chartMutuInstances['MutuAkhirRunChart']) {
+                    chartMutuInstances['MutuAkhirRunChart'].destroy();
                 }
+
+                chartMutuInstances['MutuAkhirRunChart'] = new Chart(canvasEl.getContext('2d'), {
+                    type: 'line',
+                    data: {
+                        labels: labelsBulan,
+                        datasets: [
+                            {
+                                label: indObj.id + ' (%)',
+                                data: dataPersen,
+                                borderColor: '#000000',
+                                backgroundColor: '#000000',
+                                borderWidth: 2,
+                                pointRadius: 3.5,
+                                pointBackgroundColor: '#000000',
+                                tension: 0,
+                                spanGaps: true,
+                                fill: false
+                            },
+                            {
+                                label: 'Goal',
+                                data: dataTarget,
+                                borderColor: '#000000',
+                                borderDash: [5, 5],
+                                borderWidth: 1.8,
+                                pointRadius: 0,
+                                fill: false
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: false,
+                        scales: {
+                            y: {
+                                min: 0,
+                                max: 105,
+                                title: {
+                                    display: true,
+                                    text: 'percent',
+                                    font: { size: 12, weight: 'bold' },
+                                    color: '#0f172a'
+                                },
+                                ticks: {
+                                    stepSize: 10,
+                                    callback: (v) => v <= 100 ? v.toFixed(1).replace('.', ',') : '',
+                                    font: { size: 10.5 },
+                                    color: '#0f172a'
+                                },
+                                grid: { color: '#e2e8f0' }
+                            },
+                            x: {
+                                grid: { display: false },
+                                ticks: {
+                                    font: { size: 10.5 },
+                                    color: '#0f172a'
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                align: 'end',
+                                labels: {
+                                    boxWidth: 18,
+                                    font: { size: 11, weight: '600' },
+                                    color: '#0f172a'
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: (ctx) => {
+                                        const val = ctx.parsed.y;
+                                        return val !== null ? `${ctx.dataset.label}: ${val.toFixed(1).replace('.', ',')}%` : 'Belum ada data';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
             });
         }
 
