@@ -1758,6 +1758,67 @@
             }
         }
 
+
+        /* --- FORM ANALISA INDIKATOR DATA (FORMAT EXCEL) --- */
+        .analisa-sheet-card {
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 18px;
+        }
+
+        .table-analisa-excel {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+            color: #0f172a;
+            background-color: #ffffff;
+        }
+
+        .table-analisa-excel th,
+        .table-analisa-excel td {
+            border: 1px solid #334155;
+            padding: 8px 10px;
+            vertical-align: middle;
+        }
+
+        .table-analisa-excel thead th {
+            text-align: center;
+            font-weight: 800;
+            font-size: 13px;
+            background-color: #ffffff;
+            letter-spacing: 0.3px;
+        }
+
+        .table-analisa-excel td.col-analisa-label {
+            width: 170px;
+            font-weight: 700;
+            text-align: center;
+            background-color: #ffffff;
+        }
+
+        .analisa-grafik-wrap {
+            position: relative;
+            height: 310px;
+            width: 100%;
+            padding: 6px 8px;
+        }
+
+        .analisa-textarea {
+            width: 100%;
+            border: none;
+            outline: none;
+            resize: vertical;
+            font-size: 12.5px;
+            line-height: 1.5;
+            color: #0f172a;
+            background: transparent;
+            font-family: inherit;
+        }
+
+        .analisa-textarea:focus {
+            background-color: #f8fafc;
+        }
     </style>
 
     <!-- Firebase App (Core SDK) & Realtime Database SDK -->
@@ -3112,10 +3173,65 @@
                     <div id="subAkhirAnalisa" class="mutu-subpage">
                         <div class="card">
                             <div class="card-header">
-                                <h3>🔬 Analisa Indikator Data & Tindak Lanjut (<span class="lblPeriodeAkhir">November 2026</span>)</h3>
-                                <button type="button" class="btn-backup" onclick="simpanAnalisaMutuAkhir(true)">💾 Simpan Analisa Indikator</button>
+                                <h3>🔬 Analisa Indikator Data (Tahun <span id="lblTahunAnalisaAkhir">2026</span>)</h3>
+                                <div class="header-actions">
+                                    <select id="pilihIndikatorAnalisaAkhir" class="quick-filter-select" onchange="renderAnalisaIndikatorAkhir()"></select>
+                                    <button type="button" class="btn-backup" onclick="simpanAnalisaMutuAkhir(true)">💾 Simpan Analisa</button>
+                                    <button type="button" class="btn-excel" onclick="window.print()">🖨️ Cetak</button>
+                                </div>
                             </div>
-                            <div id="containerAnalisaIndikatorAkhir"></div>
+
+                            <div class="analisa-sheet-card">
+                                <div class="table-responsive">
+                                    <table class="table-analisa-excel">
+                                        <thead>
+                                            <tr>
+                                                <th colspan="2">ANALISA INDIKATOR DATA</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td class="col-analisa-label">INDIKATOR</td>
+                                                <td id="analisaValIndikator" style="font-weight: 700; text-transform: uppercase;">-</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="col-analisa-label">NUMERATOR</td>
+                                                <td id="analisaValNumerator">-</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="col-analisa-label">DENOMINATOR</td>
+                                                <td id="analisaValDenominator">-</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="col-analisa-label">TARGET</td>
+                                                <td>
+                                                    <input type="text" id="analisaInputTarget" class="rencana-input" style="max-width: 140px; font-weight: 700;" oninput="renderGrafikAnalisaIndikatorAkhir()">
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="col-analisa-label">GRAFIK</td>
+                                                <td>
+                                                    <div class="analisa-grafik-wrap">
+                                                        <canvas id="chartAnalisaIndikatorAkhir"></canvas>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="col-analisa-label">ANALISA</td>
+                                                <td>
+                                                    <textarea id="analisaTeksCapaian" class="analisa-textarea" rows="3" placeholder="Tuliskan analisa capaian indikator..."></textarea>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="col-analisa-label">REKOMENDASI</td>
+                                                <td>
+                                                    <textarea id="analisaTeksRekomendasi" class="analisa-textarea" rows="4" placeholder="Tuliskan rekomendasi / tindak lanjut..."></textarea>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -4553,63 +4669,177 @@
             });
         }
 
-        function renderAnalisaIndikatorAkhir(semuaData) {
-            const container = document.getElementById('containerAnalisaIndikatorAkhir');
-            if (!container) return;
+        let tokenRenderAnalisaAkhir = 0;
+        let dataBulananAnalisaCache = { labels: [], persen: [] };
 
-            const keyPeriode = getKeyPeriodeMutuAkhir();
-            database.ref(`mutuAkhirAnalisa/${keyPeriode}`).once('value', (snap) => {
-                const tersimpan = snap.val() || {};
+        function isiDropdownAnalisaAkhir() {
+            const sel = document.getElementById('pilihIndikatorAnalisaAkhir');
+            if (!sel || sel.options.length > 0) return;
+            semuaIndikatorMutu.forEach(ind => {
+                const opt = document.createElement('option');
+                opt.value = ind.id;
+                opt.textContent = `${ind.id} - ${ind.nama}`;
+                sel.appendChild(opt);
+            });
+            sel.value = 'N1';
+        }
 
-                container.innerHTML = semuaData.map(item => {
-                    const entry = tersimpan[item.id] || {};
-                    const analisaText = entry.analisa || '';
-                    const tindakLanjutText = entry.tindakLanjut || '';
-                    const targetCapaian = getTargetCapaianIndikator(item);
-                    const statusGap = item.totalPct >= targetCapaian
-                        ? `<span class="badge badge-success">Tercapai (${item.totalPct}% ≥ ${targetCapaian}%)</span>`
-                        : `<span class="badge badge-warning">Gap ${(targetCapaian - item.totalPct).toFixed(2)}% (${item.totalPct}% vs ${targetCapaian}%)</span>`;
+        function parseTargetAngkaAnalisa(strTarget, indObj) {
+            if (indObj && indObj.tipe === 'kejadian') {
+                return getTargetCapaianIndikator(indObj);
+            }
+            const cleaned = String(strTarget || '').replace(/[^\d.,]/g, '').replace(',', '.');
+            const num = parseFloat(cleaned);
+            if (!isNaN(num)) return num;
+            return getTargetCapaianIndikator(indObj);
+        }
 
-                    return `
-                        <div class="analisa-indikator-card">
-                            <div class="analisa-indikator-header">
-                                <div>
-                                    <strong>${item.id} - ${item.nama}</strong>
-                                    <div style="font-size: 12px; color: #64748b;">NUM: ${item.sumNum} | DENUM: ${item.sumDenum} | Capaian: <strong>${item.totalPct}%</strong></div>
-                                </div>
-                                <div>${statusGap}</div>
-                            </div>
-                            <div class="analisa-grid-fields">
-                                <div class="form-group" style="margin-bottom: 0;">
-                                    <label for="analisa-teks-${item.id}">Analisa Capaian / Akar Masalah</label>
-                                    <textarea id="analisa-teks-${item.id}" rows="2" placeholder="Uraikan analisa tren, faktor pendukung, atau kendala...">${analisaText}</textarea>
-                                </div>
-                                <div class="form-group" style="margin-bottom: 0;">
-                                    <label for="analisa-tl-${item.id}">Rencana Tindak Lanjut (RTL)</label>
-                                    <textarea id="analisa-tl-${item.id}" rows="2" placeholder="Tuliskan langkah perbaikan dan penanggung jawab...">${tindakLanjutText}</textarea>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
+        function renderGrafikAnalisaIndikatorAkhir() {
+            const canvasEl = document.getElementById('chartAnalisaIndikatorAkhir');
+            if (!canvasEl || typeof Chart === 'undefined') return;
+
+            const sel = document.getElementById('pilihIndikatorAnalisaAkhir');
+            const kodeInd = sel ? sel.value : 'N1';
+            const indObj = semuaIndikatorMutu.find(x => x.id === kodeInd) || semuaIndikatorMutu[0];
+            const targetInp = document.getElementById('analisaInputTarget');
+            const goalVal = parseTargetAngkaAnalisa(targetInp ? targetInp.value : '', indObj);
+
+            if (chartMutuInstances['AnalisaIndikatorGrafik']) {
+                chartMutuInstances['AnalisaIndikatorGrafik'].destroy();
+            }
+
+            const labels = dataBulananAnalisaCache.labels;
+            const values = dataBulananAnalisaCache.persen;
+            const goalLine = labels.map(() => goalVal);
+
+            chartMutuInstances['AnalisaIndikatorGrafik'] = new Chart(canvasEl.getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: indObj.id,
+                            data: values,
+                            borderColor: '#0f172a',
+                            backgroundColor: '#0f172a',
+                            borderWidth: 1.8,
+                            pointRadius: 3.5,
+                            pointBackgroundColor: '#0f172a',
+                            tension: 0,
+                            spanGaps: true,
+                            fill: false
+                        },
+                        {
+                            label: 'Goal',
+                            data: goalLine,
+                            borderColor: '#0f172a',
+                            borderDash: [4, 4],
+                            borderWidth: 1.3,
+                            pointRadius: 0,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 105,
+                            title: { display: true, text: 'percent', color: '#0f172a', font: { size: 11, weight: 'bold' } },
+                            ticks: {
+                                stepSize: 10,
+                                callback: v => v <= 100 ? v.toFixed(1).replace('.', ',') : '',
+                                color: '#0f172a',
+                                font: { size: 10 }
+                            },
+                            grid: { color: '#e2e8f0' }
+                        },
+                        x: {
+                            ticks: { color: '#0f172a', font: { size: 10 } },
+                            grid: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'top', align: 'end', labels: { boxWidth: 16, color: '#0f172a' } }
+                    }
+                }
+            });
+        }
+
+        function renderAnalisaIndikatorAkhir() {
+            isiDropdownAnalisaAkhir();
+
+            const sel = document.getElementById('pilihIndikatorAnalisaAkhir');
+            const kodeInd = sel ? sel.value : 'N1';
+            const indObj = semuaIndikatorMutu.find(x => x.id === kodeInd) || semuaIndikatorMutu[0];
+            const tahunVal = parseInt(document.getElementById('filterTahun').value) || 2026;
+
+            const lblThn = document.getElementById('lblTahunAnalisaAkhir');
+            if (lblThn) lblThn.textContent = String(tahunVal);
+
+            document.getElementById('analisaValIndikator').textContent = indObj.nama;
+            document.getElementById('analisaValNumerator').textContent = indObj.numDesc || '-';
+            document.getElementById('analisaValDenominator').textContent = indObj.denumDesc || '-';
+
+            const targetInp = document.getElementById('analisaInputTarget');
+            if (targetInp) {
+                targetInp.value = indObj.tipe === 'kejadian'
+                    ? `≤ ${indObj.target}%`
+                    : `${indObj.target}%`;
+            }
+
+            const currentToken = ++tokenRenderAnalisaAkhir;
+            const periodeAktif = getPeriodeMutuAktif();
+            const labelsBulan = ['jan', 'feb', 'maret', 'april', 'mei', 'juni', 'juli', 'agsts', 'sept', 'okt', 'nov', 'des'];
+
+            Promise.all([
+                ambilSemuaSnapshotTahunMutu(tahunVal),
+                database.ref(`mutuAkhirAnalisa/${tahunVal}/${kodeInd}`).once('value')
+            ]).then(([hasilBulanan, snapAnalisa]) => {
+                if (currentToken !== tokenRenderAnalisaAkhir) return;
+
+                const persenBulanan = hasilBulanan.map(({ bulan, data }) => {
+                    const jmlHari = new Date(tahunVal, bulan, 0).getDate();
+                    let sumNum = 0;
+                    let sumDenum = 0;
+                    for (let d = 1; d <= jmlHari; d++) {
+                        const val = ambilNilaiHarianMutuKonsisten(tahunVal, bulan, d, kodeInd, data, periodeAktif);
+                        sumNum += val.num;
+                        sumDenum += val.denum;
+                    }
+                    return sumDenum > 0 ? hitungPersenIndikator(indObj, sumNum, sumDenum) : null;
+                });
+
+                dataBulananAnalisaCache = { labels: labelsBulan, persen: persenBulanan };
+
+                const saved = snapAnalisa.val() || {};
+                document.getElementById('analisaTeksCapaian').value = saved.analisa || '';
+                document.getElementById('analisaTeksRekomendasi').value = saved.rekomendasi || saved.tindakLanjut || '';
+                if (saved.target && targetInp) targetInp.value = saved.target;
+
+                renderGrafikAnalisaIndikatorAkhir();
             });
         }
 
         function simpanAnalisaMutuAkhir(tampilkanAlert = false) {
-            const keyPeriode = getKeyPeriodeMutuAkhir();
-            const payload = {};
-            semuaIndikatorMutu.forEach(ind => {
-                const elAnalisa = document.getElementById(`analisa-teks-${ind.id}`);
-                const elTL = document.getElementById(`analisa-tl-${ind.id}`);
-                payload[ind.id] = {
-                    analisa: elAnalisa ? elAnalisa.value : '',
-                    tindakLanjut: elTL ? elTL.value : ''
-                };
-            });
+            const sel = document.getElementById('pilihIndikatorAnalisaAkhir');
+            const kodeInd = sel ? sel.value : 'N1';
+            const tahunVal = parseInt(document.getElementById('filterTahun').value) || 2026;
 
-            database.ref(`mutuAkhirAnalisa/${keyPeriode}`).set(payload).then(() => {
+            const payload = {
+                kodeIndikator: kodeInd,
+                target: (document.getElementById('analisaInputTarget') || {}).value || '',
+                analisa: (document.getElementById('analisaTeksCapaian') || {}).value || '',
+                rekomendasi: (document.getElementById('analisaTeksRekomendasi') || {}).value || '',
+                diperbaruiPada: new Date().toISOString()
+            };
+
+            database.ref(`mutuAkhirAnalisa/${tahunVal}/${kodeInd}`).set(payload).then(() => {
                 if (tampilkanAlert) {
-                    alert('Analisa indikator mutu akhir berhasil disimpan ke Firebase!');
+                    alert(`Analisa & rekomendasi ${kodeInd} (${tahunVal}) berhasil disimpan!`);
                 }
             });
         }
