@@ -1799,7 +1799,7 @@
 
         .analisa-grafik-wrap {
             position: relative;
-            height: 360px;
+            height: 370px;
             width: 100%;
             padding: 8px 10px;
         }
@@ -3181,50 +3181,50 @@
                                 </div>
                             </div>
 
-                            <div class="analisa-sheet-card">
+                            <div class="analisa-sheet-card" style="border: 2px solid #1d4ed8; border-radius: 0; padding: 0; overflow: hidden;">
                                 <div class="table-responsive">
-                                    <table class="table-analisa-excel">
+                                    <table class="table-analisa-excel" style="border-collapse: collapse; margin: 0;">
                                         <thead>
                                             <tr>
-                                                <th colspan="2">ANALISA INDIKATOR DATA</th>
+                                                <th colspan="2" style="background-color: #ffffff; color: #0f172a; font-size: 14px; font-weight: 800; padding: 9px 12px; border: 1px solid #334155;">ANALISA INDIKATOR DATA</th>
                                             </tr>
                                         </thead>
                                         <tbody>
                                             <tr>
-                                                <td class="col-analisa-label">INDIKATOR</td>
-                                                <td id="analisaValIndikator" style="font-weight: 700; text-transform: uppercase;">-</td>
+                                                <td class="col-analisa-label" style="width: 180px; background-color: #ffffff; font-weight: 700; text-align: center;">INDIKATOR</td>
+                                                <td id="analisaValIndikator" style="font-weight: 700; text-transform: uppercase; background-color: #ffffff;">-</td>
                                             </tr>
                                             <tr>
-                                                <td class="col-analisa-label">NUMERATOR</td>
-                                                <td id="analisaValNumerator">-</td>
+                                                <td class="col-analisa-label" style="background-color: #ffffff; font-weight: 700; text-align: center;">NUMERATOR</td>
+                                                <td id="analisaValNumerator" style="background-color: #ffffff;">-</td>
                                             </tr>
                                             <tr>
-                                                <td class="col-analisa-label">DENOMINATOR</td>
-                                                <td id="analisaValDenominator">-</td>
+                                                <td class="col-analisa-label" style="background-color: #ffffff; font-weight: 700; text-align: center;">DENOMINATOR</td>
+                                                <td id="analisaValDenominator" style="background-color: #ffffff;">-</td>
                                             </tr>
                                             <tr>
-                                                <td class="col-analisa-label">TARGET</td>
-                                                <td>
-                                                    <input type="text" id="analisaInputTarget" class="rencana-input" style="max-width: 140px; font-weight: 700;" oninput="renderGrafikAnalisaIndikatorAkhir()">
+                                                <td class="col-analisa-label" style="background-color: #ffffff; font-weight: 700; text-align: center;">TARGET</td>
+                                                <td style="background-color: #ffffff;">
+                                                    <input type="text" id="analisaInputTarget" class="rencana-input" style="max-width: 160px; font-weight: 700; border: 1px solid #cbd5e1;" oninput="renderGrafikAnalisaIndikatorAkhir()">
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <td class="col-analisa-label">GRAFIK</td>
-                                                <td>
+                                                <td class="col-analisa-label" style="background-color: #ffffff; font-weight: 700; text-align: center;">GRAFIK</td>
+                                                <td style="background-color: #ffffff; padding: 12px;">
                                                     <div class="analisa-grafik-wrap">
                                                         <canvas id="chartAnalisaIndikatorAkhir"></canvas>
                                                     </div>
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <td class="col-analisa-label">ANALISA</td>
-                                                <td>
+                                                <td class="col-analisa-label" style="background-color: #ffffff; font-weight: 700; text-align: center;">ANALISA</td>
+                                                <td style="background-color: #ffffff;">
                                                     <textarea id="analisaTeksCapaian" class="analisa-textarea" rows="3" placeholder="Tuliskan analisa capaian indikator..."></textarea>
                                                 </td>
                                             </tr>
                                             <tr>
-                                                <td class="col-analisa-label">REKOMENDASI</td>
-                                                <td>
+                                                <td class="col-analisa-label" style="background-color: #ffffff; font-weight: 700; text-align: center;">REKOMENDASI</td>
+                                                <td style="background-color: #ffffff;">
                                                     <textarea id="analisaTeksRekomendasi" class="analisa-textarea" rows="4" placeholder="Tuliskan rekomendasi / tindak lanjut..."></textarea>
                                                 </td>
                                             </tr>
@@ -4757,7 +4757,7 @@ function renderGrafikAnalisaIndikatorAkhir() {
                     stack: 'stackGoal'
                 },
                 {
-                    label: `Goal (${goalVal.toFixed(1).replace('.', ',')}%)`,
+                    label: 'Goal',
                     data: sisaGoal,
                     backgroundColor: '#d98a84',
                     borderColor: '#c4756f',
@@ -4808,7 +4808,7 @@ function renderGrafikAnalisaIndikatorAkhir() {
                             if (ctx.datasetIndex === 0) {
                                 return `Capaian: ${capaian[idx].toFixed(1).replace('.', ',')}%`;
                             }
-                            return `Selisih ke 100%: ${sisaGoal[idx].toFixed(1).replace('.', ',')} (Target: ${goalVal}%)`;
+                            return `Sisa ke 100%: ${sisaGoal[idx].toFixed(1).replace('.', ',')} (Goal: ${goalVal}%)`;
                         }
                     }
                 }
@@ -4916,64 +4916,71 @@ function isiDropdownAnalisaAkhir() {
         }
 
         function renderAnalisaIndikatorAkhir() {
-            isiDropdownAnalisaAkhir();
+    isiDropdownAnalisaAkhir();
 
-            const sel = document.getElementById('pilihIndikatorAnalisaAkhir');
-            const kodeInd = sel ? sel.value : 'N1';
-            const indObj = semuaIndikatorMutu.find(x => x.id === kodeInd) || semuaIndikatorMutu[0];
-            const tahunVal = parseInt(document.getElementById('filterTahun').value) || 2026;
+    const sel = document.getElementById('pilihIndikatorAnalisaAkhir');
+    const kodeInd = sel ? sel.value : 'N1';
+    const indObj = semuaIndikatorMutu.find(x => x.id === kodeInd) || semuaIndikatorMutu[0];
+    const tahunVal = parseInt(document.getElementById('filterTahun').value) || 2026;
 
-            const lblThn = document.getElementById('lblTahunAnalisaAkhir');
-            if (lblThn) lblThn.textContent = String(tahunVal);
+    const lblThn = document.getElementById('lblTahunAnalisaAkhir');
+    if (lblThn) lblThn.textContent = String(tahunVal);
 
-            document.getElementById('analisaValIndikator').textContent = indObj.nama;
-            document.getElementById('analisaValNumerator').textContent = indObj.numDesc || '-';
-            document.getElementById('analisaValDenominator').textContent = indObj.denumDesc || '-';
+    document.getElementById('analisaValIndikator').textContent = indObj.nama;
+    document.getElementById('analisaValNumerator').textContent = indObj.numDesc || '-';
+    document.getElementById('analisaValDenominator').textContent = indObj.denumDesc || '-';
 
-            const targetInp = document.getElementById('analisaInputTarget');
-            if (targetInp) {
-                targetInp.value = indObj.tipe === 'kejadian'
-                    ? `≤ ${indObj.target}%`
-                    : `${indObj.target}%`;
+    const targetInp = document.getElementById('analisaInputTarget');
+    if (targetInp) {
+        targetInp.value = indObj.tipe === 'kejadian'
+            ? `≤ ${indObj.target}%`
+            : `${indObj.target}%`;
+    }
+
+    const currentToken = ++tokenRenderAnalisaAkhir;
+    const periodeAktif = getPeriodeMutuAktif();
+    const labelsBulan = ['jan', 'feb', 'maret', 'april', 'mei', 'juni', 'juli', 'agsts', 'sept', 'okt', 'nov', 'des'];
+
+    Promise.all([
+        ambilSemuaSnapshotTahunMutu(tahunVal),
+        database.ref(`mutuAkhirAnalisa/${tahunVal}/${kodeInd}`).once('value')
+    ]).then(([hasilBulanan, snapAnalisa]) => {
+        if (currentToken !== tokenRenderAnalisaAkhir) return;
+
+        const persenBulanan = hasilBulanan.map(({ bulan, data }) => {
+            const jmlHari = new Date(tahunVal, bulan, 0).getDate();
+            let sumNum = 0;
+            let sumDenum = 0;
+            for (let d = 1; d <= jmlHari; d++) {
+                const val = ambilNilaiHarianMutuKonsisten(tahunVal, bulan, d, kodeInd, data, periodeAktif);
+                sumNum += val.num;
+                sumDenum += val.denum;
             }
+            return sumDenum > 0 ? hitungPersenIndikator(indObj, sumNum, sumDenum) : null;
+        });
 
-            const currentToken = ++tokenRenderAnalisaAkhir;
-            const periodeAktif = getPeriodeMutuAktif();
-            const labelsBulan = ['jan', 'feb', 'maret', 'april', 'mei', 'juni', 'juli', 'agsts', 'sept', 'okt', 'nov', 'des'];
+        dataBulananAnalisaCache = { labels: labelsBulan, persen: persenBulanan };
 
-            Promise.all([
-                ambilSemuaSnapshotTahunMutu(tahunVal),
-                database.ref(`mutuAkhirAnalisa/${tahunVal}/${kodeInd}`).once('value')
-            ]).then(([hasilBulanan, snapAnalisa]) => {
-                if (currentToken !== tokenRenderAnalisaAkhir) return;
+        const saved = snapAnalisa.val() || {};
+        const validVals = persenBulanan.filter(v => v !== null && !isNaN(v));
+        const maxVal = validVals.length ? Math.max(...validVals) : 0;
+        const maxIdx = persenBulanan.indexOf(maxVal);
+        const bulanPuncak = maxIdx >= 0 ? labelsBulan[maxIdx] : 'des';
 
-                const persenBulanan = hasilBulanan.map(({ bulan, data }) => {
-                    const jmlHari = new Date(tahunVal, bulan, 0).getDate();
-                    let sumNum = 0;
-                    let sumDenum = 0;
-                    for (let d = 1; d <= jmlHari; d++) {
-                        const val = ambilNilaiHarianMutuKonsisten(tahunVal, bulan, d, kodeInd, data, periodeAktif);
-                        sumNum += val.num;
-                        sumDenum += val.denum;
-                    }
-                    return sumDenum > 0 ? hitungPersenIndikator(indObj, sumNum, sumDenum) : null;
-                });
+        const defaultAnalisa = validVals.length
+            ? `Capaian ${indObj.nama.toLowerCase()} tahun ${tahunVal} mencapai puncak ${maxVal.toFixed(1).replace('.', ',')}% pada bulan ${bulanPuncak}.`
+            : `Capaian ${indObj.nama.toLowerCase()} tahun ${tahunVal} belum memiliki data terisi.`;
+        const defaultRekomendasi = `${indObj.nama} harus dievaluasi lagi dalam hal SOP dan diaplikasikan ke dalam laporan tiap bulannya.`;
 
-                dataBulananAnalisaCache = { labels: labelsBulan, persen: persenBulanan };
+        document.getElementById('analisaTeksCapaian').value = saved.analisa || defaultAnalisa;
+        document.getElementById('analisaTeksRekomendasi').value = saved.rekomendasi || saved.tindakLanjut || defaultRekomendasi;
+        if (saved.target && targetInp) targetInp.value = saved.target;
 
-                const saved = snapAnalisa.val() || {};
-                const defaultAnalisa = `Capaian ${indObj.nama.toLowerCase()} tahun ${tahunVal} mengalami kenaikan dari bulan ke bulan`;
-                const defaultRekomendasi = `${indObj.nama} harus dievaluasi lagi dalam hal SOP dan diaplikasikan ke dalam laporan tiap bulannya`;
+        renderGrafikAnalisaIndikatorAkhir();
+    });
+}
 
-                document.getElementById('analisaTeksCapaian').value = saved.analisa || defaultAnalisa;
-                document.getElementById('analisaTeksRekomendasi').value = saved.rekomendasi || saved.tindakLanjut || defaultRekomendasi;
-                if (saved.target && targetInp) targetInp.value = saved.target;
-
-                renderGrafikAnalisaIndikatorAkhir();
-            });
-        }
-
-        function simpanAnalisaMutuAkhir(tampilkanAlert = false) {
+function simpanAnalisaMutuAkhir(tampilkanAlert = false) {
             const sel = document.getElementById('pilihIndikatorAnalisaAkhir');
             const kodeInd = sel ? sel.value : 'N1';
             const tahunVal = parseInt(document.getElementById('filterTahun').value) || 2026;
@@ -4994,73 +5001,67 @@ function isiDropdownAnalisaAkhir() {
         }
 
         function renderGrafikMutuAkhirRekap(semuaData) {
-    const canvasEl = document.getElementById('chartGrafikMutuAkhirRekap');
-    if (!canvasEl || typeof Chart === 'undefined') return;
+            const canvasEl = document.getElementById('chartGrafikMutuAkhirRekap');
+            if (!canvasEl || typeof Chart === 'undefined') return;
 
-    if (chartMutuInstances['MutuAkhirRekapGrafik']) {
-        chartMutuInstances['MutuAkhirRekapGrafik'].destroy();
-    }
+            if (chartMutuInstances['MutuAkhirRekapGrafik']) {
+                chartMutuInstances['MutuAkhirRekapGrafik'].destroy();
+            }
 
-    const labels = semuaData.map(d => d.id);
-    const capaian = semuaData.map(d => Math.min(100, Math.max(0, Number(d.totalPct) || 0)));
-    const sisa = capaian.map(v => Number(Math.max(0, 100 - v).toFixed(2)));
+            const labels = semuaData.map(d => d.id);
+            const capaian = semuaData.map(d => d.totalPct);
+            const target = semuaData.map(d => d.target);
 
-    chartMutuInstances['MutuAkhirRekapGrafik'] = new Chart(canvasEl.getContext('2d'), {
-        type: 'bar',
-        data: {
-            labels,
-            datasets: [
-                {
-                    label: 'Capaian (%)',
-                    data: capaian,
-                    backgroundColor: '#7f9fc7',
-                    borderColor: '#6b8cb5',
-                    borderWidth: 1,
-                    stack: 'rekapStack'
+            chartMutuInstances['MutuAkhirRekapGrafik'] = new Chart(canvasEl.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: 'Capaian Aktual (%)',
+                            data: capaian,
+                            backgroundColor: '#0d9488',
+                            borderColor: '#0f766e',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Target (%)',
+                            data: target,
+                            backgroundColor: '#94a3b8',
+                            borderColor: '#64748b',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        }
+                    ]
                 },
-                {
-                    label: 'Sisa ke Goal (100%)',
-                    data: sisa,
-                    backgroundColor: '#d98a84',
-                    borderColor: '#c4756f',
-                    borderWidth: 1,
-                    stack: 'rekapStack'
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            animation: false,
-            scales: {
-                x: { stacked: true, grid: { display: false } },
-                y: {
-                    stacked: true,
-                    min: 0,
-                    max: 100,
-                    ticks: {
-                        stepSize: 10,
-                        callback: v => `${Number(v).toFixed(1).replace('.', ',')}%`
-                    }
-                }
-            },
-            plugins: {
-                legend: { position: 'top', align: 'end' },
-                tooltip: {
-                    callbacks: {
-                        title: (items) => {
-                            const idx = items[0].dataIndex;
-                            return semuaData[idx] ? `${semuaData[idx].id} - ${semuaData[idx].nama}` : '';
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 105,
+                            ticks: { callback: v => `${v}%` }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                title: (items) => {
+                                    const idx = items[0].dataIndex;
+                                    return semuaData[idx] ? `${semuaData[idx].id} - ${semuaData[idx].nama}` : '';
+                                }
+                            }
                         }
                     }
                 }
-            }
-        },
-        plugins: [pluginLabelStackedAnalisa]
-    });
-}
+            });
+        }
 
-function renderMutuAkhirSemua() {
+        function renderMutuAkhirSemua() {
             const teksPeriode = document.getElementById('lblPeriodeMutu').textContent || 'November 2026';
             document.querySelectorAll('.lblPeriodeAkhir').forEach(el => {
                 el.textContent = teksPeriode;
