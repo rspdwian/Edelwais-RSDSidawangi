@@ -3334,6 +3334,91 @@
             });
         }
 
+        const ROOM_STAFF_CONFIG = {
+            anggrek: {
+                dpjp: ['dr. Syamsul Bahri, Sp.P'],
+                perawat: ['Nok Siti Maisaroh, S.Kep']
+            },
+            bougenville: {
+                dpjp: ['dr. Tegusti Muh. Waly, Sp.PD'],
+                perawat: ['Apih Dayat, S.Kep.Ners']
+            },
+            cempaka: {
+                dpjp: ['dr. Wahyudi, Sp.P'],
+                perawat: ['Ali Sadikin']
+            },
+            dahlia: {
+                dpjp: ['dr. Ibrahim Risyad, Sp.B'],
+                perawat: ['Yanti, S.Kep.Ners']
+            },
+            icu: {
+                dpjp: ['dr. Ibrahim Risyad, Sp.B'],
+                perawat: ['Desy, S.Kep.Ners']
+            },
+            kebidanan: {
+                dpjp: ['dr. Feny Renita, Sp.OG'],
+                perawat: ['Bd. Rika, S.Keb']
+            },
+            perina: {
+                dpjp: ['dr. Feny Renita, Sp.OG'],
+                perawat: ['Sri Widiyawati, S.Kep.Ners']
+            },
+            edelweis: {
+                dpjp: [
+                    'dr. Suci Septyuni Permadi, Sp.A',
+                    'dr. Trias Kusumasari, Sp.A',
+                    'dr. Rhiza Moh Ishaq, Sp.BA',
+                    'dr. Rintang Rengganis, Sp.B',
+                    'dr. Hj. Tresnawaty, Sp.B',
+                    'dr. Ibrahim Risyad Pradana, Sp.B',
+                    'dr. Anggita Tri Yurisworo, Sp.OT'
+                ],
+                perawat: [
+                    'Sinem, S.Kep.Ners', 'Ida Yuyun Yuningsih, S.Kep.Ners', 'Ratna Wati, A.Md.Kep', 'Tuti Herlina, S.Kep',
+                    'Turini, S.Kep.Ns', 'Nurwulan Ika, A.Md.Kep', 'Wulan Sondari, A.Md.Kep', 'Ceceh Adam, A.Md.Kep',
+                    'Sri Widaningsih, A.Md.Kep', 'Saeful Munawar, S.Kep.Ners', 'Dwian Sidik Nugraha, A.Md.Kep',
+                    'Iis Aisyah, A.Md.Kep', 'Khabibatul Maula, A.Md.Kep', 'Fuji Firmansyah, A.Md.Kep', 'Alkarim, A.Md.Kep'
+                ]
+            }
+        };
+
+        function terapkanDaftarDPJPdanPerawatRuang(selectedDokter = '', selectedPerawat = '') {
+            const cfg = ROOM_STAFF_CONFIG[currentRoomSlug] || ROOM_STAFF_CONFIG.edelweis;
+
+            const selDokter = document.getElementById('pDokter');
+            if (selDokter) {
+                const dpjpList = [...cfg.dpjp];
+                if (selectedDokter && selectedDokter !== '-' && !dpjpList.includes(selectedDokter)) {
+                    dpjpList.unshift(selectedDokter);
+                }
+                selDokter.innerHTML = '<option value="" disabled selected>-- Pilih Dokter DPJP --</option>' +
+                    dpjpList.map(d => `<option value="${escapeHTML(d)}">${escapeHTML(d)}</option>`).join('');
+                if (selectedDokter && dpjpList.includes(selectedDokter)) {
+                    selDokter.value = selectedDokter;
+                }
+            }
+
+            const dlPerawat = document.getElementById('listOpsiPJ');
+            if (dlPerawat) {
+                const perawatList = [...cfg.perawat];
+                if (selectedPerawat && selectedPerawat !== '-' && !perawatList.includes(selectedPerawat)) {
+                    perawatList.unshift(selectedPerawat);
+                }
+                dlPerawat.innerHTML = perawatList.map(p => `<option value="${escapeHTML(p)}"></option>`).join('');
+            }
+
+            ['rencanaStafPengumpul', 'profilPenanggungJawab'].forEach(id => {
+                const sel = document.getElementById(id);
+                if (!sel) return;
+                const prevVal = sel.value;
+                const list = [...cfg.perawat];
+                if (prevVal && !list.includes(prevVal)) list.unshift(prevVal);
+                sel.innerHTML = list.map(p => `<option value="${escapeHTML(p)}">${escapeHTML(p)}</option>`).join('');
+                if (prevVal && list.includes(prevVal)) sel.value = prevVal;
+                else if (list.length) sel.value = list[0];
+            });
+        }
+
         function terapkanIdentitasRuangan() {
             const cfg = getRoomCfg();
             KAPASITAS_TT = cfg.kapasitasTT;
@@ -3356,6 +3441,7 @@
             if (borSpan) {
                 borSpan.textContent = `Kapasitas: ${cfg.kapasitasTT} Tempat Tidur (Ideal: 60-85%)`;
             }
+            terapkanDaftarDPJPdanPerawatRuang();
         }
 
         function bukaRuang(slug) {
@@ -3658,7 +3744,8 @@
             }
             const selStaf = document.getElementById('rencanaStafPengumpul');
             if (selStaf && selStaf.options.length === 0) {
-                const list = dapatkanDaftarPerawatLengkap();
+                const cfgRoom = ROOM_STAFF_CONFIG[currentRoomSlug] || ROOM_STAFF_CONFIG.edelweis;
+                const list = [...cfgRoom.perawat];
                 list.forEach(nama => {
                     const opt = document.createElement('option');
                     opt.value = nama;
@@ -3666,6 +3753,7 @@
                     selStaf.appendChild(opt);
                 });
                 if (list.includes('Nurwulan Ika, A.Md.Kep')) selStaf.value = 'Nurwulan Ika, A.Md.Kep';
+                else if (list.length) selStaf.value = list[0];
             }
         }
 
@@ -3682,7 +3770,8 @@
             }
             const selPJ = document.getElementById('profilPenanggungJawab');
             if (selPJ && selPJ.options.length === 0) {
-                const list = dapatkanDaftarPerawatLengkap();
+                const cfgRoom = ROOM_STAFF_CONFIG[currentRoomSlug] || ROOM_STAFF_CONFIG.edelweis;
+                const list = [...cfgRoom.perawat];
                 list.forEach(nama => {
                     const opt = document.createElement('option');
                     opt.value = nama;
@@ -3690,6 +3779,7 @@
                     selPJ.appendChild(opt);
                 });
                 if (list.includes('Dwian Sidik Nugraha, A.Md.Kep')) selPJ.value = 'Dwian Sidik Nugraha, A.Md.Kep';
+                else if (list.length) selPJ.value = list[0];
             }
         }
 
@@ -5185,12 +5275,14 @@
             document.getElementById('pTglMasuk').value = ubahTanggalKeYMD(row.cells[5].textContent.trim());
             document.getElementById('pStatusBayar').value = row.cells[6].textContent.trim();
             document.getElementById('pStatusPasien').value = row.getAttribute('data-statuspasien') || row.cells[7].textContent.trim();
-            document.getElementById('pDokter').value = row.getAttribute('data-dokter') || row.cells[8].textContent.trim();
+            const dokterEditVal = row.getAttribute('data-dokter') || row.cells[8].textContent.trim();
+            const pjVal = row.cells[13].textContent.trim();
+            terapkanDaftarDPJPdanPerawatRuang(dokterEditVal, pjVal === '-' ? '' : pjVal);
+            document.getElementById('pDokter').value = dokterEditVal;
             document.getElementById('pTglKeluar').value = ubahTanggalKeYMD(row.cells[9].textContent.trim());
             document.getElementById('pStatusKeluar').value = row.cells[10].textContent.trim();
             document.getElementById('pLamaRawat').value = parseInt(row.cells[11].textContent.trim(), 10) || 0;
             document.getElementById('pDiagnosa').value = row.cells[12].textContent.trim();
-            const pjVal = row.cells[13].textContent.trim();
             document.getElementById('pPenanggungJawab').value = pjVal === '-' ? '' : pjVal;
             document.getElementById('formTitle').textContent = '✏️ Edit / Hapus Data Pasien: ' + document.getElementById('pNama').value;
             document.getElementById('btnSimpan').textContent = 'Perbarui Data Pasien';
