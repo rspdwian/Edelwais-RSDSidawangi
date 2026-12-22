@@ -3304,7 +3304,84 @@
         }
 
         let barisSedangDiedit = null;
-        const KAPASITAS_TT = 32;
+        const ROOMS_CONFIG = {
+            anggrek:     { slug: 'anggrek',     name: 'Ruang Anggrek',     kapasitasTT: 20, kepalaRuang: 'Kepala Ruang Anggrek',     nip: '-' },
+            bougenville: { slug: 'bougenville', name: 'Ruang Bougenville', kapasitasTT: 24, kepalaRuang: 'Kepala Ruang Bougenville', nip: '-' },
+            cempaka:     { slug: 'cempaka',     name: 'Ruang Cempaka',     kapasitasTT: 24, kepalaRuang: 'Kepala Ruang Cempaka',     nip: '-' },
+            dahlia:      { slug: 'dahlia',      name: 'Ruang Dahlia',      kapasitasTT: 24, kepalaRuang: 'Kepala Ruang Dahlia',      nip: '-' },
+            edelweis:    { slug: 'edelweis',    name: 'Ruang Edelweis',    kapasitasTT: 32, kepalaRuang: 'Sinem, S.Kep.Ners',        nip: 'NIP. 19720918 199312 2 001' },
+            icu:         { slug: 'icu',         name: 'Ruang ICU',         kapasitasTT: 12, kepalaRuang: 'Kepala Ruang ICU',         nip: '-' },
+            kebidanan:   { slug: 'kebidanan',   name: 'Ruang Kebidanan',   kapasitasTT: 20, kepalaRuang: 'Kepala Ruang Kebidanan',   nip: '-' },
+            perina:      { slug: 'perina',      name: 'Ruang Perina',      kapasitasTT: 16, kepalaRuang: 'Kepala Ruang Perina',      nip: '-' }
+        };
+
+        let currentRoomSlug = 'edelweis';
+        let KAPASITAS_TT = ROOMS_CONFIG.edelweis.kapasitasTT;
+
+        function getRoomCfg() {
+            return ROOMS_CONFIG[currentRoomSlug] || ROOMS_CONFIG.edelweis;
+        }
+
+        function getRoomPath(base) {
+            if (currentRoomSlug === 'edelweis') return base;
+            return `${base}_${currentRoomSlug}`;
+        }
+
+        function detachRoomListeners() {
+            Object.values(ROOMS_CONFIG).forEach(r => {
+                const p = r.slug === 'edelweis' ? 'pasienEdelweis' : `pasien_${r.slug}`;
+                database.ref(p).off();
+            });
+        }
+
+        function terapkanIdentitasRuangan() {
+            const cfg = getRoomCfg();
+            KAPASITAS_TT = cfg.kapasitasTT;
+            document.title = `Rumah Sakit Daerah Sidawangi - ${cfg.name}`;
+
+            const subTitle = document.querySelector('#pageRuangEdelweis .edelweis-subnav-title');
+            if (subTitle) subTitle.textContent = `🏥 Ruang Rawat Inap > ${cfg.name}`;
+
+            const formTitle = document.getElementById('formTitle');
+            if (formTitle && !barisSedangDiedit) {
+                formTitle.textContent = `+ Input Data Pasien Baru (${cfg.name})`;
+            }
+
+            const kopH3 = document.querySelector('.kop-surat-print h3');
+            if (kopH3) {
+                kopH3.textContent = `LAPORAN REKAPITULASI & INDIKATOR RAWAT INAP ${cfg.name.toUpperCase()}`;
+            }
+
+            const borSpan = document.querySelector('#cardBOR span:not(.ambang-badge)');
+            if (borSpan) {
+                borSpan.textContent = `Kapasitas: ${cfg.kapasitasTT} Tempat Tidur (Ideal: 60-85%)`;
+            }
+        }
+
+        function bukaRuang(slug) {
+            if (!ROOMS_CONFIG[slug]) return;
+            currentRoomSlug = slug;
+            barisSedangDiedit = null;
+            isInitialLoadDone = false;
+
+            const dropdown = document.getElementById('navDropdownRawatInap');
+            if (dropdown) dropdown.classList.remove('open');
+
+            terapkanIdentitasRuangan();
+            switchPage('pageRuangEdelweis', document.getElementById('navBtnRawatInap'));
+
+            detachRoomListeners();
+            inisialisasiTabelMutuHarian();
+            muatDataPasienDariFirebase();
+        }
+
+        const bukaRuangAnggrek     = () => bukaRuang('anggrek');
+        const bukaRuangBougenville = () => bukaRuang('bougenville');
+        const bukaRuangCempaka     = () => bukaRuang('cempaka');
+        const bukaRuangDahlia      = () => bukaRuang('dahlia');
+        const bukaRuangICU         = () => bukaRuang('icu');
+        const bukaRuangKebidanan   = () => bukaRuang('kebidanan');
+        const bukaRuangPerina      = () => bukaRuang('perina');
         let isInitialLoadDone = false;
         let bagianMutuAktif = 'bagianMutuAwal';
         let subMutuAktif = 'subMutuData';
@@ -3410,9 +3487,7 @@
         }
 
         function bukaRuangEdelweis() {
-            const dropdown = document.getElementById('navDropdownRawatInap');
-            if (dropdown) dropdown.classList.remove('open');
-            switchPage('pageRuangEdelweis', document.getElementById('navBtnRawatInap'));
+            bukaRuang('edelweis');
         }
 
         document.addEventListener('click', function(event) {
@@ -3686,7 +3761,7 @@
             let lokalMap = {};
             try { lokalMap = JSON.parse(localStorage.getItem('profilIndikatorEdelweis') || '{}'); } catch (e) { lokalMap = {}; }
             terapkanDataProfilKeForm(lokalMap[keySave] || null, kodeInd);
-            database.ref(`mutuAkhirProfilIndikator/${keySave}`).once('value', (snap) => {
+            database.ref(`${getRoomPath('mutuAkhirProfilIndikator')}/${keySave}`).once('value', (snap) => {
                 const remoteVal = snap.val();
                 if (remoteVal) {
                     lokalMap[keySave] = remoteVal;
@@ -3739,7 +3814,7 @@
             try { lokalMap = JSON.parse(localStorage.getItem('profilIndikatorEdelweis') || '{}'); } catch (e) { lokalMap = {}; }
             lokalMap[keySave] = payload;
             try { localStorage.setItem('profilIndikatorEdelweis', JSON.stringify(lokalMap)); } catch (e) {}
-            database.ref(`mutuAkhirProfilIndikator/${keySave}`).set(payload).then(() => {
+            database.ref(`${getRoomPath('mutuAkhirProfilIndikator')}/${keySave}`).set(payload).then(() => {
                 if (tampilkanAlert) alert(`Profil Indikator (${kodeInd} - ${payload.judulIndikator}) berhasil disimpan!`);
             }).catch(() => {
                 if (tampilkanAlert) alert(`Profil Indikator (${kodeInd}) tersimpan secara lokal!`);
@@ -3768,7 +3843,7 @@
             const selInd = document.getElementById('rencanaJudulIndikator');
             const kodeInd = selInd ? (selInd.value || 'U1') : 'U1';
             const tahunVal = parseInt(document.getElementById('filterTahun').value) || 2026;
-            database.ref(`mutuAkhirRencanaForm/${tahunVal}_${kodeInd}`).once('value', (snap) => {
+            database.ref(`${getRoomPath('mutuAkhirRencanaForm')}/${tahunVal}_${kodeInd}`).once('value', (snap) => {
                 const val = snap.val() || {};
                 for (let i = 1; i <= 10; i++) {
                     const ytEl = document.getElementById(`rencanaYT_${i}`);
@@ -3818,7 +3893,7 @@
                 diperbaruiPada: new Date().toISOString()
             };
             for (let i = 1; i <= 10; i++) payload[`yt_${i}`] = document.getElementById(`rencanaYT_${i}`).value;
-            database.ref(`mutuAkhirRencanaForm/${tahunVal}_${kodeInd}`).set(payload).then(() => {
+            database.ref(`${getRoomPath('mutuAkhirRencanaForm')}/${tahunVal}_${kodeInd}`).set(payload).then(() => {
                 if (tampilkanAlert) alert(`Form Rencana Pengumpulan Data untuk ${kodeInd} (${tahunVal}) berhasil disimpan ke Firebase!`);
             });
         }
@@ -3955,7 +4030,7 @@
         function ambilSemuaSnapshotTahunMutu(tahunVal) {
             const promises = [];
             for (let bulan = 1; bulan <= 12; bulan++) {
-                promises.push(database.ref(`mutuBulananEdelweis/${tahunVal}_Bulan_${bulan}`).once('value').then(snap => ({ bulan, data: snap.exists() ? (snap.val() || {}) : {} })).catch(() => ({ bulan, data: {} })));
+                promises.push(database.ref(`${getRoomPath('mutuBulananEdelweis')}/${tahunVal}_Bulan_${bulan}`).once('value').then(snap => ({ bulan, data: snap.exists() ? (snap.val() || {}) : {} })).catch(() => ({ bulan, data: {} })));
             }
             return Promise.all(promises);
         }
@@ -4127,7 +4202,7 @@
             const periodeAktif = getPeriodeMutuAktif();
             const labelsBulan = ['jan', 'feb', 'maret', 'april', 'mei', 'juni', 'juli', 'agsts', 'sept', 'okt', 'nov', 'des'];
 
-            Promise.all([ambilSemuaSnapshotTahunMutu(tahunVal), database.ref(`mutuAkhirAnalisa/${tahunVal}/${kodeInd}`).once('value')]).then(([hasilBulanan, snapAnalisa]) => {
+            Promise.all([ambilSemuaSnapshotTahunMutu(tahunVal), database.ref(`${getRoomPath('mutuAkhirAnalisa')}/${tahunVal}/${kodeInd}`).once('value')]).then(([hasilBulanan, snapAnalisa]) => {
                 if (currentToken !== tokenRenderAnalisaAkhir) return;
                 const persenBulanan = hasilBulanan.map(({ bulan, data }) => {
                     const jmlHari = new Date(tahunVal, bulan, 0).getDate();
@@ -4160,7 +4235,7 @@
                 rekomendasi: document.getElementById('analisaTeksRekomendasi').value || '',
                 diperbaruiPada: new Date().toISOString()
             };
-            database.ref(`mutuAkhirAnalisa/${tahunVal}/${kodeInd}`).set(payload).then(() => {
+            database.ref(`${getRoomPath('mutuAkhirAnalisa')}/${tahunVal}/${kodeInd}`).set(payload).then(() => {
                 if (tampilkanAlert) alert(`Analisa & rekomendasi ${kodeInd} (${tahunVal}) berhasil disimpan!`);
             });
         }
@@ -4290,10 +4365,10 @@
         function sinkronisasiMutuOtomatisDariPasien(paksa = false, resetSemuaManual = false) {
             const { bulanVal, tahunVal } = getPeriodeMutuAktif();
             const jmlHari = new Date(tahunVal, bulanVal, 0).getDate();
-            database.ref(`mutuBulananEdelweis/${tahunVal}_Bulan_${bulanVal}`).once('value', (mutuSnap) => {
+            database.ref(`${getRoomPath('mutuBulananEdelweis')}/${tahunVal}_Bulan_${bulanVal}`).once('value', (mutuSnap) => {
                 const sudahAda = mutuSnap.exists() && mutuSnap.val() !== null;
                 if (sudahAda && !paksa) { hitungTotalMutuHarian(); return; }
-                database.ref('pasienEdelweis').once('value', (snapshot) => {
+                database.ref(getRoomPath('pasienEdelweis')).once('value', (snapshot) => {
                     const rawVal = snapshot.val();
                     const listPasien = Array.isArray(rawVal) ? rawVal : (rawVal ? Object.values(rawVal) : []);
                     for (let d = 1; d <= jmlHari; d++) {
@@ -4516,12 +4591,12 @@
             document.querySelectorAll('#pageMutu input[data-ind]').forEach(input => {
                 mutuData[`${input.getAttribute('data-ind')}_${input.getAttribute('data-tgl')}_${input.getAttribute('data-jenis')}`] = input.value;
             });
-            database.ref(`mutuBulananEdelweis/${tahunVal}_Bulan_${bulanVal}`).set(mutuData);
+            database.ref(`${getRoomPath('mutuBulananEdelweis')}/${tahunVal}_Bulan_${bulanVal}`).set(mutuData);
         }
 
         function muatDataMutuBulananDariFirebase() {
             const { bulanVal, tahunVal } = getPeriodeMutuAktif();
-            database.ref(`mutuBulananEdelweis/${tahunVal}_Bulan_${bulanVal}`).once('value', (snapshot) => {
+            database.ref(`${getRoomPath('mutuBulananEdelweis')}/${tahunVal}_Bulan_${bulanVal}`).once('value', (snapshot) => {
                 const data = snapshot.val();
                 if (data) {
                     document.querySelectorAll('#pageMutu input[data-ind]').forEach(input => {
@@ -4551,13 +4626,13 @@
                 diagnosa: row.cells[12].textContent.trim(),
                 penanggungJawab: row.cells[13].textContent.trim()
             }));
-            return database.ref('pasienEdelweis').set(dataPasien);
+            return database.ref(getRoomPath('pasienEdelweis')).set(dataPasien);
         }
 
         let sedangMenyimpanPasien = false;
 
         function muatDataPasienDariFirebase() {
-            database.ref('pasienEdelweis').on('value', (snapshot) => {
+            database.ref(getRoomPath('pasienEdelweis')).on('value', (snapshot) => {
                 if (sedangMenyimpanPasien) return;
                 if (barisSedangDiedit) batalEdit();
                 const dataStored = snapshot.val();
@@ -4622,7 +4697,7 @@
         }
 
         function backupDatabase() {
-            database.ref('pasienEdelweis').once('value', (snapshot) => {
+            database.ref(getRoomPath('pasienEdelweis')).once('value', (snapshot) => {
                 const blob = new Blob([JSON.stringify(snapshot.val() || [], null, 2)], { type: 'application/json' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
@@ -4647,7 +4722,7 @@
                             diagnosa: String(item.diagnosa || '-').trim(), penanggungJawab: String(item.penanggungJawab || '-').trim()
                         }));
                         if (confirm(`Memuat file backup dengan ${dataBersih.length} data pasien ke Firebase. Timpa data online saat ini?`)) {
-                            database.ref('pasienEdelweis').set(dataBersih).then(() => alert("Restore database online berhasil dilakukan!"));
+                            database.ref(getRoomPath('pasienEdelweis')).set(dataBersih).then(() => alert("Restore database online berhasil dilakukan!"));
                         }
                     } else alert("Format file JSON tidak valid.");
                 } catch (err) { alert("Gagal membaca file JSON."); }
@@ -4657,14 +4732,14 @@
 
         function bersihkanDataLalu() {
             if (confirm("Apakah Anda yakin ingin menghapus semua data pasien di database online yang usianya sudah lebih dari 10 tahun ke belakang?")) {
-                database.ref('pasienEdelweis').once('value', (snapshot) => {
+                database.ref(getRoomPath('pasienEdelweis')).once('value', (snapshot) => {
                     const batasTahunMin = new Date().getFullYear() - 10;
                     const dataBaru = (snapshot.val() || []).filter(p => {
                         if (!p.tglMasuk || p.tglMasuk === '-') return true;
                         const parts = p.tglMasuk.split('/');
                         return parts.length === 3 ? parseInt(parts[2], 10) >= batasTahunMin : true;
                     });
-                    database.ref('pasienEdelweis').set(dataBaru).then(() => alert("Pembersihan data lama di database online berhasil dilakukan!"));
+                    database.ref(getRoomPath('pasienEdelweis')).set(dataBaru).then(() => alert("Pembersihan data lama di database online berhasil dilakukan!"));
                 });
             }
         }
@@ -5137,7 +5212,7 @@
         function batalEdit() {
             barisSedangDiedit = null;
             document.getElementById('formPasien').reset();
-            document.getElementById('formTitle').textContent = '+ Input Data Pasien Baru (Ruang Edelweis)';
+            document.getElementById('formTitle').textContent = `+ Input Data Pasien Baru (${getRoomCfg().name})`;
             document.getElementById('btnSimpan').textContent = 'Simpan Data Pasien';
             document.getElementById('btnHapus').style.display = 'none';
             document.getElementById('btnBatal').style.display = 'none';
