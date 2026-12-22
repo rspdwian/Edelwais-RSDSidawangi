@@ -369,6 +369,51 @@
             border-color: #ffffff;
         }
 
+        .nav-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .nav-dropdown-menu {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            min-width: 210px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+            border: 1px solid #cbd5e1;
+            padding: 6px;
+            z-index: 1000;
+        }
+
+        .nav-dropdown.open .nav-dropdown-menu {
+            display: block;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .nav-dropdown-item {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            border-radius: 7px;
+            padding: 10px 12px;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #0f766e;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.2s;
+        }
+
+        .nav-dropdown-item:hover {
+            background-color: #f0fdfa;
+        }
+
         .user-info {
             display: flex;
             align-items: center;
@@ -2105,7 +2150,12 @@
             </div>
             <div class="nav-links">
                 <button class="nav-btn active" id="navBtnDashboard" onclick="switchPage('pageHomeDashboard', this)">📊 Dashboard</button>
-                <button class="nav-btn" id="navBtnEdelweis" onclick="switchPage('pageRuangEdelweis', this)">🏥 Ruang Edelweis</button>
+                <div class="nav-dropdown" id="navDropdownRawatInap">
+                    <button type="button" class="nav-btn nav-dropdown-toggle" id="navBtnRawatInap" onclick="toggleRawatInapMenu(event)">🏥 Ruang Rawat Inap ▾</button>
+                    <div class="nav-dropdown-menu" id="menuRuangRawatInap">
+                        <button type="button" class="nav-dropdown-item" onclick="bukaRuangEdelweis()">🛏️ Ruang Edelweis</button>
+                    </div>
+                </div>
             </div>
             <div class="user-info">
                 <span>Halo, <strong id="loggedInUser">Petugas</strong></span>
@@ -2134,8 +2184,8 @@
                             <p>Sistem Informasi Pelayanan Rawat Inap, Rekapitulasi Indikator Efisiensi, serta Pemantauan Mutu Rumah Sakit secara terintegrasi dan akurat.</p>
                         </div>
                     </div>
-                    <button type="button" class="btn-hero-action" onclick="switchPage('pageRuangEdelweis', document.getElementById('navBtnEdelweis'))">
-                        🏥 Masuk ke Ruang Edelweis →
+                    <button type="button" class="btn-hero-action" onclick="bukaRuangEdelweis()">
+                        🏥 Ruang Rawat Inap • Ruang Edelweis →
                     </button>
                 </div>
 
@@ -2181,7 +2231,7 @@
 
                 <!-- Sub-Tab Navigasi di dalam Ruang Edelweis -->
                 <div class="edelweis-subnav">
-                    <span class="edelweis-subnav-title">🏥 Ruang Edelweis</span>
+                    <span class="edelweis-subnav-title">🏥 Ruang Rawat Inap &gt; Ruang Edelweis</span>
                     <button type="button" class="edelweis-tab-btn active" id="btnTabEdelweisRingkasan" onclick="switchEdelweisTab('pageDashboard', this)">🏠 Ringkasan / Laporan</button>
                     <button type="button" class="edelweis-tab-btn" id="btnTabEdelweisPasien" onclick="switchEdelweisTab('pageDataPasien', this)">👥 Data Pasien</button>
                     <button type="button" class="edelweis-tab-btn" id="btnTabEdelweisMutu" onclick="switchEdelweisTab('pageMutu', this)">🛡️ Mutu</button>
@@ -3346,6 +3396,25 @@
         };
 
         /* --- NAVIGASI MODUL UTAMA & SUB-TAB RUANG EDELWEIS --- */
+        function toggleRawatInapMenu(event) {
+            if (event) event.stopPropagation();
+            const dropdown = document.getElementById('navDropdownRawatInap');
+            if (dropdown) dropdown.classList.toggle('open');
+        }
+
+        function bukaRuangEdelweis() {
+            const dropdown = document.getElementById('navDropdownRawatInap');
+            if (dropdown) dropdown.classList.remove('open');
+            switchPage('pageRuangEdelweis', document.getElementById('navBtnRawatInap'));
+        }
+
+        document.addEventListener('click', function(event) {
+            const dropdown = document.getElementById('navDropdownRawatInap');
+            if (dropdown && !dropdown.contains(event.target)) {
+                dropdown.classList.remove('open');
+            }
+        });
+
         function switchPage(pageId, btn) {
             document.querySelectorAll('.main-module-page').forEach(p => p.classList.remove('active'));
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
