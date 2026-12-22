@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RSD Sidawangi - Ruang Cempaka</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: #f1f5f9; color: #1e293b; }
+        .navbar { background: linear-gradient(90deg, #0f766e 0%, #0d9488 100%); color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .navbar h1 { font-size: 19px; font-weight: 700; }
+        .navbar p { font-size: 12px; color: #ccfbf1; }
+        .container { max-width: 1450px; margin: 20px auto; padding: 0 16px; }
+        .subnav { display: flex; gap: 10px; background: #fff; padding: 10px 14px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 18px; flex-wrap: wrap; align-items: center; }
+        .subnav-title { font-size: 13px; font-weight: 800; color: #0f766e; padding-right: 12px; border-right: 2px solid #cbd5e1; }
+        .tab-btn { padding: 9px 16px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 700; cursor: pointer; font-size: 13px; }
+        .tab-btn.active { background: #0d9488; color: #fff; border-color: #0d9488; }
+        .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.04); }
+        .card h3 { margin-bottom: 12px; color: #0f172a; font-size: 16px; }
+        .page { display: none; }
+        .page.active { display: block; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px; }
+        .stat-card { background: #fff; border: 1px solid #e2e8f0; border-left: 5px solid #0d9488; border-radius: 10px; padding: 16px; }
+        .stat-card h4 { font-size: 12px; color: #64748b; text-transform: uppercase; margin-bottom: 6px; }
+        .stat-card p { font-size: 24px; font-weight: 800; color: #0f172a; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #334155; }
+        .form-group input, .form-group select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
+        .btn { padding: 9px 16px; border-radius: 6px; border: none; font-weight: 600; cursor: pointer; background: #0d9488; color: #fff; font-size: 13px; }
+        .btn:hover { background: #0f766e; }
+        .btn-back { background: rgba(255,255,255,0.2); color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 6px; font-weight: 600; font-size: 13px; border: 1px solid rgba(255,255,255,0.3); }
+        .btn-excel { background: #16a34a; color: #fff; padding: 8px 14px; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13px; }
+        .btn-del { background: #ef4444; color: #fff; padding: 4px 8px; border: none; border-radius: 4px; cursor: pointer; font-size: 11px; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        th, td { border: 1px solid #cbd5e1; padding: 7px 6px; text-align: center; }
+        th { background: #f8fafc; font-weight: 700; color: #475569; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <div>
+            <h1>Rumah Sakit Daerah Sidawangi - Ruang Cempaka</h1>
+            <p>Sistem Informasi Pelayanan &amp; Mutu • Modul Terpisah (Firebase Path Terisolasi)</p>
+        </div>
+        <div style="display:flex; gap:12px; align-items:center;">
+            <span id="userLabel">Halo, Petugas</span>
+            <a class="btn-back" href="index.html">← Dashboard / Edelweis</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="subnav">
+            <span class="subnav-title">🏥 Ruang Rawat Inap &gt; Ruang Cempaka</span>
+            <button class="tab-btn active" onclick="openTab('tabRingkasan', this)">🏠 Ringkasan / Laporan</button>
+            <button class="tab-btn" onclick="openTab('tabPasien', this)">👥 Data Pasien</button>
+            <button class="tab-btn" onclick="openTab('tabMutu', this)">🛡️ Mutu</button>
+        </div>
+
+        <div id="tabRingkasan" class="page active">
+            <div class="stats-grid">
+                <div class="stat-card"><h4>Kapasitas Tempat Tidur</h4><p id="valTT">20 TT</p></div>
+                <div class="stat-card"><h4>Total Pasien</h4><p id="valTotal">0</p></div>
+                <div class="stat-card"><h4>Masih Dirawat</h4><p id="valDirawat">0</p></div>
+                <div class="stat-card"><h4>Sudah Keluar</h4><p id="valKeluar">0</p></div>
+            </div>
+            <div class="card">
+                <h3>📊 Ringkasan Ruang Cempaka</h3>
+                <p style="font-size:13px; color:#475569;">Data ruangan ini tersimpan terpisah di Firebase node: <code>pasien_cempaka</code> dan <code>mutuBulanan_cempaka</code>, sehingga tidak bercampur dengan Ruang Edelweis maupun ruangan lain.</p>
+            </div>
+        </div>
+
+        <div id="tabPasien" class="page">
+            <div class="card">
+                <h3>+ Input Data Pasien Baru (Ruang Cempaka)</h3>
+                <form id="formPasienRoom" onsubmit="simpanPasienRoom(event)">
+                    <div class="form-grid">
+                        <div class="form-group"><label>Nama Pasien</label><input id="pNama" placeholder="Contoh: Tn. Ahmad" required></div>
+                        <div class="form-group"><label>No RM</label><input id="pRM" placeholder="RM-10293" required></div>
+                        <div class="form-group"><label>Tanggal Lahir</label><input id="pTglLahir" type="date" required></div>
+                        <div class="form-group"><label>Tanggal Masuk</label><input id="pTglMasuk" type="date" required></div>
+                        <div class="form-group"><label>Status Bayar</label>
+                            <select id="pStatusBayar" required>
+                                <option value="BPJS">BPJS</option>
+                                <option value="Umum">Umum</option>
+                                <option value="JPKM">JPKM</option>
+                                <option value="Asuransi Lain">Asuransi Lain</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>Tanggal Keluar</label><input id="pTglKeluar" type="date"></div>
+                        <div class="form-group"><label>Status Keluar</label>
+                            <select id="pStatusKeluar" required>
+                                <option value="Masih di rawat">Masih di rawat</option>
+                                <option value="Pulang Izin Dokter">Pulang Izin Dokter</option>
+                                <option value="Pulang Paksa">Pulang Paksa</option>
+                                <option value="Meninggal Dunia">Meninggal Dunia</option>
+                                <option value="Rujuk Mandiri">Rujuk Mandiri</option>
+                                <option value="Rujuk Antar Rumah Sakit">Rujuk Antar Rumah Sakit</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>Diagnosa</label><input id="pDiagnosa" placeholder="Diagnosa pasien" required></div>
+                        <div class="form-group"><label>Penanggung Jawab</label><input id="pPJ" placeholder="Nama perawat (opsional)"></div>
+                    </div>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button type="submit" class="btn">Simpan Data Pasien</button>
+                        <button type="button" class="btn-excel" onclick="exportExcelRoom()">📊 Export Excel</button>
+                    </div>
+                </form>
+            </div>
+            <div class="card">
+                <h3>📋 Daftar Pasien Ruang Cempaka</h3>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>No</th><th>Nama</th><th>No RM</th><th>Tgl Lahir</th><th>Tgl Masuk</th><th>Bayar</th><th>Tgl Keluar</th><th>Status Keluar</th><th>Diagnosa</th><th>PJ</th><th>Aksi</th></tr>
+                        </thead>
+                        <tbody id="tbodyPasien"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="tabMutu" class="page">
+            <div class="card">
+                <h3>🛡️ Rekap Indikator Mutu (Ruang Cempaka)</h3>
+                <p style="font-size:13px; color:#475569; margin-bottom:12px;">Node Firebase: <code>mutuBulanan_cempaka</code></p>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Kode</th><th>Indikator Mutu</th><th>NUM</th><th>DENUM</th><th>%</th></tr></thead>
+                        <tbody id="tbodyMutu"></tbody>
+                    </table>
+                </div>
+                <div style="margin-top:14px;">
+                    <button class="btn" onclick="simpanMutuRoom()">💾 Simpan Data Mutu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ROOM_CONFIG = {
+            slug: 'cempaka',
+            name: 'Ruang Cempaka',
+            kapasitasTT: 20
+        };
+
+        const DB_PATHS = {
+            pasien: `pasien_${ROOM_CONFIG.slug}`,
+            mutu: `mutuBulanan_${ROOM_CONFIG.slug}`
+        };
+
+        const INDIKATOR_MUTU = [
+            { id: 'N1', nama: 'Kepatuhan Identifikasi Pasien' },
+            { id: 'N2', nama: 'Kepatuhan Hand Higiene' },
+            { id: 'N3', nama: 'Teridentifikasinya Kejadian Dekubitus' },
+            { id: 'N4', nama: 'Kesalahan Pemberian Obat' },
+            { id: 'N5', nama: 'Kepatuhan Upaya Pencegahan Risiko Pasien Jatuh' },
+            { id: 'N6', nama: 'Kepuasan Pasien' },
+            { id: 'U1', nama: 'Kejadian Pulang Paksa' },
+            { id: 'P1', nama: 'Kepatuhan Identifikasi Pasien (Prioritas)' },
+            { id: 'P2', nama: 'Komunikasi Efektif SBAR & TBAK 1x24 Jam' },
+            { id: 'P3', nama: 'Kepatuhan Upaya Risiko Pasien Jatuh (Prioritas)' }
+        ];
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyDEiwmlQ1sY49AK5vosIYs_GBR_x-Q7VqY",
+            authDomain: "rsdsidawangiedelwais.firebaseapp.com",
+            databaseURL: "https://rsdsidawangiedelwais-default-rtdb.firebaseio.com",
+            projectId: "rsdsidawangiedelwais",
+            storageBucket: "rsdsidawangiedelwais.firebasestorage.app",
+            messagingSenderId: "630911540003",
+            appId: "1:630911540003:web:b430c9f2c1c124ace40a96"
+        };
+
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        document.getElementById('userLabel').textContent = 'Halo, ' + (sessionStorage.getItem('loggedInUser') || 'Petugas');
+
+        let cachePasien = [];
+
+        function openTab(tabId, btn) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function simpanPasienRoom(e) {
+            e.preventDefault();
+            const item = {
+                nama: document.getElementById('pNama').value.trim(),
+                rm: document.getElementById('pRM').value.trim(),
+                tglLahir: document.getElementById('pTglLahir').value,
+                tglMasuk: document.getElementById('pTglMasuk').value,
+                statusBayar: document.getElementById('pStatusBayar').value,
+                tglKeluar: document.getElementById('pTglKeluar').value || '-',
+                statusKeluar: document.getElementById('pStatusKeluar').value,
+                diagnosa: document.getElementById('pDiagnosa').value.trim(),
+                penanggungJawab: document.getElementById('pPJ').value.trim() || '-',
+                ruangan: ROOM_CONFIG.name
+            };
+            db.ref(DB_PATHS.pasien).push(item).then(() => e.target.reset());
+        }
+
+        function hapusPasien(key) {
+            if (confirm('Hapus data pasien ini?')) {
+                db.ref(DB_PATHS.pasien + '/' + key).remove();
+            }
+        }
+
+        db.ref(DB_PATHS.pasien).on('value', (snap) => {
+            const val = snap.val() || {};
+            const entries = Object.entries(val);
+            cachePasien = entries.map(([k, v]) => ({ key: k, ...v }));
+            const tbody = document.getElementById('tbodyPasien');
+            tbody.innerHTML = cachePasien.map((p, i) => `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td><strong>${p.nama || '-'}</strong></td>
+                    <td>${p.rm || '-'}</td>
+                    <td>${p.tglLahir || '-'}</td>
+                    <td>${p.tglMasuk || '-'}</td>
+                    <td>${p.statusBayar || '-'}</td>
+                    <td>${p.tglKeluar || '-'}</td>
+                    <td>${p.statusKeluar || '-'}</td>
+                    <td>${p.diagnosa || '-'}</td>
+                    <td>${p.penanggungJawab || '-'}</td>
+                    <td><button class="btn-del" onclick="hapusPasien('${p.key}')">Hapus</button></td>
+                </tr>
+            `).join('');
+
+            const dirawat = cachePasien.filter(p => p.statusKeluar === 'Masih di rawat').length;
+            document.getElementById('valTotal').textContent = cachePasien.length;
+            document.getElementById('valDirawat').textContent = dirawat;
+            document.getElementById('valKeluar').textContent = cachePasien.length - dirawat;
+        });
+
+        function exportExcelRoom() {
+            if (typeof XLSX === 'undefined') return alert('Library XLSX belum dimuat.');
+            const aoa = [['DATA PASIEN ' + ROOM_CONFIG.name.toUpperCase()], ['No','Nama','No RM','Tgl Lahir','Tgl Masuk','Bayar','Tgl Keluar','Status Keluar','Diagnosa','PJ']];
+            cachePasien.forEach((p, i) => aoa.push([i+1, p.nama, p.rm, p.tglLahir, p.tglMasuk, p.statusBayar, p.tglKeluar, p.statusKeluar, p.diagnosa, p.penanggungJawab]));
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'Data Pasien');
+            XLSX.writeFile(wb, `Data_Pasien_${ROOM_CONFIG.slug}.xlsx`);
+        }
+
+        function renderMutu() {
+            const tbody = document.getElementById('tbodyMutu');
+            tbody.innerHTML = INDIKATOR_MUTU.map(ind => `
+                <tr>
+                    <td><strong>${ind.id}</strong></td>
+                    <td style="text-align:left;">${ind.nama}</td>
+                    <td><input type="number" id="num_${ind.id}" value="0" min="0" style="width:70px; text-align:center;" oninput="hitungPersen('${ind.id}')"></td>
+                    <td><input type="number" id="den_${ind.id}" value="0" min="0" style="width:70px; text-align:center;" oninput="hitungPersen('${ind.id}')"></td>
+                    <td id="pct_${ind.id}" style="font-weight:700; color:#0d9488;">0%</td>
+                </tr>
+            `).join('');
+            db.ref(DB_PATHS.mutu).once('value', snap => {
+                const d = snap.val() || {};
+                INDIKATOR_MUTU.forEach(ind => {
+                    if (d[ind.id]) {
+                        document.getElementById('num_' + ind.id).value = d[ind.id].num || 0;
+                        document.getElementById('den_' + ind.id).value = d[ind.id].den || 0;
+                        hitungPersen(ind.id);
+                    }
+                });
+            });
+        }
+
+        function hitungPersen(id) {
+            const n = parseFloat(document.getElementById('num_' + id).value) || 0;
+            const d = parseFloat(document.getElementById('den_' + id).value) || 0;
+            document.getElementById('pct_' + id).textContent = d > 0 ? ((n / d) * 100).toFixed(2) + '%' : '0%';
+        }
+
+        function simpanMutuRoom() {
+            const payload = {};
+            INDIKATOR_MUTU.forEach(ind => {
+                payload[ind.id] = {
+                    num: parseFloat(document.getElementById('num_' + ind.id).value) || 0,
+                    den: parseFloat(document.getElementById('den_' + ind.id).value) || 0
+                };
+            });
+            db.ref(DB_PATHS.mutu).set(payload).then(() => alert('Data mutu ' + ROOM_CONFIG.name + ' tersimpan!'));
+        }
+
+        renderMutu();
+    </script>
+</body>
+</html>
