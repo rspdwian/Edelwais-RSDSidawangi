@@ -2395,40 +2395,9 @@
 
                 <div class="card" id="dashboardKpiCard" style="margin-top: 24px;">
                     <div class="card-header">
-                        <h3>📊 Indikator Efisiensi Rawat Inap — <span id="dashKpiRuang">Ruang Edelweis</span> (<span id="dashKpiPeriode">-</span>)</h3>
-                        <div class="header-actions">
-                            <select id="dashKpiRuangSelect" class="quick-filter-select" onchange="gantiRuangDashboardKPI(this.value)">
-                                <option value="edelweis" selected>Ruang Edelweis</option>
-                                <option value="anggrek">Ruang Anggrek</option>
-                                <option value="bougenville">Ruang Bougenville</option>
-                                <option value="cempaka">Ruang Cempaka</option>
-                                <option value="dahlia">Ruang Dahlia</option>
-                                <option value="icu">Ruang ICU</option>
-                                <option value="kebidanan">Ruang Kebidanan</option>
-                                <option value="perina">Ruang Perina</option>
-                            </select>
-                        </div>
+                        <h3>📊 Rekap BOR, ALOS &amp; TOI Seluruh Ruang Rawat Inap (<span id="dashKpiPeriode">-</span>)</h3>
                     </div>
-                    <div class="stats-grid-primary" style="margin-bottom: 0;">
-                        <div id="dashCardBOR" class="stat-card blue">
-                            <h4>BOR (Bed Occupancy Rate)</h4>
-                            <p id="dashValBOR">0 %</p>
-                            <span id="dashCapBOR">Kapasitas: 32 TT • Ideal: 60-85%</span>
-                            <span id="dashBadgeBOR" class="ambang-badge nonideal">Memuat...</span>
-                        </div>
-                        <div id="dashCardALOS" class="stat-card purple">
-                            <h4>ALOS (Avg Length of Stay)</h4>
-                            <p id="dashValALOS">0 Hari</p>
-                            <span>Standar Ideal: 6 - 9 Hari</span>
-                            <span id="dashBadgeALOS" class="ambang-badge nonideal">Memuat...</span>
-                        </div>
-                        <div id="dashCardTOI" class="stat-card amber">
-                            <h4>TOI (Turn Over Interval)</h4>
-                            <p id="dashValTOI">0 Hari</p>
-                            <span>Standar Ideal: 1 - 3 Hari</span>
-                            <span id="dashBadgeTOI" class="ambang-badge nonideal">Memuat...</span>
-                        </div>
-                    </div>
+                    <div id="dashboardSemuaRuangGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px;"></div>
                 </div>
             </div>
 
@@ -6011,117 +5980,110 @@
             simpanDataPasienKeFirebase().then(() => { sedangMenyimpanPasien = false; updateDataBulan(); sinkronisasiMutuOtomatisDariPasien(true, false); }).catch(() => { sedangMenyimpanPasien = false; });
         }
 
-        let dashKpiRoomSlug = 'edelweis';
-
-        function getRentangPeriodeAktif() {
-            const mode = document.getElementById('filterMode')?.value || 'bulan';
-            const bulanSelect = document.getElementById('filterBulan');
-            const tahunVal = parseInt(document.getElementById('filterTahun')?.value, 10) || new Date().getFullYear();
-            const bulanVal = parseInt(bulanSelect?.value, 10) || (new Date().getMonth() + 1);
-
-            if (mode === 'triwulan') {
-                const tw = parseInt(document.getElementById('filterTriwulan')?.value, 10) || 1;
-                const bMulai = (tw - 1) * 3;
-                return {
-                    label: `Triwulan ${['I', 'II', 'III', 'IV'][tw - 1] || tw} ${tahunVal}`,
-                    awal: new Date(tahunVal, bMulai, 1, 0, 0, 0, 0),
-                    akhir: new Date(tahunVal, bMulai + 3, 0, 23, 59, 59, 999)
-                };
-            }
-            if (mode === 'custom') {
-                const tA = document.getElementById('filterTglAwal')?.value;
-                const tB = document.getElementById('filterTglAkhir')?.value;
-                if (tA && tB) {
-                    const [yA, mA, dA] = tA.split('-').map(Number);
-                    const [yB, mB, dB] = tB.split('-').map(Number);
-                    return {
-                        label: `${formatTanggalIndo(tA)} s/d ${formatTanggalIndo(tB)}`,
-                        awal: new Date(yA, mA - 1, dA, 0, 0, 0, 0),
-                        akhir: new Date(yB, mB - 1, dB, 23, 59, 59, 999)
-                    };
-                }
-            }
-            const namaBulan = bulanSelect?.options?.[bulanSelect.selectedIndex]?.text || `Bulan ${bulanVal}`;
-            return {
-                label: `${namaBulan} ${tahunVal}`,
-                awal: new Date(tahunVal, bulanVal - 1, 1, 0, 0, 0, 0),
-                akhir: new Date(tahunVal, bulanVal, 0, 23, 59, 59, 999)
-            };
+        function renderSkeletonDashboardSemuaRuang() {
+            const container = document.getElementById('dashboardSemuaRuangGrid');
+            if (!container) return;
+            const order = ['anggrek', 'bougenville', 'cempaka', 'dahlia', 'edelweis', 'icu', 'kebidanan', 'perina'];
+            container.innerHTML = order.map(slug => {
+                const cfg = ROOMS_CONFIG[slug];
+                return `
+                    <div class="stat-card teal" id="dashRoomCard_${slug}" style="margin-bottom: 0;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+                            <h4 style="margin:0; font-size:14px; color:#0f172a;">🏥 ${cfg.name}</h4>
+                            <span style="font-size:11.5px; font-weight:700; color:#0f766e; background:#f0fdfa; border:1px solid #99f6e4; padding:2px 8px; border-radius:999px;">${cfg.kapasitasTT} TT</span>
+                        </div>
+                        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px;">
+                            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px;">
+                                <div style="font-size:10.5px; font-weight:700; color:#64748b;">BOR</div>
+                                <div id="dashValBOR_${slug}" style="font-size:16px; font-weight:800; color:#0f172a;">0 %</div>
+                                <span id="dashBadgeBOR_${slug}" class="ambang-badge nonideal" style="font-size:9.5px;">Memuat...</span>
+                            </div>
+                            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px;">
+                                <div style="font-size:10.5px; font-weight:700; color:#64748b;">ALOS</div>
+                                <div id="dashValALOS_${slug}" style="font-size:16px; font-weight:800; color:#0f172a;">0 Hari</div>
+                                <span id="dashBadgeALOS_${slug}" class="ambang-badge nonideal" style="font-size:9.5px;">Memuat...</span>
+                            </div>
+                            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px;">
+                                <div style="font-size:10.5px; font-weight:700; color:#64748b;">TOI</div>
+                                <div id="dashValTOI_${slug}" style="font-size:16px; font-weight:800; color:#0f172a;">0 Hari</div>
+                                <span id="dashBadgeTOI_${slug}" class="ambang-badge nonideal" style="font-size:9.5px;">Memuat...</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
-        function setAmbangDashboard(cardId, badgeId, isIdeal, labelIdeal, labelNonIdeal) {
-            const card = document.getElementById(cardId);
+        function setBadgeKpiRuang(badgeId, isIdeal, textIdeal, textNonIdeal) {
             const badge = document.getElementById(badgeId);
-            if (!card || !badge) return;
-            card.classList.remove('status-ideal', 'status-nonideal');
+            if (!badge) return;
             badge.classList.remove('ideal', 'nonideal');
-            card.classList.add(isIdeal ? 'status-ideal' : 'status-nonideal');
             badge.classList.add(isIdeal ? 'ideal' : 'nonideal');
-            badge.textContent = isIdeal ? labelIdeal : labelNonIdeal;
-        }
-
-        function gantiRuangDashboardKPI(slug) {
-            dashKpiRoomSlug = ROOMS_CONFIG[slug] ? slug : 'edelweis';
-            muatDashboardBORALOSTOI();
+            badge.textContent = isIdeal ? textIdeal : textNonIdeal;
         }
 
         function muatDashboardBORALOSTOI() {
-            const cfg = ROOMS_CONFIG[dashKpiRoomSlug] || ROOMS_CONFIG.edelweis;
-            const dbPath = cfg.slug === 'edelweis' ? 'pasienEdelweis' : `pasien_${cfg.slug}`;
+            const order = ['anggrek', 'bougenville', 'cempaka', 'dahlia', 'edelweis', 'icu', 'kebidanan', 'perina'];
             const { label, awal, akhir } = getRentangPeriodeAktif();
-
-            const elRuang = document.getElementById('dashKpiRuang');
             const elPeriode = document.getElementById('dashKpiPeriode');
-            const elCap = document.getElementById('dashCapBOR');
-            if (elRuang) elRuang.textContent = cfg.name;
             if (elPeriode) elPeriode.textContent = label;
-            if (elCap) elCap.textContent = `Kapasitas: ${cfg.kapasitasTT} TT • Ideal: 60-85%`;
 
-            database.ref(dbPath).once('value').then((snap) => {
-                const raw = snap.val();
-                const list = raw ? (Array.isArray(raw) ? raw : Object.values(raw)) : [];
-                const awalHari = new Date(awal.getFullYear(), awal.getMonth(), awal.getDate(), 0, 0, 0, 0);
-                const akhirHari = new Date(akhir.getFullYear(), akhir.getMonth(), akhir.getDate(), 0, 0, 0, 0);
-                const jmlHari = hitungHariRawatInklusif(awalHari, akhirHari);
-                const now = new Date();
-                const hariIni = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+            if (!document.getElementById('dashRoomCard_edelweis')) {
+                renderSkeletonDashboardSemuaRuang();
+            }
 
-                let hp = 0, keluar = 0, lamaKeluar = 0;
-                list.forEach((p) => {
-                    if (!p) return;
-                    const tM = parseTanggalDMYAman(p.tglMasuk);
-                    if (!tM) return;
-                    const tK = parseTanggalDMYAman(p.tglKeluar);
-                    const statusKeluar = String(p.statusKeluar || '-');
-                    const isDirawat = statusKeluar === 'Masih di rawat' || statusKeluar === '-';
+            const awalHari = new Date(awal.getFullYear(), awal.getMonth(), awal.getDate(), 0, 0, 0, 0);
+            const akhirHari = new Date(akhir.getFullYear(), akhir.getMonth(), akhir.getDate(), 0, 0, 0, 0);
+            const jmlHari = hitungHariRawatInklusif(awalHari, akhirHari);
+            const now = new Date();
+            const hariIni = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
 
-                    if (tM <= akhirHari && (tK === null || tK >= awalHari)) {
-                        const s = tM > awalHari ? tM : awalHari;
-                        const e = tK !== null ? (tK < akhirHari ? tK : akhirHari) : (isDirawat ? (hariIni < akhirHari ? hariIni : akhirHari) : akhirHari);
-                        if (e >= s) hp += hitungHariRawatInklusif(s, e);
-                    }
-                    if (tK !== null && tK >= awalHari && tK <= akhirHari && !isDirawat) {
-                        keluar++;
-                        const lamaInput = parseInt(p.lamaRawat, 10) || 0;
-                        lamaKeluar += Math.max(1, hitungHariRawatInklusif(tM, tK) || lamaInput);
-                    }
+            order.forEach((slug) => {
+                const cfg = ROOMS_CONFIG[slug];
+                if (!cfg) return;
+                const dbPath = cfg.slug === 'edelweis' ? 'pasienEdelweis' : `pasien_${cfg.slug}`;
+
+                database.ref(dbPath).once('value').then((snap) => {
+                    const raw = snap.val();
+                    const list = raw ? (Array.isArray(raw) ? raw : Object.values(raw)) : [];
+
+                    let hp = 0, keluar = 0, lamaKeluar = 0;
+                    list.forEach((p) => {
+                        if (!p) return;
+                        const tM = parseTanggalDMYAman(p.tglMasuk);
+                        if (!tM) return;
+                        const tK = parseTanggalDMYAman(p.tglKeluar);
+                        const statusKeluar = String(p.statusKeluar || '-');
+                        const isDirawat = statusKeluar === 'Masih di rawat' || statusKeluar === '-';
+
+                        if (tM <= akhirHari && (tK === null || tK >= awalHari)) {
+                            const s = tM > awalHari ? tM : awalHari;
+                            const e = tK !== null ? (tK < akhirHari ? tK : akhirHari) : (isDirawat ? (hariIni < akhirHari ? hariIni : akhirHari) : akhirHari);
+                            if (e >= s) hp += hitungHariRawatInklusif(s, e);
+                        }
+                        if (tK !== null && tK >= awalHari && tK <= akhirHari && !isDirawat) {
+                            keluar++;
+                            const lamaInput = parseInt(p.lamaRawat, 10) || 0;
+                            lamaKeluar += Math.max(1, hitungHariRawatInklusif(tM, tK) || lamaInput);
+                        }
+                    });
+
+                    const ttHari = cfg.kapasitasTT * jmlHari;
+                    const bor = ttHari > 0 ? (hp / ttHari) * 100 : 0;
+                    const alos = keluar > 0 ? lamaKeluar / keluar : 0;
+                    const toi = keluar > 0 ? (ttHari - hp) / keluar : 0;
+
+                    const elBOR = document.getElementById(`dashValBOR_${slug}`);
+                    const elALOS = document.getElementById(`dashValALOS_${slug}`);
+                    const elTOI = document.getElementById(`dashValTOI_${slug}`);
+                    if (elBOR) elBOR.textContent = `${bor.toFixed(2)} %`;
+                    if (elALOS) elALOS.textContent = `${alos.toFixed(2)} Hari`;
+                    if (elTOI) elTOI.textContent = `${toi.toFixed(2)} Hari`;
+
+                    setBadgeKpiRuang(`dashBadgeBOR_${slug}`, bor >= 60 && bor <= 85, 'Ideal', bor < 60 ? 'Rendah' : 'Tinggi');
+                    setBadgeKpiRuang(`dashBadgeALOS_${slug}`, alos >= 6 && alos <= 9, 'Ideal', alos < 6 ? 'Rendah' : 'Tinggi');
+                    setBadgeKpiRuang(`dashBadgeTOI_${slug}`, toi >= 1 && toi <= 3, 'Ideal', toi < 1 ? 'Padat' : 'Tinggi');
                 });
-
-                const ttHari = cfg.kapasitasTT * jmlHari;
-                const bor = ttHari > 0 ? (hp / ttHari) * 100 : 0;
-                const alos = keluar > 0 ? lamaKeluar / keluar : 0;
-                const toi = keluar > 0 ? (ttHari - hp) / keluar : 0;
-
-                const valBOR = document.getElementById('dashValBOR');
-                const valALOS = document.getElementById('dashValALOS');
-                const valTOI = document.getElementById('dashValTOI');
-                if (valBOR) valBOR.textContent = `${bor.toFixed(2)} %`;
-                if (valALOS) valALOS.textContent = `${alos.toFixed(2)} Hari`;
-                if (valTOI) valTOI.textContent = `${toi.toFixed(2)} Hari`;
-
-                setAmbangDashboard('dashCardBOR', 'dashBadgeBOR', bor >= 60 && bor <= 85, '✅ Ideal (60-85%)', bor < 60 ? '⚠️ Rendah (<60%)' : '⚠️ Tinggi (>85%)');
-                setAmbangDashboard('dashCardALOS', 'dashBadgeALOS', alos >= 6 && alos <= 9, '✅ Ideal (6-9 Hari)', alos < 6 ? '⚠️ Di Bawah Ideal' : '⚠️ Di Atas Ideal');
-                setAmbangDashboard('dashCardTOI', 'dashBadgeTOI', toi >= 1 && toi <= 3, '✅ Ideal (1-3 Hari)', toi < 1 ? '⚠️ Padat (<1 Hari)' : '⚠️ Di Atas Ideal');
             });
         }
 
