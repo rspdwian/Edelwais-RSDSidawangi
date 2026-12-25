@@ -297,6 +297,102 @@
         }
         .btn-download-spo:hover { background-color: #0369a1; }
 
+        .btn-view-spo {
+            padding: 6px 10px;
+            background-color: #4f46e5;
+            color: #ffffff;
+            border: none;
+            border-radius: 5px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: background-color 0.2s;
+        }
+        .btn-view-spo:hover { background-color: #4338ca; }
+
+        .spo-modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.72);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .spo-modal-backdrop.show { display: flex; }
+        .spo-modal-box {
+            background: #ffffff;
+            width: 100%;
+            max-width: 960px;
+            height: 86vh;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+        }
+        .spo-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            background: #0f766e;
+            color: #ffffff;
+        }
+        .spo-modal-header h4 {
+            font-size: 15px;
+            font-weight: 700;
+            margin: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .spo-modal-actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .spo-modal-close {
+            background: #ef4444;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .spo-modal-body {
+            flex: 1;
+            background: #f8fafc;
+            overflow: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .spo-modal-body iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        .spo-modal-body img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            padding: 12px;
+        }
+        .spo-modal-fallback {
+            text-align: center;
+            padding: 28px;
+            max-width: 480px;
+            color: #334155;
+        }
+
         .btn-share-spo {
             padding: 6px 10px;
             background-color: #0d9488;
@@ -3305,7 +3401,7 @@
                                     <th style="text-align:left; min-width:260px;">Judul Pedoman, Kebijakan dan SPO</th>
                                     <th>Ukuran</th>
                                     <th>Tgl Upload</th>
-                                    <th style="min-width:250px;">Aksi (Download / Edit / Share)</th>
+                                    <th style="min-width:310px;">Aksi (View / Download / Edit / Share)</th>
                                 </tr>
                             </thead>
                             <tbody id="tbodySPO">
@@ -3316,6 +3412,21 @@
                 </div>
             </div>
 
+        </div>
+    </div>
+
+
+    <!-- Modal Pratinjau Dokumen Pedoman, Kebijakan dan SPO -->
+    <div id="modalViewSPO" class="spo-modal-backdrop" onclick="if(event.target===this) tutupModalSPO()">
+        <div class="spo-modal-box">
+            <div class="spo-modal-header">
+                <h4 id="modalViewSPOTitle">Pratinjau Dokumen</h4>
+                <div class="spo-modal-actions">
+                    <button type="button" class="btn-download-spo" id="modalViewSPODownloadBtn">⬇️ Download</button>
+                    <button type="button" class="spo-modal-close" onclick="tutupModalSPO()">✕ Tutup</button>
+                </div>
+            </div>
+            <div id="modalViewSPOBody" class="spo-modal-body"></div>
         </div>
     </div>
 
@@ -3804,6 +3915,7 @@
                         <td class="nowrap">${escapeHTML(tglStr)}</td>
                         <td>
                             <div class="spo-actions-wrap">
+                                <button type="button" class="btn-view-spo" onclick="viewSPO('${escapeHTML(item.id)}')">👁️ View</button>
                                 <button type="button" class="btn-download-spo" onclick="downloadSPO('${escapeHTML(item.id)}')">⬇️ Download</button>
                                 <button type="button" class="btn-edit-spo" onclick="editSPO('${escapeHTML(item.id)}')">✏️ Edit</button>
                                 <button type="button" class="btn-share-spo" onclick="shareSPO('${escapeHTML(item.id)}')">📤 Share</button>
@@ -3985,6 +4097,92 @@
                 });
             } else {
                 window.open('https://wa.me/?text=' + encodeURIComponent(teksShare), '_blank', 'noopener,noreferrer');
+            }
+        }
+
+        let spoPreviewObjectUrl = null;
+        let spoPreviewActiveId = null;
+
+        function tutupModalSPO() {
+            const modal = document.getElementById('modalViewSPO');
+            const body = document.getElementById('modalViewSPOBody');
+            if (modal) modal.classList.remove('show');
+            if (body) body.innerHTML = '';
+            if (spoPreviewObjectUrl) {
+                URL.revokeObjectURL(spoPreviewObjectUrl);
+                spoPreviewObjectUrl = null;
+            }
+            spoPreviewActiveId = null;
+        }
+
+        async function viewSPO(id) {
+            const item = daftarSPO.find(x => x.id === id);
+            if (!item) return;
+
+            tutupModalSPO();
+            spoPreviewActiveId = id;
+
+            const modal = document.getElementById('modalViewSPO');
+            const titleEl = document.getElementById('modalViewSPOTitle');
+            const bodyEl = document.getElementById('modalViewSPOBody');
+            const dlBtn = document.getElementById('modalViewSPODownloadBtn');
+
+            if (titleEl) titleEl.textContent = item.judul || item.fileName || 'Pratinjau Dokumen';
+            if (dlBtn) dlBtn.onclick = () => downloadSPO(id);
+            if (bodyEl) bodyEl.innerHTML = '<div class="spo-modal-fallback">Memuat pratinjau dokumen...</div>';
+            if (modal) modal.classList.add('show');
+
+            let sourceUrl = '';
+            let mimeType = (item.fileType || '').toLowerCase();
+            const fileName = (item.fileName || item.judul || '').toLowerCase();
+
+            if (item.storedInIDB) {
+                try {
+                    const rec = await ambilFileDariIDB(id);
+                    if (rec && rec.blob) {
+                        mimeType = (rec.type || rec.blob.type || mimeType).toLowerCase();
+                        spoPreviewObjectUrl = URL.createObjectURL(rec.blob);
+                        sourceUrl = spoPreviewObjectUrl;
+                    }
+                } catch (e) {
+                    console.warn('Gagal memuat pratinjau dari IndexedDB:', e);
+                }
+            }
+
+            if (!sourceUrl && item.fileDataUrl) {
+                sourceUrl = item.fileDataUrl;
+            }
+
+            if (!sourceUrl && item.linkUrl) {
+                sourceUrl = item.linkUrl;
+            }
+
+            if (!sourceUrl) {
+                bodyEl.innerHTML = `
+                    <div class="spo-modal-fallback">
+                        <p style="font-weight:700; margin-bottom:8px;">Pratinjau tidak tersedia di perangkat ini.</p>
+                        <p style="font-size:13px; color:#64748b;">File berukuran besar (&gt; 1 MB) tersimpan di penyimpanan lokal browser tempat dokumen pertama kali diunggah.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const isImage = mimeType.startsWith('image/') || /\.(png|jpe?g|gif|webp)$/i.test(fileName);
+            const isPdf = mimeType.includes('pdf') || fileName.endsWith('.pdf');
+            const isText = mimeType.startsWith('text/') || fileName.endsWith('.txt');
+
+            if (isImage) {
+                bodyEl.innerHTML = `<img src="${escapeHTML(sourceUrl)}" alt="${escapeHTML(item.judul || 'Dokumen')}">`;
+            } else if (isPdf || isText) {
+                bodyEl.innerHTML = `<iframe src="${escapeHTML(sourceUrl)}" title="Pratinjau Dokumen"></iframe>`;
+            } else {
+                bodyEl.innerHTML = `
+                    <div class="spo-modal-fallback">
+                        <p style="font-weight:700; margin-bottom:8px;">Format dokumen ini tidak dapat dipratinjau langsung di browser.</p>
+                        <p style="font-size:13px; color:#64748b; margin-bottom:16px;">Nama file: <strong>${escapeHTML(item.fileName || item.judul || '-')}</strong></p>
+                        <button type="button" class="btn-download-spo" onclick="downloadSPO('${escapeHTML(id)}')">⬇️ Unduh Dokumen</button>
+                    </div>
+                `;
             }
         }
 
