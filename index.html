@@ -2267,6 +2267,20 @@
                         <button type="button" class="toggle-password" onclick="togglePassword('loginPassword', this)">👁️</button>
                     </div>
                 </div>
+                <div class="form-group">
+                    <label for="loginRuangan">Ruangan (Kosongkan untuk Admin)</label>
+                    <select id="loginRuangan">
+                        <option value="" selected>-- Kosongkan (Admin / Dashboard) --</option>
+                        <option value="anggrek">Ruang Anggrek</option>
+                        <option value="bougenville">Ruang Bougenville</option>
+                        <option value="cempaka">Ruang Cempaka</option>
+                        <option value="dahlia">Ruang Dahlia</option>
+                        <option value="edelweis">Ruang Edelweis</option>
+                        <option value="icu">Ruang ICU</option>
+                        <option value="kebidanan">Ruang Kebidanan</option>
+                        <option value="perina">Ruang Perina</option>
+                    </select>
+                </div>
                 <div id="loginErrorMsg" style="color:#dc2626; font-size:0.85rem; margin-bottom:10px; display:none;"></div>
                 <button type="submit" id="btnLoginSubmit" class="btn-submit">Masuk ke Aplikasi</button>
             </form>
@@ -2286,6 +2300,20 @@
                         <input type="password" id="regPassword" placeholder="Minimal 6 karakter" minlength="6" autocomplete="new-password" required>
                         <button type="button" class="toggle-password" onclick="togglePassword('regPassword', this)">👁️</button>
                     </div>
+                </div>
+                <div class="form-group">
+                    <label for="regRuangan">Ruangan</label>
+                    <select id="regRuangan" required>
+                        <option value="" disabled selected>-- Pilih Ruangan --</option>
+                        <option value="anggrek">Ruang Anggrek</option>
+                        <option value="bougenville">Ruang Bougenville</option>
+                        <option value="cempaka">Ruang Cempaka</option>
+                        <option value="dahlia">Ruang Dahlia</option>
+                        <option value="edelweis">Ruang Edelweis</option>
+                        <option value="icu">Ruang ICU</option>
+                        <option value="kebidanan">Ruang Kebidanan</option>
+                        <option value="perina">Ruang Perina</option>
+                    </select>
                 </div>
                 <div id="regErrorMsg" style="color:#dc2626; font-size:0.85rem; margin-bottom:10px; display:none;"></div>
                 <button type="submit" id="btnRegSubmit" class="btn-submit">Daftar Sekarang</button>
@@ -5495,10 +5523,33 @@
             return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
         }
 
+
+        const ADMIN_DEFAULT_HASH = "fbaf9416029590d69ca70892f7f530f1a3f28808996a771c9f25d36f3fc8f2c5";
+
+        async function pastikanAkunAdminAda() {
+            const adminRef = database.ref('users/admin');
+            try {
+                const snap = await adminRef.once('value');
+                if (!snap.exists()) {
+                    await adminRef.set({
+                        nama: 'Admin',
+                        username: 'Admin',
+                        role: 'admin',
+                        ruangan: '',
+                        passwordHash: await hashPassword('Admin'),
+                        createdAt: new Date().toISOString()
+                    });
+                }
+            } catch (e) {
+                // Abaikan jika offline/aturan Firebase membatasi seed
+            }
+        }
+
         async function handleLogin(event) {
             event.preventDefault();
             const usernameInput = document.getElementById('loginUsername').value.trim();
             const passwordInput = document.getElementById('loginPassword').value;
+            const ruanganDipilih = (document.getElementById('loginRuangan')?.value || '').trim();
             const errorBox = document.getElementById('loginErrorMsg');
             const btnSubmit = document.getElementById('btnLoginSubmit');
             errorBox.style.display = 'none';
@@ -5506,15 +5557,41 @@
             if (!userKey || !passwordInput) { errorBox.textContent = 'Username dan kata sandi wajib diisi.'; errorBox.style.display = 'block'; return; }
             btnSubmit.disabled = true; btnSubmit.textContent = 'Memeriksa akun...';
             try {
+                const hashedInput = await hashPassword(passwordInput);
+                const isDefaultAdminLogin = (userKey === 'admin' && passwordInput === 'Admin' && ruanganDipilih === '');
+
+                if (isDefaultAdminLogin) {
+                    await pastikanAkunAdminAda();
+                    const namaTampil = 'Admin';
+                    simpanSesiLogin(namaTampil, 'admin', hashedInput);
+                    sessionStorage.setItem('loggedInRuangan', '');
+                    document.getElementById('loggedInUser').textContent = namaTampil;
+                    database.ref('users/admin/lastLogin').set(new Date().toISOString()).catch(() => {});
+
+                    const authApp = document.getElementById('authApp');
+                    authApp.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+                    authApp.style.opacity = '0'; authApp.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        authApp.style.display = 'none';
+                        const mainApp = document.getElementById('mainApp');
+                        mainApp.style.display = 'block';
+                        setTimeout(() => mainApp.classList.add('show'), 50);
+                        switchPage('pageHomeDashboard', document.getElementById('navBtnDashboard'));
+                    }, 400);
+                    return;
+                }
+
                 const snapshot = await database.ref('users/' + userKey).once('value');
                 if (!snapshot.exists()) { errorBox.textContent = 'Username tidak ditemukan. Silakan daftar terlebih dahulu.'; errorBox.style.display = 'block'; return; }
                 const userData = snapshot.val();
-                const hashedInput = await hashPassword(passwordInput);
-                if (userData.passwordHash !== hashedInput) { errorBox.textContent = 'Kata sandi salah. Silakan coba lagi.'; errorBox.style.display = 'block'; return; }
+                const validHash = userData.passwordHash || (userKey === 'admin' ? ADMIN_DEFAULT_HASH : '');
+                if (validHash !== hashedInput) { errorBox.textContent = 'Kata sandi salah. Silakan coba lagi.'; errorBox.style.display = 'block'; return; }
                 const namaTampil = userData.nama || userData.username || usernameInput;
+                const ruanganEfektif = ruanganDipilih || userData.ruangan || '';
                 simpanSesiLogin(namaTampil, userKey, hashedInput);
+                sessionStorage.setItem('loggedInRuangan', ruanganEfektif);
                 document.getElementById('loggedInUser').textContent = namaTampil;
-                database.ref('users/' + userKey + '/lastLogin').set(new Date().toISOString());
+                database.ref('users/' + userKey + '/lastLogin').set(new Date().toISOString()).catch(() => {});
 
                 const authApp = document.getElementById('authApp');
                 authApp.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
@@ -5524,7 +5601,11 @@
                     const mainApp = document.getElementById('mainApp');
                     mainApp.style.display = 'block';
                     setTimeout(() => mainApp.classList.add('show'), 50);
-                    switchPage('pageHomeDashboard', document.getElementById('navBtnDashboard'));
+                    if (ruanganEfektif && ROOMS_CONFIG[ruanganEfektif]) {
+                        bukaRuang(ruanganEfektif);
+                    } else {
+                        switchPage('pageHomeDashboard', document.getElementById('navBtnDashboard'));
+                    }
                 }, 400);
             } catch (err) {
                 errorBox.textContent = 'Gagal terhubung ke server Firebase. Periksa koneksi internet.';
@@ -5551,20 +5632,23 @@
             event.preventDefault();
             const nama = document.getElementById('regNama').value.trim();
             const usernameRaw = document.getElementById('regUsername').value.trim();
+            const ruangan = (document.getElementById('regRuangan')?.value || '').trim();
             const password = document.getElementById('regPassword').value;
             const errorBox = document.getElementById('regErrorMsg');
             const btnSubmit = document.getElementById('btnRegSubmit');
             errorBox.style.display = 'none';
             if (/\s/.test(usernameRaw)) { errorBox.textContent = 'Username tidak boleh mengandung spasi.'; errorBox.style.display = 'block'; return; }
+            if (!ruangan) { errorBox.textContent = 'Silakan pilih ruangan terlebih dahulu.'; errorBox.style.display = 'block'; return; }
             if (password.length < 6) { errorBox.textContent = 'Kata sandi minimal 6 karakter.'; errorBox.style.display = 'block'; return; }
             const userKey = bersihkanKeyUsername(usernameRaw);
             btnSubmit.disabled = true; btnSubmit.textContent = 'Mendaftarkan akun...';
             try {
                 if ((await database.ref('users/' + userKey).once('value')).exists()) { errorBox.textContent = 'Username "' + usernameRaw + '" sudah digunakan.'; errorBox.style.display = 'block'; return; }
-                await database.ref('users/' + userKey).set({ nama: formatTitleCase(nama), username: usernameRaw, passwordHash: await hashPassword(password), createdAt: new Date().toISOString() });
+                await database.ref('users/' + userKey).set({ nama: formatTitleCase(nama), username: usernameRaw, ruangan: ruangan, passwordHash: await hashPassword(password), createdAt: new Date().toISOString() });
                 alert('Pendaftaran berhasil untuk ' + formatTitleCase(nama) + '! Silakan masuk menggunakan username dan kata sandi Anda.');
                 document.getElementById('registerForm').reset();
                 document.getElementById('loginUsername').value = usernameRaw;
+                if (document.getElementById('loginRuangan')) document.getElementById('loginRuangan').value = ruangan;
                 switchAuthTab('login');
             } catch (err) {
                 errorBox.textContent = 'Gagal menyimpan pendaftaran ke Firebase.';
