@@ -3303,14 +3303,13 @@
                                 <tr>
                                     <th width="45">No</th>
                                     <th style="text-align:left; min-width:260px;">Judul Pedoman, Kebijakan dan SPO</th>
-                                    <th>Nama File</th>
                                     <th>Ukuran</th>
                                     <th>Tgl Upload</th>
                                     <th style="min-width:250px;">Aksi (Download / Edit / Share)</th>
                                 </tr>
                             </thead>
                             <tbody id="tbodySPO">
-                                <tr><td colspan="6">Memuat data dokumen...</td></tr>
+                                <tr><td colspan="5">Memuat data dokumen...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -3770,7 +3769,7 @@
                     daftarSPO = [];
                 } else {
                     daftarSPO = Object.entries(raw).map(([key, val]) => ({ id: key, ...val }));
-                    daftarSPO.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+                    daftarSPO.sort((a, b) => (a.judul || '').localeCompare(b.judul || '', 'id', { sensitivity: 'base' }));
                 }
                 renderTabelSPO();
             });
@@ -3790,19 +3789,17 @@
             if (lblJml) lblJml.textContent = filtered.length;
 
             if (filtered.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" style="padding:16px; color:#64748b;">Belum ada dokumen Pedoman, Kebijakan dan SPO.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="5" style="padding:16px; color:#64748b;">Belum ada dokumen Pedoman, Kebijakan dan SPO.</td></tr>';
                 return;
             }
 
             tbody.innerHTML = filtered.map((item, idx) => {
                 const tglStr = item.updatedAt ? new Date(item.updatedAt).toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '-';
-                const fileLabel = item.fileName ? `📎 ${escapeHTML(item.fileName)}` : (item.linkUrl ? '🔗 Link Dokumen' : '-');
                 const ukuranLabel = item.fileSize ? formatUkuranFile(item.fileSize) : '-';
                 return `
                     <tr>
                         <td>${idx + 1}</td>
                         <td style="text-align:left;"><strong>${escapeHTML(item.judul || '-')}</strong></td>
-                        <td class="nowrap">${fileLabel}</td>
                         <td class="nowrap">${ukuranLabel}</td>
                         <td class="nowrap">${escapeHTML(tglStr)}</td>
                         <td>
