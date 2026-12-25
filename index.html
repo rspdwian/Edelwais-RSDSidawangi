@@ -2230,7 +2230,7 @@
                         <button type="button" class="nav-dropdown-item" onclick="bukaRuangKebidanan()">🛏️ Ruang Kebidanan</button>
                     </div>
                 </div>
-                <button type="button" class="nav-btn" id="navBtnSPO" onclick="switchPage('pageSPO', this)">📄 SPO</button>
+                <button type="button" class="nav-btn" id="navBtnSPO" onclick="switchPage('pageSPO', this)">📄 Pedoman, Kebijakan dan SPO</button>
             </div>
             <div class="user-info">
                 <span>Halo, <strong id="loggedInUser">Petugas</strong></span>
@@ -3262,70 +3262,26 @@
 
             </div>
 
-            <!-- ================= MODUL 3: SPO (STANDAR PROSEDUR OPERASIONAL) ================= -->
+            <!-- ================= MODUL 3: PEDOMAN, KEBIJAKAN DAN SPO ================= -->
             <div id="pageSPO" class="main-module-page">
                 <div class="card">
                     <div class="card-header">
-                        <h3 id="spoFormTitle">📄 + Input Dokumen SPO Baru</h3>
+                        <h3 id="spoFormTitle">📄 + Input Pedoman, Kebijakan dan SPO</h3>
                     </div>
                     <form id="formSPO" onsubmit="simpanSPO(event)">
-                        <div class="form-grid">
+                        <div class="form-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
                             <div class="form-group">
-                                <label for="spoNomor">Nomor SPO</label>
-                                <input type="text" id="spoNomor" placeholder="Contoh: SPO/001/EDL/2026" required>
+                                <label for="spoJudul">Judul Pedoman, Kebijakan dan SPO</label>
+                                <input type="text" id="spoJudul" placeholder="Contoh: Pedoman Pelayanan Rawat Inap" required>
                             </div>
                             <div class="form-group">
-                                <label for="spoJudul">Judul SPO</label>
-                                <input type="text" id="spoJudul" placeholder="Contoh: Identifikasi Pasien Rawat Inap" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="spoUnit">Unit / Ruang</label>
-                                <select id="spoUnit" required>
-                                    <option value="Semua Unit">Semua Unit</option>
-                                    <option value="Ruang Edelweis" selected>Ruang Edelweis</option>
-                                    <option value="Ruang Anggrek">Ruang Anggrek</option>
-                                    <option value="Ruang Bougenville">Ruang Bougenville</option>
-                                    <option value="Ruang Cempaka">Ruang Cempaka</option>
-                                    <option value="Ruang Dahlia">Ruang Dahlia</option>
-                                    <option value="Ruang ICU">Ruang ICU</option>
-                                    <option value="Ruang Perina">Ruang Perina</option>
-                                    <option value="Ruang Kebidanan">Ruang Kebidanan</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label for="spoKategori">Kategori</label>
-                                <select id="spoKategori" required>
-                                    <option value="Pelayanan Medis">Pelayanan Medis</option>
-                                    <option value="Keperawatan" selected>Keperawatan</option>
-                                    <option value="Mutu & Keselamatan Pasien">Mutu &amp; Keselamatan Pasien</option>
-                                    <option value="Administrasi">Administrasi</option>
-                                    <option value="Lainnya">Lainnya</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label for="spoRevisi">Revisi Ke-</label>
-                                <input type="text" id="spoRevisi" placeholder="Contoh: 00" value="00">
-                            </div>
-                            <div class="form-group">
-                                <label for="spoTglBerlaku">Tanggal Berlaku</label>
-                                <input type="date" id="spoTglBerlaku" required>
-                            </div>
-                            <div class="form-group" style="grid-column: 1 / -1;">
-                                <label for="spoRingkasan">Ringkasan / Isi Prosedur SPO</label>
-                                <textarea id="spoRingkasan" rows="3" placeholder="Tuliskan tujuan, ruang lingkup, atau ringkasan langkah prosedur SPO..."></textarea>
-                            </div>
-                            <div class="form-group">
-                                <label for="spoLinkUrl">Link Dokumen (Opsional - Google Drive / PDF URL)</label>
-                                <input type="url" id="spoLinkUrl" placeholder="https://drive.google.com/...">
-                            </div>
-                            <div class="form-group">
-                                <label for="spoFileInput">Upload File Lampiran (Opsional, maks. 2 MB)</label>
-                                <input type="file" id="spoFileInput" accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg">
-                                <small id="spoFileHint" class="field-hint">Jika file terlalu besar, gunakan kolom Link Dokumen di sebelah.</small>
+                                <label for="spoFileInput">Upload Dokumen (Maksimal 50 MB)</label>
+                                <input type="file" id="spoFileInput" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.png,.jpg,.jpeg">
+                                <small id="spoFileHint" class="field-hint">Format yang didukung: PDF, Word, Excel, PPT, TXT, atau Gambar (maks. 50 MB). Jika mengedit judul tanpa mengganti file, biarkan kosong.</small>
                             </div>
                         </div>
                         <div class="btn-container">
-                            <button type="submit" id="btnSimpanSPO" class="btn-submit">Simpan SPO</button>
+                            <button type="submit" id="btnSimpanSPO" class="btn-submit">Simpan Dokumen</button>
                             <button type="button" id="btnBatalSPO" class="btn-cancel" onclick="batalEditSPO()">Batal Edit</button>
                         </div>
                     </form>
@@ -3333,31 +3289,11 @@
 
                 <div class="card">
                     <div class="card-header">
-                        <h3>📚 Daftar Dokumen SPO (<span id="jumlahDataSPO">0</span>)</h3>
+                        <h3>📚 Daftar Dokumen Pedoman, Kebijakan dan SPO (<span id="jumlahDataSPO">0</span>)</h3>
                         <div class="header-actions">
-                            <select id="filterUnitSPO" class="quick-filter-select" onchange="renderTabelSPO()">
-                                <option value="ALL">Unit: Semua</option>
-                                <option value="Semua Unit">Semua Unit</option>
-                                <option value="Ruang Edelweis">Ruang Edelweis</option>
-                                <option value="Ruang Anggrek">Ruang Anggrek</option>
-                                <option value="Ruang Bougenville">Ruang Bougenville</option>
-                                <option value="Ruang Cempaka">Ruang Cempaka</option>
-                                <option value="Ruang Dahlia">Ruang Dahlia</option>
-                                <option value="Ruang ICU">Ruang ICU</option>
-                                <option value="Ruang Perina">Ruang Perina</option>
-                                <option value="Ruang Kebidanan">Ruang Kebidanan</option>
-                            </select>
-                            <select id="filterKategoriSPO" class="quick-filter-select" onchange="renderTabelSPO()">
-                                <option value="ALL">Kategori: Semua</option>
-                                <option value="Pelayanan Medis">Pelayanan Medis</option>
-                                <option value="Keperawatan">Keperawatan</option>
-                                <option value="Mutu & Keselamatan Pasien">Mutu &amp; Keselamatan Pasien</option>
-                                <option value="Administrasi">Administrasi</option>
-                                <option value="Lainnya">Lainnya</option>
-                            </select>
                             <div class="search-box">
                                 <span class="search-icon">🔍</span>
-                                <input type="text" id="inputCariSPO" placeholder="Cari nomor, judul SPO..." onkeyup="renderTabelSPO()">
+                                <input type="text" id="inputCariSPO" placeholder="Cari judul dokumen..." onkeyup="renderTabelSPO()">
                             </div>
                         </div>
                     </div>
@@ -3365,19 +3301,16 @@
                         <table id="tabelSPO">
                             <thead>
                                 <tr>
-                                    <th width="36">No</th>
-                                    <th>Nomor SPO</th>
-                                    <th style="text-align:left; min-width:200px;">Judul SPO</th>
-                                    <th>Unit / Ruang</th>
-                                    <th>Kategori</th>
-                                    <th>Revisi</th>
-                                    <th>Tgl Berlaku</th>
-                                    <th>Lampiran</th>
-                                    <th style="min-width:220px;">Aksi (Download / Share / Edit)</th>
+                                    <th width="45">No</th>
+                                    <th style="text-align:left; min-width:260px;">Judul Pedoman, Kebijakan dan SPO</th>
+                                    <th>Nama File</th>
+                                    <th>Ukuran</th>
+                                    <th>Tgl Upload</th>
+                                    <th style="min-width:250px;">Aksi (Download / Edit / Share)</th>
                                 </tr>
                             </thead>
                             <tbody id="tbodySPO">
-                                <tr><td colspan="9">Memuat data SPO...</td></tr>
+                                <tr><td colspan="6">Memuat data dokumen...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -3773,9 +3706,62 @@
         });
 
 
-        /* ================= MODUL SPO (INPUT, DOWNLOAD, SHARE) ================= */
+        /* ================= MODUL PEDOMAN, KEBIJAKAN DAN SPO (MAX 50 MB) ================= */
         let daftarSPO = [];
         let spoSedangDieditId = null;
+        const MAX_SPO_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
+        const SPO_IDB_NAME = 'SidawangiSPODocDB';
+        const SPO_IDB_STORE = 'files';
+
+        function bukaSPODatabaseLokal() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) {
+                    reject(new Error('Browser tidak mendukung penyimpanan file besar (IndexedDB).'));
+                    return;
+                }
+                const req = indexedDB.open(SPO_IDB_NAME, 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(SPO_IDB_STORE)) {
+                        db.createObjectStore(SPO_IDB_STORE, { keyPath: 'id' });
+                    }
+                };
+                req.onsuccess = (e) => resolve(e.target.result);
+                req.onerror = (e) => reject(e.target.error || new Error('Gagal membuka IndexedDB.'));
+            });
+        }
+
+        function simpanFileKeIDB(id, fileObj) {
+            return bukaSPODatabaseLokal().then(db => new Promise((resolve, reject) => {
+                const tx = db.transaction(SPO_IDB_STORE, 'readwrite');
+                tx.objectStore(SPO_IDB_STORE).put({
+                    id: id,
+                    name: fileObj.name,
+                    type: fileObj.type || 'application/octet-stream',
+                    size: fileObj.size,
+                    blob: fileObj
+                });
+                tx.oncomplete = () => resolve(true);
+                tx.onerror = (e) => reject(e.target.error);
+            }));
+        }
+
+        function ambilFileDariIDB(id) {
+            return bukaSPODatabaseLokal().then(db => new Promise((resolve, reject) => {
+                const tx = db.transaction(SPO_IDB_STORE, 'readonly');
+                const req = tx.objectStore(SPO_IDB_STORE).get(id);
+                req.onsuccess = () => resolve(req.result || null);
+                req.onerror = (e) => reject(e.target.error);
+            }));
+        }
+
+        function formatUkuranFile(bytes) {
+            const b = parseInt(bytes, 10) || 0;
+            if (b === 0) return '-';
+            if (b < 1024) return b + ' B';
+            if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+            return (b / (1024 * 1024)).toFixed(2) + ' MB';
+        }
 
         function muatDataSPODariFirebase() {
             database.ref('spoSidawangi').on('value', (snap) => {
@@ -3796,45 +3782,34 @@
             if (!tbody) return;
 
             const q = (document.getElementById('inputCariSPO')?.value || '').toLowerCase().trim();
-            const fUnit = document.getElementById('filterUnitSPO')?.value || 'ALL';
-            const fKat = document.getElementById('filterKategoriSPO')?.value || 'ALL';
-
             const filtered = daftarSPO.filter(item => {
-                const lolosUnit = fUnit === 'ALL' || item.unit === fUnit;
-                const lolosKat = fKat === 'ALL' || item.kategori === fKat;
-                const teks = `${item.nomor || ''} ${item.judul || ''} ${item.unit || ''} ${item.kategori || ''} ${item.ringkasan || ''}`.toLowerCase();
-                return lolosUnit && lolosKat && (q === '' || teks.includes(q));
+                const teks = `${item.judul || ''} ${item.fileName || ''} ${item.nomor || ''}`.toLowerCase();
+                return q === '' || teks.includes(q);
             });
 
             if (lblJml) lblJml.textContent = filtered.length;
 
             if (filtered.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="9" style="padding:16px; color:#64748b;">Belum ada data SPO yang sesuai filter.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="6" style="padding:16px; color:#64748b;">Belum ada dokumen Pedoman, Kebijakan dan SPO.</td></tr>';
                 return;
             }
 
             tbody.innerHTML = filtered.map((item, idx) => {
-                const hasFile = Boolean(item.fileDataUrl);
-                const hasLink = Boolean(item.linkUrl);
-                const lampiranText = hasFile
-                    ? `📎 ${escapeHTML(item.fileName || 'File')}`
-                    : (hasLink ? '🔗 Link Dokumen' : '📝 Teks');
+                const tglStr = item.updatedAt ? new Date(item.updatedAt).toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '-';
+                const fileLabel = item.fileName ? `📎 ${escapeHTML(item.fileName)}` : (item.linkUrl ? '🔗 Link Dokumen' : '-');
+                const ukuranLabel = item.fileSize ? formatUkuranFile(item.fileSize) : '-';
                 return `
                     <tr>
                         <td>${idx + 1}</td>
-                        <td class="nowrap"><strong>${escapeHTML(item.nomor || '-')}</strong></td>
-                        <td style="text-align:left;"><strong>${escapeHTML(item.judul || '-')}</strong>${item.ringkasan ? `<div style="font-size:10.5px; color:#64748b; margin-top:2px;">${escapeHTML(item.ringkasan.slice(0, 90))}${item.ringkasan.length > 90 ? '...' : ''}</div>` : ''}</td>
-                        <td>${escapeHTML(item.unit || '-')}</td>
-                        <td><span class="badge badge-info">${escapeHTML(item.kategori || '-')}</span></td>
-                        <td>${escapeHTML(item.revisi || '00')}</td>
-                        <td class="nowrap">${escapeHTML(item.tglBerlaku ? formatTanggalIndo(item.tglBerlaku) : '-')}</td>
-                        <td class="nowrap">${lampiranText}</td>
+                        <td style="text-align:left;"><strong>${escapeHTML(item.judul || '-')}</strong></td>
+                        <td class="nowrap">${fileLabel}</td>
+                        <td class="nowrap">${ukuranLabel}</td>
+                        <td class="nowrap">${escapeHTML(tglStr)}</td>
                         <td>
                             <div class="spo-actions-wrap">
                                 <button type="button" class="btn-download-spo" onclick="downloadSPO('${escapeHTML(item.id)}')">⬇️ Download</button>
+                                <button type="button" class="btn-edit-spo" onclick="editSPO('${escapeHTML(item.id)}')">✏️ Edit</button>
                                 <button type="button" class="btn-share-spo" onclick="shareSPO('${escapeHTML(item.id)}')">📤 Share</button>
-                                <button type="button" class="btn-edit-spo" onclick="editSPO('${escapeHTML(item.id)}')">✏️</button>
-                                <button type="button" class="btn-hapus-spo" onclick="hapusSPO('${escapeHTML(item.id)}')">🗑️</button>
                             </div>
                         </td>
                     </tr>
@@ -3842,55 +3817,82 @@
             }).join('');
         }
 
-        function simpanSPO(event) {
+        async function simpanSPO(event) {
             event.preventDefault();
-            const nomor = document.getElementById('spoNomor').value.trim();
             const judul = document.getElementById('spoJudul').value.trim();
-            const unit = document.getElementById('spoUnit').value;
-            const kategori = document.getElementById('spoKategori').value;
-            const revisi = document.getElementById('spoRevisi').value.trim() || '00';
-            const tglBerlaku = document.getElementById('spoTglBerlaku').value;
-            const ringkasan = document.getElementById('spoRingkasan').value.trim();
-            const linkUrl = document.getElementById('spoLinkUrl').value.trim();
             const fileInput = document.getElementById('spoFileInput');
             const file = fileInput.files && fileInput.files[0];
 
-            const lanjutSimpan = (fileMeta) => {
+            if (!judul) {
+                alert('Judul Pedoman, Kebijakan dan SPO wajib diisi.');
+                return;
+            }
+
+            if (file && file.size > MAX_SPO_FILE_SIZE) {
+                alert('Ukuran file maksimal adalah 50 MB. File yang Anda pilih berukuran ' + formatUkuranFile(file.size) + '.');
+                return;
+            }
+
+            const btnSimpan = document.getElementById('btnSimpanSPO');
+            if (btnSimpan) {
+                btnSimpan.disabled = true;
+                btnSimpan.textContent = 'Menyimpan...';
+            }
+
+            try {
                 const targetId = spoSedangDieditId || ('spo_' + Date.now());
                 const existing = daftarSPO.find(x => x.id === targetId) || {};
+
+                let fileName = existing.fileName || '';
+                let fileType = existing.fileType || '';
+                let fileSize = existing.fileSize || 0;
+                let fileDataUrl = existing.fileDataUrl || '';
+                let storedInIDB = Boolean(existing.storedInIDB);
+
+                if (file) {
+                    fileName = file.name;
+                    fileType = file.type || 'application/octet-stream';
+                    fileSize = file.size;
+
+                    // Simpan file besar (hingga 50 MB) ke IndexedDB agar tidak membebani batas payload Firebase
+                    await simpanFileKeIDB(targetId, file);
+                    storedInIDB = true;
+
+                    // Untuk file kecil (<= 1 MB), simpan juga salinan dataURL di Firebase agar bisa diunduh lintas perangkat
+                    if (file.size <= 1024 * 1024) {
+                        fileDataUrl = await new Promise((resolve) => {
+                            const reader = new FileReader();
+                            reader.onload = (e) => resolve(e.target.result || '');
+                            reader.onerror = () => resolve('');
+                            reader.readAsDataURL(file);
+                        });
+                    } else {
+                        fileDataUrl = '';
+                    }
+                }
+
                 const payload = {
-                    nomor,
                     judul,
-                    unit,
-                    kategori,
-                    revisi,
-                    tglBerlaku,
-                    ringkasan,
-                    linkUrl,
-                    fileName: fileMeta ? fileMeta.name : (existing.fileName || ''),
-                    fileType: fileMeta ? fileMeta.type : (existing.fileType || ''),
-                    fileDataUrl: fileMeta ? fileMeta.dataUrl : (existing.fileDataUrl || ''),
+                    fileName,
+                    fileType,
+                    fileSize,
+                    fileDataUrl,
+                    storedInIDB,
                     updatedAt: new Date().toISOString(),
                     createdBy: sessionStorage.getItem('loggedInUser') || 'Petugas'
                 };
-                database.ref('spoSidawangi/' + targetId).set(payload).then(() => {
-                    alert(spoSedangDieditId ? 'SPO berhasil diperbarui!' : 'SPO baru berhasil disimpan!');
-                    batalEditSPO();
-                }).catch(() => {
-                    alert('Gagal menyimpan SPO ke Firebase.');
-                });
-            };
 
-            if (file) {
-                if (file.size > 2 * 1024 * 1024) {
-                    alert('Ukuran file maksimal 2 MB. Untuk file lebih besar, silakan unggah ke Google Drive lalu tempel linknya pada kolom Link Dokumen.');
-                    return;
+                await database.ref('spoSidawangi/' + targetId).set(payload);
+                alert(spoSedangDieditId ? 'Dokumen berhasil diperbarui!' : 'Dokumen berhasil disimpan!');
+                batalEditSPO();
+            } catch (err) {
+                console.error(err);
+                alert('Gagal menyimpan dokumen: ' + (err.message || 'Terjadi kesalahan.'));
+            } finally {
+                if (btnSimpan) {
+                    btnSimpan.disabled = false;
+                    btnSimpan.textContent = spoSedangDieditId ? 'Perbarui Dokumen' : 'Simpan Dokumen';
                 }
-                const reader = new FileReader();
-                reader.onload = (e) => lanjutSimpan({ name: file.name, type: file.type, dataUrl: e.target.result });
-                reader.readAsDataURL(file);
-            } else {
-                lanjutSimpan(null);
             }
         }
 
@@ -3898,17 +3900,10 @@
             const item = daftarSPO.find(x => x.id === id);
             if (!item) return;
             spoSedangDieditId = id;
-            document.getElementById('spoNomor').value = item.nomor || '';
             document.getElementById('spoJudul').value = item.judul || '';
-            document.getElementById('spoUnit').value = item.unit || 'Ruang Edelweis';
-            document.getElementById('spoKategori').value = item.kategori || 'Keperawatan';
-            document.getElementById('spoRevisi').value = item.revisi || '00';
-            document.getElementById('spoTglBerlaku').value = item.tglBerlaku || '';
-            document.getElementById('spoRingkasan').value = item.ringkasan || '';
-            document.getElementById('spoLinkUrl').value = item.linkUrl || '';
             document.getElementById('spoFileInput').value = '';
-            document.getElementById('spoFormTitle').textContent = '✏️ Edit SPO: ' + (item.nomor || '');
-            document.getElementById('btnSimpanSPO').textContent = 'Perbarui SPO';
+            document.getElementById('spoFormTitle').textContent = '✏️ Edit Dokumen: ' + (item.judul || '');
+            document.getElementById('btnSimpanSPO').textContent = 'Perbarui Dokumen';
             document.getElementById('btnBatalSPO').style.display = 'inline-block';
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -3917,81 +3912,67 @@
             spoSedangDieditId = null;
             const form = document.getElementById('formSPO');
             if (form) form.reset();
-            const rev = document.getElementById('spoRevisi');
-            if (rev) rev.value = '00';
-            document.getElementById('spoFormTitle').textContent = '📄 + Input Dokumen SPO Baru';
-            document.getElementById('btnSimpanSPO').textContent = 'Simpan SPO';
+            document.getElementById('spoFormTitle').textContent = '📄 + Input Pedoman, Kebijakan dan SPO';
+            document.getElementById('btnSimpanSPO').textContent = 'Simpan Dokumen';
             document.getElementById('btnBatalSPO').style.display = 'none';
         }
 
-        function hapusSPO(id) {
+        async function downloadSPO(id) {
             const item = daftarSPO.find(x => x.id === id);
             if (!item) return;
-            if (!confirm(`Hapus SPO "${item.nomor} - ${item.judul}"?`)) return;
-            database.ref('spoSidawangi/' + id).remove().then(() => {
-                if (spoSedangDieditId === id) batalEditSPO();
-            });
-        }
 
-        function downloadSPO(id) {
-            const item = daftarSPO.find(x => x.id === id);
-            if (!item) return;
+            const safeName = (item.fileName || (item.judul || 'Dokumen').replace(/[\/:*?"<>|]/g, '_'));
+
+            if (item.storedInIDB) {
+                try {
+                    const rec = await ambilFileDariIDB(id);
+                    if (rec && rec.blob) {
+                        const url = URL.createObjectURL(rec.blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = rec.name || safeName;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        setTimeout(() => URL.revokeObjectURL(url), 1000);
+                        return;
+                    }
+                } catch (e) {
+                    console.warn('Gagal membaca file dari IndexedDB:', e);
+                }
+            }
+
             if (item.fileDataUrl) {
                 const a = document.createElement('a');
                 a.href = item.fileDataUrl;
-                a.download = item.fileName || `${(item.nomor || 'SPO').replace(/[\\/:*?"<>|]/g, '_')}`;
+                a.download = safeName;
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
                 return;
             }
+
             if (item.linkUrl) {
                 window.open(item.linkUrl, '_blank', 'noopener,noreferrer');
                 return;
             }
-            const isiDok = [
-                'RUMAH SAKIT DAERAH SIDAWANGI',
-                'STANDAR PROSEDUR OPERASIONAL (SPO)',
-                '====================================',
-                `Nomor SPO      : ${item.nomor || '-'}`,
-                `Judul SPO      : ${item.judul || '-'}`,
-                `Unit / Ruang   : ${item.unit || '-'}`,
-                `Kategori       : ${item.kategori || '-'}`,
-                `Revisi         : ${item.revisi || '00'}`,
-                `Tgl Berlaku    : ${item.tglBerlaku ? formatTanggalIndo(item.tglBerlaku) : '-'}`,
-                `Diinput oleh   : ${item.createdBy || '-'}`,
-                '',
-                'RINGKASAN / PROSEDUR:',
-                item.ringkasan || '-',
-                ''
-            ].join('\n');
-            const blob = new Blob([isiDok], { type: 'text/plain;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `${(item.nomor || 'SPO').replace(/[\\/:*?"<>|]/g, '_')}.txt`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
+
+            alert('File lampiran tidak ditemukan di perangkat ini (file > 1 MB tersimpan di browser tempat file diunggah).');
         }
 
         function shareSPO(id) {
             const item = daftarSPO.find(x => x.id === id);
             if (!item) return;
             const teksShare = [
-                `*SPO - RSD Sidawangi*`,
-                `Nomor: ${item.nomor || '-'}`,
+                `*Pedoman, Kebijakan dan SPO - RSD Sidawangi*`,
                 `Judul: ${item.judul || '-'}`,
-                `Unit: ${item.unit || '-'} | Kategori: ${item.kategori || '-'}`,
-                `Revisi: ${item.revisi || '00'} | Berlaku: ${item.tglBerlaku ? formatTanggalIndo(item.tglBerlaku) : '-'}`,
-                item.ringkasan ? `\nRingkasan: ${item.ringkasan}` : '',
-                item.linkUrl ? `\nLink Dokumen: ${item.linkUrl}` : ''
+                item.fileName ? `File: ${item.fileName} (${formatUkuranFile(item.fileSize)})` : '',
+                item.linkUrl ? `Link Dokumen: ${item.linkUrl}` : ''
             ].filter(Boolean).join('\n');
 
             if (navigator.share) {
                 navigator.share({
-                    title: `SPO ${item.nomor || ''} - ${item.judul || ''}`,
+                    title: item.judul || 'Pedoman, Kebijakan dan SPO',
                     text: teksShare,
                     url: item.linkUrl || window.location.href
                 }).catch(() => {});
@@ -3999,7 +3980,7 @@
             }
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(teksShare).then(() => {
-                    if (confirm('Detail SPO berhasil disalin ke clipboard!\n\nIngin langsung membukanya di WhatsApp untuk dibagikan?')) {
+                    if (confirm('Info dokumen berhasil disalin ke clipboard!\n\nIngin langsung membukanya di WhatsApp untuk dibagikan?')) {
                         window.open('https://wa.me/?text=' + encodeURIComponent(teksShare), '_blank', 'noopener,noreferrer');
                     }
                 }).catch(() => {
