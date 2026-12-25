@@ -3567,6 +3567,7 @@
             sessionStorage.removeItem('loggedInUser');
             sessionStorage.removeItem('loggedInUsernameKey');
             sessionStorage.removeItem('sessionToken');
+            sessionStorage.removeItem('loggedInRuangan');
             localStorage.removeItem('isLoggedIn');
             localStorage.removeItem('loggedInUser');
             localStorage.removeItem('loggedInUsernameKey');
@@ -3594,6 +3595,8 @@
                     bersihkanSesiLogin();
                     return null;
                 }
+                const ruanganUser = uData.ruangan || sessionStorage.getItem('loggedInRuangan') || '';
+                sessionStorage.setItem('loggedInRuangan', ruanganUser);
                 return uData.nama || user;
             } catch (e) {
                 return user;
@@ -3808,6 +3811,38 @@
             ["Wulan Sondari, A.Md.Kep", "Iis Aisyah, A.Md.Kep"]
         ];
 
+        function sinkronkanMenuDenganRuanganDaftar(ruanganSlug) {
+            const slug = ROOMS_CONFIG[ruanganSlug] ? ruanganSlug : '';
+            sessionStorage.setItem('loggedInRuangan', slug);
+
+            const menu = document.getElementById('menuRuangRawatInap');
+            if (menu) {
+                const items = Array.from(menu.querySelectorAll('.nav-dropdown-item'));
+                items.forEach(btn => {
+                    btn.style.backgroundColor = '';
+                    btn.style.color = '#0f766e';
+                    btn.dataset.terdaftar = 'false';
+                });
+
+                if (slug) {
+                    const namaRuang = ROOMS_CONFIG[slug].name;
+                    const targetBtn = items.find(btn => btn.textContent.includes(namaRuang));
+                    if (targetBtn) {
+                        targetBtn.dataset.terdaftar = 'true';
+                        targetBtn.style.backgroundColor = '#ccfbf1';
+                        targetBtn.style.color = '#0f766e';
+                        menu.prepend(targetBtn);
+                    }
+                }
+            }
+
+            const dashSelect = document.getElementById('dashKpiRuangSelect');
+            if (dashSelect && slug && ROOMS_CONFIG[slug]) {
+                dashSelect.value = slug;
+                dashKpiRoomSlug = slug;
+            }
+        }
+
         window.onload = async function() {
             const verifiedUser = await verifikasiSesiAktif();
 
@@ -3817,7 +3852,13 @@
                 const mainApp = document.getElementById('mainApp');
                 mainApp.style.display = 'block';
                 setTimeout(() => mainApp.classList.add('show'), 50);
-                switchPage('pageHomeDashboard', document.getElementById('navBtnDashboard'));
+                const ruanganAktif = sessionStorage.getItem('loggedInRuangan') || '';
+                sinkronkanMenuDenganRuanganDaftar(ruanganAktif);
+                if (ruanganAktif && ROOMS_CONFIG[ruanganAktif]) {
+                    bukaRuang(ruanganAktif);
+                } else {
+                    switchPage('pageHomeDashboard', document.getElementById('navBtnDashboard'));
+                }
             } else {
                 bersihkanSesiLogin();
                 document.getElementById('authApp').style.display = 'flex';
@@ -5576,6 +5617,7 @@
                         const mainApp = document.getElementById('mainApp');
                         mainApp.style.display = 'block';
                         setTimeout(() => mainApp.classList.add('show'), 50);
+                        sinkronkanMenuDenganRuanganDaftar('');
                         switchPage('pageHomeDashboard', document.getElementById('navBtnDashboard'));
                     }, 400);
                     return;
@@ -5601,6 +5643,7 @@
                     const mainApp = document.getElementById('mainApp');
                     mainApp.style.display = 'block';
                     setTimeout(() => mainApp.classList.add('show'), 50);
+                    sinkronkanMenuDenganRuanganDaftar(ruanganEfektif);
                     if (ruanganEfektif && ROOMS_CONFIG[ruanganEfektif]) {
                         bukaRuang(ruanganEfektif);
                     } else {
@@ -5617,6 +5660,7 @@
 
         function handleLogout() {
             bersihkanSesiLogin();
+            sinkronkanMenuDenganRuanganDaftar('');
             const mainApp = document.getElementById('mainApp');
             mainApp.classList.remove('show');
             setTimeout(() => {
