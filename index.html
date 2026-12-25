@@ -280,6 +280,73 @@
             background-color: #4f46e5;
         }
 
+        /* --- STYLING HALAMAN SPO --- */
+        .btn-download-spo {
+            padding: 6px 10px;
+            background-color: #0284c7;
+            color: #ffffff;
+            border: none;
+            border-radius: 5px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: background-color 0.2s;
+        }
+        .btn-download-spo:hover { background-color: #0369a1; }
+
+        .btn-share-spo {
+            padding: 6px 10px;
+            background-color: #0d9488;
+            color: #ffffff;
+            border: none;
+            border-radius: 5px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: background-color 0.2s;
+        }
+        .btn-share-spo:hover { background-color: #0f766e; }
+
+        .btn-edit-spo {
+            padding: 6px 9px;
+            background-color: #f59e0b;
+            color: #ffffff;
+            border: none;
+            border-radius: 5px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .btn-edit-spo:hover { background-color: #d97706; }
+
+        .btn-hapus-spo {
+            padding: 6px 9px;
+            background-color: #ef4444;
+            color: #ffffff;
+            border: none;
+            border-radius: 5px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .btn-hapus-spo:hover { background-color: #dc2626; }
+
+        .spo-actions-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            justify-content: center;
+        }
+
+
         /* --- STYLING APLIKASI UTAMA (DASHBOARD) --- */
         #mainApp {
             display: none;
@@ -1581,7 +1648,7 @@
                 opacity: 1 !important;
                 transform: none !important;
             }
-            #pageHomeDashboard {
+            #pageHomeDashboard, #pageSPO {
                 display: none !important;
             }
             .card, .stat-card {
@@ -2163,6 +2230,7 @@
                         <button type="button" class="nav-dropdown-item" onclick="bukaRuangKebidanan()">🛏️ Ruang Kebidanan</button>
                     </div>
                 </div>
+                <button type="button" class="nav-btn" id="navBtnSPO" onclick="switchPage('pageSPO', this)">📄 SPO</button>
             </div>
             <div class="user-info">
                 <span>Halo, <strong id="loggedInUser">Petugas</strong></span>
@@ -2191,9 +2259,6 @@
                             <p>Sistem Informasi Pelayanan Rawat Inap, Rekapitulasi Indikator Efisiensi, serta Pemantauan Mutu Rumah Sakit secara terintegrasi dan akurat.</p>
                         </div>
                     </div>
-                    <button type="button" class="btn-hero-action" onclick="bukaRuangEdelweis()">
-                        🏥 Ruang Rawat Inap • Ruang Edelweis →
-                    </button>
                 </div>
 
                 <div class="visi-misi-grid">
@@ -3196,6 +3261,129 @@
                 </div>
 
             </div>
+
+            <!-- ================= MODUL 3: SPO (STANDAR PROSEDUR OPERASIONAL) ================= -->
+            <div id="pageSPO" class="main-module-page">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 id="spoFormTitle">📄 + Input Dokumen SPO Baru</h3>
+                    </div>
+                    <form id="formSPO" onsubmit="simpanSPO(event)">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="spoNomor">Nomor SPO</label>
+                                <input type="text" id="spoNomor" placeholder="Contoh: SPO/001/EDL/2026" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="spoJudul">Judul SPO</label>
+                                <input type="text" id="spoJudul" placeholder="Contoh: Identifikasi Pasien Rawat Inap" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="spoUnit">Unit / Ruang</label>
+                                <select id="spoUnit" required>
+                                    <option value="Semua Unit">Semua Unit</option>
+                                    <option value="Ruang Edelweis" selected>Ruang Edelweis</option>
+                                    <option value="Ruang Anggrek">Ruang Anggrek</option>
+                                    <option value="Ruang Bougenville">Ruang Bougenville</option>
+                                    <option value="Ruang Cempaka">Ruang Cempaka</option>
+                                    <option value="Ruang Dahlia">Ruang Dahlia</option>
+                                    <option value="Ruang ICU">Ruang ICU</option>
+                                    <option value="Ruang Perina">Ruang Perina</option>
+                                    <option value="Ruang Kebidanan">Ruang Kebidanan</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="spoKategori">Kategori</label>
+                                <select id="spoKategori" required>
+                                    <option value="Pelayanan Medis">Pelayanan Medis</option>
+                                    <option value="Keperawatan" selected>Keperawatan</option>
+                                    <option value="Mutu & Keselamatan Pasien">Mutu &amp; Keselamatan Pasien</option>
+                                    <option value="Administrasi">Administrasi</option>
+                                    <option value="Lainnya">Lainnya</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="spoRevisi">Revisi Ke-</label>
+                                <input type="text" id="spoRevisi" placeholder="Contoh: 00" value="00">
+                            </div>
+                            <div class="form-group">
+                                <label for="spoTglBerlaku">Tanggal Berlaku</label>
+                                <input type="date" id="spoTglBerlaku" required>
+                            </div>
+                            <div class="form-group" style="grid-column: 1 / -1;">
+                                <label for="spoRingkasan">Ringkasan / Isi Prosedur SPO</label>
+                                <textarea id="spoRingkasan" rows="3" placeholder="Tuliskan tujuan, ruang lingkup, atau ringkasan langkah prosedur SPO..."></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="spoLinkUrl">Link Dokumen (Opsional - Google Drive / PDF URL)</label>
+                                <input type="url" id="spoLinkUrl" placeholder="https://drive.google.com/...">
+                            </div>
+                            <div class="form-group">
+                                <label for="spoFileInput">Upload File Lampiran (Opsional, maks. 2 MB)</label>
+                                <input type="file" id="spoFileInput" accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg">
+                                <small id="spoFileHint" class="field-hint">Jika file terlalu besar, gunakan kolom Link Dokumen di sebelah.</small>
+                            </div>
+                        </div>
+                        <div class="btn-container">
+                            <button type="submit" id="btnSimpanSPO" class="btn-submit">Simpan SPO</button>
+                            <button type="button" id="btnBatalSPO" class="btn-cancel" onclick="batalEditSPO()">Batal Edit</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>📚 Daftar Dokumen SPO (<span id="jumlahDataSPO">0</span>)</h3>
+                        <div class="header-actions">
+                            <select id="filterUnitSPO" class="quick-filter-select" onchange="renderTabelSPO()">
+                                <option value="ALL">Unit: Semua</option>
+                                <option value="Semua Unit">Semua Unit</option>
+                                <option value="Ruang Edelweis">Ruang Edelweis</option>
+                                <option value="Ruang Anggrek">Ruang Anggrek</option>
+                                <option value="Ruang Bougenville">Ruang Bougenville</option>
+                                <option value="Ruang Cempaka">Ruang Cempaka</option>
+                                <option value="Ruang Dahlia">Ruang Dahlia</option>
+                                <option value="Ruang ICU">Ruang ICU</option>
+                                <option value="Ruang Perina">Ruang Perina</option>
+                                <option value="Ruang Kebidanan">Ruang Kebidanan</option>
+                            </select>
+                            <select id="filterKategoriSPO" class="quick-filter-select" onchange="renderTabelSPO()">
+                                <option value="ALL">Kategori: Semua</option>
+                                <option value="Pelayanan Medis">Pelayanan Medis</option>
+                                <option value="Keperawatan">Keperawatan</option>
+                                <option value="Mutu & Keselamatan Pasien">Mutu &amp; Keselamatan Pasien</option>
+                                <option value="Administrasi">Administrasi</option>
+                                <option value="Lainnya">Lainnya</option>
+                            </select>
+                            <div class="search-box">
+                                <span class="search-icon">🔍</span>
+                                <input type="text" id="inputCariSPO" placeholder="Cari nomor, judul SPO..." onkeyup="renderTabelSPO()">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table id="tabelSPO">
+                            <thead>
+                                <tr>
+                                    <th width="36">No</th>
+                                    <th>Nomor SPO</th>
+                                    <th style="text-align:left; min-width:200px;">Judul SPO</th>
+                                    <th>Unit / Ruang</th>
+                                    <th>Kategori</th>
+                                    <th>Revisi</th>
+                                    <th>Tgl Berlaku</th>
+                                    <th>Lampiran</th>
+                                    <th style="min-width:220px;">Aksi (Download / Share / Edit)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodySPO">
+                                <tr><td colspan="9">Memuat data SPO...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
 
@@ -3563,6 +3751,7 @@
             inisialisasiKontrolMutuAkhir();
             inisialisasiTabelMutuHarian();
             muatDataPasienDariFirebase();
+            muatDataSPODariFirebase();
         };
 
         /* --- NAVIGASI MODUL UTAMA & SUB-TAB RUANG EDELWEIS --- */
@@ -3583,6 +3772,244 @@
             }
         });
 
+
+        /* ================= MODUL SPO (INPUT, DOWNLOAD, SHARE) ================= */
+        let daftarSPO = [];
+        let spoSedangDieditId = null;
+
+        function muatDataSPODariFirebase() {
+            database.ref('spoSidawangi').on('value', (snap) => {
+                const raw = snap.val();
+                if (!raw) {
+                    daftarSPO = [];
+                } else {
+                    daftarSPO = Object.entries(raw).map(([key, val]) => ({ id: key, ...val }));
+                    daftarSPO.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+                }
+                renderTabelSPO();
+            });
+        }
+
+        function renderTabelSPO() {
+            const tbody = document.getElementById('tbodySPO');
+            const lblJml = document.getElementById('jumlahDataSPO');
+            if (!tbody) return;
+
+            const q = (document.getElementById('inputCariSPO')?.value || '').toLowerCase().trim();
+            const fUnit = document.getElementById('filterUnitSPO')?.value || 'ALL';
+            const fKat = document.getElementById('filterKategoriSPO')?.value || 'ALL';
+
+            const filtered = daftarSPO.filter(item => {
+                const lolosUnit = fUnit === 'ALL' || item.unit === fUnit;
+                const lolosKat = fKat === 'ALL' || item.kategori === fKat;
+                const teks = `${item.nomor || ''} ${item.judul || ''} ${item.unit || ''} ${item.kategori || ''} ${item.ringkasan || ''}`.toLowerCase();
+                return lolosUnit && lolosKat && (q === '' || teks.includes(q));
+            });
+
+            if (lblJml) lblJml.textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" style="padding:16px; color:#64748b;">Belum ada data SPO yang sesuai filter.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((item, idx) => {
+                const hasFile = Boolean(item.fileDataUrl);
+                const hasLink = Boolean(item.linkUrl);
+                const lampiranText = hasFile
+                    ? `📎 ${escapeHTML(item.fileName || 'File')}`
+                    : (hasLink ? '🔗 Link Dokumen' : '📝 Teks');
+                return `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td class="nowrap"><strong>${escapeHTML(item.nomor || '-')}</strong></td>
+                        <td style="text-align:left;"><strong>${escapeHTML(item.judul || '-')}</strong>${item.ringkasan ? `<div style="font-size:10.5px; color:#64748b; margin-top:2px;">${escapeHTML(item.ringkasan.slice(0, 90))}${item.ringkasan.length > 90 ? '...' : ''}</div>` : ''}</td>
+                        <td>${escapeHTML(item.unit || '-')}</td>
+                        <td><span class="badge badge-info">${escapeHTML(item.kategori || '-')}</span></td>
+                        <td>${escapeHTML(item.revisi || '00')}</td>
+                        <td class="nowrap">${escapeHTML(item.tglBerlaku ? formatTanggalIndo(item.tglBerlaku) : '-')}</td>
+                        <td class="nowrap">${lampiranText}</td>
+                        <td>
+                            <div class="spo-actions-wrap">
+                                <button type="button" class="btn-download-spo" onclick="downloadSPO('${escapeHTML(item.id)}')">⬇️ Download</button>
+                                <button type="button" class="btn-share-spo" onclick="shareSPO('${escapeHTML(item.id)}')">📤 Share</button>
+                                <button type="button" class="btn-edit-spo" onclick="editSPO('${escapeHTML(item.id)}')">✏️</button>
+                                <button type="button" class="btn-hapus-spo" onclick="hapusSPO('${escapeHTML(item.id)}')">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function simpanSPO(event) {
+            event.preventDefault();
+            const nomor = document.getElementById('spoNomor').value.trim();
+            const judul = document.getElementById('spoJudul').value.trim();
+            const unit = document.getElementById('spoUnit').value;
+            const kategori = document.getElementById('spoKategori').value;
+            const revisi = document.getElementById('spoRevisi').value.trim() || '00';
+            const tglBerlaku = document.getElementById('spoTglBerlaku').value;
+            const ringkasan = document.getElementById('spoRingkasan').value.trim();
+            const linkUrl = document.getElementById('spoLinkUrl').value.trim();
+            const fileInput = document.getElementById('spoFileInput');
+            const file = fileInput.files && fileInput.files[0];
+
+            const lanjutSimpan = (fileMeta) => {
+                const targetId = spoSedangDieditId || ('spo_' + Date.now());
+                const existing = daftarSPO.find(x => x.id === targetId) || {};
+                const payload = {
+                    nomor,
+                    judul,
+                    unit,
+                    kategori,
+                    revisi,
+                    tglBerlaku,
+                    ringkasan,
+                    linkUrl,
+                    fileName: fileMeta ? fileMeta.name : (existing.fileName || ''),
+                    fileType: fileMeta ? fileMeta.type : (existing.fileType || ''),
+                    fileDataUrl: fileMeta ? fileMeta.dataUrl : (existing.fileDataUrl || ''),
+                    updatedAt: new Date().toISOString(),
+                    createdBy: sessionStorage.getItem('loggedInUser') || 'Petugas'
+                };
+                database.ref('spoSidawangi/' + targetId).set(payload).then(() => {
+                    alert(spoSedangDieditId ? 'SPO berhasil diperbarui!' : 'SPO baru berhasil disimpan!');
+                    batalEditSPO();
+                }).catch(() => {
+                    alert('Gagal menyimpan SPO ke Firebase.');
+                });
+            };
+
+            if (file) {
+                if (file.size > 2 * 1024 * 1024) {
+                    alert('Ukuran file maksimal 2 MB. Untuk file lebih besar, silakan unggah ke Google Drive lalu tempel linknya pada kolom Link Dokumen.');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = (e) => lanjutSimpan({ name: file.name, type: file.type, dataUrl: e.target.result });
+                reader.readAsDataURL(file);
+            } else {
+                lanjutSimpan(null);
+            }
+        }
+
+        function editSPO(id) {
+            const item = daftarSPO.find(x => x.id === id);
+            if (!item) return;
+            spoSedangDieditId = id;
+            document.getElementById('spoNomor').value = item.nomor || '';
+            document.getElementById('spoJudul').value = item.judul || '';
+            document.getElementById('spoUnit').value = item.unit || 'Ruang Edelweis';
+            document.getElementById('spoKategori').value = item.kategori || 'Keperawatan';
+            document.getElementById('spoRevisi').value = item.revisi || '00';
+            document.getElementById('spoTglBerlaku').value = item.tglBerlaku || '';
+            document.getElementById('spoRingkasan').value = item.ringkasan || '';
+            document.getElementById('spoLinkUrl').value = item.linkUrl || '';
+            document.getElementById('spoFileInput').value = '';
+            document.getElementById('spoFormTitle').textContent = '✏️ Edit SPO: ' + (item.nomor || '');
+            document.getElementById('btnSimpanSPO').textContent = 'Perbarui SPO';
+            document.getElementById('btnBatalSPO').style.display = 'inline-block';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function batalEditSPO() {
+            spoSedangDieditId = null;
+            const form = document.getElementById('formSPO');
+            if (form) form.reset();
+            const rev = document.getElementById('spoRevisi');
+            if (rev) rev.value = '00';
+            document.getElementById('spoFormTitle').textContent = '📄 + Input Dokumen SPO Baru';
+            document.getElementById('btnSimpanSPO').textContent = 'Simpan SPO';
+            document.getElementById('btnBatalSPO').style.display = 'none';
+        }
+
+        function hapusSPO(id) {
+            const item = daftarSPO.find(x => x.id === id);
+            if (!item) return;
+            if (!confirm(`Hapus SPO "${item.nomor} - ${item.judul}"?`)) return;
+            database.ref('spoSidawangi/' + id).remove().then(() => {
+                if (spoSedangDieditId === id) batalEditSPO();
+            });
+        }
+
+        function downloadSPO(id) {
+            const item = daftarSPO.find(x => x.id === id);
+            if (!item) return;
+            if (item.fileDataUrl) {
+                const a = document.createElement('a');
+                a.href = item.fileDataUrl;
+                a.download = item.fileName || `${(item.nomor || 'SPO').replace(/[\\/:*?"<>|]/g, '_')}`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                return;
+            }
+            if (item.linkUrl) {
+                window.open(item.linkUrl, '_blank', 'noopener,noreferrer');
+                return;
+            }
+            const isiDok = [
+                'RUMAH SAKIT DAERAH SIDAWANGI',
+                'STANDAR PROSEDUR OPERASIONAL (SPO)',
+                '====================================',
+                `Nomor SPO      : ${item.nomor || '-'}`,
+                `Judul SPO      : ${item.judul || '-'}`,
+                `Unit / Ruang   : ${item.unit || '-'}`,
+                `Kategori       : ${item.kategori || '-'}`,
+                `Revisi         : ${item.revisi || '00'}`,
+                `Tgl Berlaku    : ${item.tglBerlaku ? formatTanggalIndo(item.tglBerlaku) : '-'}`,
+                `Diinput oleh   : ${item.createdBy || '-'}`,
+                '',
+                'RINGKASAN / PROSEDUR:',
+                item.ringkasan || '-',
+                ''
+            ].join('\n');
+            const blob = new Blob([isiDok], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${(item.nomor || 'SPO').replace(/[\\/:*?"<>|]/g, '_')}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function shareSPO(id) {
+            const item = daftarSPO.find(x => x.id === id);
+            if (!item) return;
+            const teksShare = [
+                `*SPO - RSD Sidawangi*`,
+                `Nomor: ${item.nomor || '-'}`,
+                `Judul: ${item.judul || '-'}`,
+                `Unit: ${item.unit || '-'} | Kategori: ${item.kategori || '-'}`,
+                `Revisi: ${item.revisi || '00'} | Berlaku: ${item.tglBerlaku ? formatTanggalIndo(item.tglBerlaku) : '-'}`,
+                item.ringkasan ? `\nRingkasan: ${item.ringkasan}` : '',
+                item.linkUrl ? `\nLink Dokumen: ${item.linkUrl}` : ''
+            ].filter(Boolean).join('\n');
+
+            if (navigator.share) {
+                navigator.share({
+                    title: `SPO ${item.nomor || ''} - ${item.judul || ''}`,
+                    text: teksShare,
+                    url: item.linkUrl || window.location.href
+                }).catch(() => {});
+                return;
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(teksShare).then(() => {
+                    if (confirm('Detail SPO berhasil disalin ke clipboard!\n\nIngin langsung membukanya di WhatsApp untuk dibagikan?')) {
+                        window.open('https://wa.me/?text=' + encodeURIComponent(teksShare), '_blank', 'noopener,noreferrer');
+                    }
+                }).catch(() => {
+                    window.open('https://wa.me/?text=' + encodeURIComponent(teksShare), '_blank', 'noopener,noreferrer');
+                });
+            } else {
+                window.open('https://wa.me/?text=' + encodeURIComponent(teksShare), '_blank', 'noopener,noreferrer');
+            }
+        }
+
         function switchPage(pageId, btn) {
             document.querySelectorAll('.main-module-page').forEach(p => p.classList.remove('active'));
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -3591,7 +4018,9 @@
             if (target) target.classList.add('active');
             if (btn) btn.classList.add('active');
 
-            if (pageId === 'pageRuangEdelweis') {
+            if (pageId === 'pageSPO') {
+                renderTabelSPO();
+            } else if (pageId === 'pageRuangEdelweis') {
                 setTimeout(() => {
                     const activeSub = document.querySelector('#pageRuangEdelweis .app-page.active');
                     if (activeSub && activeSub.id === 'pageMutu') {
