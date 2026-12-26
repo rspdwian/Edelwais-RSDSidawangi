@@ -2245,6 +2245,230 @@
             padding: 2px 8px;
             border-radius: 999px;
         }
+
+        /* --- FOLD-OUT NURSE PASSPORT AUTH UI (UI-ONLY, NO DATA/LOGIC CHANGE) --- */
+        html.auth-night {
+            --fo-bg: #050b14;
+            --fo-surface: #0b1322;
+            --fo-surface-2: #111d33;
+            --fo-text: #f1f5f9;
+            --fo-muted: #94a3b8;
+            --fo-border: #1e293b;
+            --fo-accent: #14b8a6;
+            --fo-accent-2: #38bdf8;
+        }
+        .auth-wrapper.foldout-mode {
+            --fo-bg: #eef4f7;
+            --fo-surface: #ffffff;
+            --fo-surface-2: #f8fafc;
+            --fo-text: #0f172a;
+            --fo-muted: #475569;
+            --fo-border: #cbd5e1;
+            --fo-accent: #0d9488;
+            --fo-accent-2: #0284c7;
+            background-color: var(--fo-bg);
+            background-image:
+                linear-gradient(to right, rgba(13, 148, 136, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(13, 148, 136, 0.08) 1px, transparent 1px);
+            background-size: 28px 28px;
+            color: var(--fo-text);
+            flex-direction: column;
+            gap: 14px;
+            padding: 20px;
+        }
+        .fo-topbar {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 12px 18px;
+            border-radius: 18px;
+            background: var(--fo-surface);
+            border: 1px solid var(--fo-border);
+            box-shadow: 0 18px 40px -22px rgba(15, 23, 42, 0.35);
+        }
+        .fo-topbar-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--fo-text);
+        }
+        .fo-topbar-sub {
+            font-size: 12px;
+            color: var(--fo-muted);
+        }
+        .fo-topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .fo-clock-pill {
+            padding: 6px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--fo-border);
+            background: var(--fo-surface-2);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--fo-text);
+        }
+        .fo-btn {
+            padding: 8px 13px;
+            border-radius: 11px;
+            border: 1px solid var(--fo-border);
+            background: var(--fo-surface-2);
+            color: var(--fo-text);
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
+        }
+        .fo-btn:hover {
+            border-color: var(--fo-accent);
+        }
+        .fo-btn-primary {
+            background: linear-gradient(135deg, var(--fo-accent), var(--fo-accent-2));
+            color: #ffffff;
+            border-color: transparent;
+        }
+        .fo-stage {
+            width: 100%;
+            max-width: 1200px;
+            perspective: 1700px;
+        }
+        .fo-rig {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            transform-style: preserve-3d;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .fo-leaf {
+            min-height: 520px;
+            border-radius: 22px;
+            border: 1px solid var(--fo-border);
+            background: var(--fo-surface);
+            color: var(--fo-text);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 24px 55px -24px rgba(15, 23, 42, 0.35);
+            transition: transform 0.72s cubic-bezier(0.22, 1.18, 0.36, 1), opacity 0.4s ease;
+        }
+        .fo-cover {
+            background:
+                radial-gradient(circle at 18% 15%, rgba(45, 212, 191, 0.28), transparent 50%),
+                radial-gradient(circle at 88% 85%, rgba(2, 132, 199, 0.32), transparent 52%),
+                linear-gradient(155deg, #071929 0%, #0b2a3c 56%, #061221 100%);
+            color: #f8fafc;
+            border-color: rgba(45, 212, 191, 0.42);
+        }
+        .fo-ecg {
+            stroke-dasharray: 420;
+            stroke-dashoffset: 420;
+            animation: foEcgDraw 2.6s linear infinite;
+        }
+        @keyframes foEcgDraw {
+            0% { stroke-dashoffset: 420; }
+            100% { stroke-dashoffset: 0; }
+        }
+        .fo-info-card {
+            border-radius: 14px;
+            border: 1px solid var(--fo-border);
+            background: var(--fo-surface-2);
+            padding: 12px 14px;
+            margin-bottom: 10px;
+        }
+        .fo-info-card small {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--fo-muted);
+        }
+        .fo-info-card strong {
+            display: block;
+            margin-top: 3px;
+            font-size: 13.5px;
+            color: var(--fo-text);
+        }
+        .auth-wrapper.foldout-mode .auth-container {
+            max-width: none;
+            width: 100%;
+            border-radius: 14px;
+            box-shadow: none;
+            background: transparent;
+            animation: none;
+        }
+        .auth-wrapper.foldout-mode .auth-header {
+            display: none;
+        }
+        .auth-wrapper.foldout-mode .tabs {
+            border-bottom: 1px solid var(--fo-border);
+            border-radius: 12px 12px 0 0;
+            overflow: hidden;
+            background: var(--fo-surface-2);
+        }
+        .auth-wrapper.foldout-mode .tab-btn {
+            color: var(--fo-muted);
+        }
+        .auth-wrapper.foldout-mode .tab-btn.active {
+            color: var(--fo-accent);
+            border-bottom-color: var(--fo-accent);
+            background: var(--fo-surface);
+        }
+        .auth-wrapper.foldout-mode .form-section {
+            padding: 18px 8px 6px;
+            background: transparent;
+        }
+        .auth-wrapper.foldout-mode .form-group label {
+            color: var(--fo-text);
+        }
+        .auth-wrapper.foldout-mode .form-group input,
+        .auth-wrapper.foldout-mode .form-group select,
+        .auth-wrapper.foldout-mode .form-group textarea {
+            background: var(--fo-surface-2);
+            color: var(--fo-text);
+            border-color: var(--fo-border);
+        }
+        @media (min-width: 981px) {
+            .fo-rig:not(.is-folded) .fo-cover {
+                border-top-right-radius: 8px;
+                border-bottom-right-radius: 8px;
+            }
+            .fo-rig:not(.is-folded) .fo-mid {
+                border-radius: 8px;
+                border-left-style: dashed;
+                border-right-style: dashed;
+            }
+            .fo-rig:not(.is-folded) .fo-auth {
+                border-top-left-radius: 8px;
+                border-bottom-left-radius: 8px;
+            }
+            .fo-rig.is-folded {
+                grid-template-columns: 1fr;
+                max-width: 460px;
+                margin: 0 auto;
+            }
+            .fo-rig.is-folded .fo-mid,
+            .fo-rig.is-folded .fo-auth {
+                display: none;
+            }
+        }
+        @media (max-width: 980px) {
+            .fo-rig {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            .fo-rig.is-folded .fo-mid,
+            .fo-rig.is-folded .fo-auth {
+                display: none;
+            }
+        }
+
     </style>
 
     <!-- Firebase App (Core SDK) & Realtime Database SDK -->
@@ -2253,8 +2477,85 @@
 </head>
 <body>
 
-    <!-- ================= HALAMAN LOGIN & REGISTER ================= -->
-    <div id="authApp" class="auth-wrapper">
+    <!-- ================= HALAMAN LOGIN & REGISTER (FOLD-OUT) ================= -->
+    <div id="authApp" class="auth-wrapper foldout-mode">
+        <div class="fo-topbar">
+            <div>
+                <div class="fo-topbar-title">SIMRS Fold-Out Nurse Passport • RSD Sidawangi</div>
+                <div class="fo-topbar-sub">Tri-Fold Clinical Card &amp; Autentikasi Shift</div>
+            </div>
+            <div class="fo-topbar-actions">
+                <div id="foClockWib" class="fo-clock-pill">--:--:-- WIB</div>
+                <button type="button" id="foToggleFoldBtn" class="fo-btn fo-btn-primary" onclick="toggleFoldOutAuth()">Tutup Lipatan</button>
+                <button type="button" id="foNightBtn" class="fo-btn" onclick="toggleAuthNightMode()">🌙 Night-Ward</button>
+            </div>
+        </div>
+
+        <div class="fo-stage">
+            <div id="foRig" class="fo-rig">
+                <article class="fo-leaf fo-cover">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                        <span style="padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(45,212,191,0.2);border:1px solid rgba(94,234,212,0.5);color:#ccfbf1;">✦ HOLO-PASSPORT</span>
+                        <span style="font-family:monospace;font-size:12px;color:#99f6e4;">RSUD • 2026</span>
+                    </div>
+                    <div style="margin:14px 0;">
+                        <div class="auth-logo-wrap" title="Lambang Rumah Sakit Daerah Sidawangi" style="margin:0 0 12px;">
+                            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo RSD Sidawangi">
+                                <defs>
+                                    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#0f766e"/>
+                                        <stop offset="100%" stop-color="#0d9488"/>
+                                    </linearGradient>
+                                </defs>
+                                <path d="M50 6 L86 20 V48 C86 70 70 86 50 94 C30 86 14 70 14 48 V20 Z" fill="url(#shieldGrad)" stroke="#0f766e" stroke-width="2"/>
+                                <circle cx="50" cy="48" r="24" fill="#ffffff" stroke="#99f6e4" stroke-width="2.5"/>
+                                <path d="M44 33 H56 V42 H65 V54 H56 V63 H44 V54 H35 V42 H44 Z" fill="#16a34a"/>
+                                <path d="M47.5 39 H52.5 V45.5 H59 V50.5 H52.5 V57 H47.5 V50.5 H41 V45.5 H47.5 Z" fill="#dc2626"/>
+                                <path d="M26 74 Q50 84 74 74" fill="none" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+                                <circle cx="50" cy="17" r="3" fill="#fde047"/>
+                            </svg>
+                        </div>
+                        <h2 style="font-size:21px;font-weight:800;line-height:1.25;margin-bottom:6px;">Rumah Sakit Daerah Sidawangi</h2>
+                        <p style="font-size:13px;color:#bae6fd;">Sistem Informasi Pelayanan &amp; Mutu • Provinsi Jawa Barat</p>
+                        <div style="margin-top:16px;padding:10px 12px;border-radius:14px;border:1px solid rgba(45,212,191,0.32);background:rgba(2,6,23,0.45);">
+                            <div style="display:flex;justify-content:space-between;font-family:monospace;font-size:11px;color:#99f6e4;margin-bottom:4px;">
+                                <span>TELEMETRY BADGE PULSE</span>
+                                <span style="color:#34d399;">● READY</span>
+                            </div>
+                            <svg viewBox="0 0 320 56" width="100%" height="42" aria-hidden="true">
+                                <path class="fo-ecg" fill="none" stroke="#2dd4bf" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M0 32 L58 32 L72 32 L82 10 L96 50 L110 20 L122 32 L192 32 L204 32 L214 12 L228 48 L242 22 L254 32 L320 32"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                        <span style="font-family:monospace;font-size:11.5px;color:#cbd5e1;">TRI-FOLD CLINICAL ID</span>
+                        <button type="button" class="fo-btn fo-btn-primary" onclick="setFoldOutAuth(false)">Buka Paspor →</button>
+                    </div>
+                </article>
+
+                <article class="fo-leaf fo-mid">
+                    <div>
+                        <small style="font-family:monospace;font-size:11.5px;font-weight:700;color:var(--fo-accent);">PANEL 2 • KONTEKS SHIFT</small>
+                        <h3 style="margin:6px 0 14px;font-size:17px;font-weight:800;">Status Penempatan &amp; Terminal</h3>
+                        <div class="fo-info-card">
+                            <small>Ruangan Terpilih</small>
+                            <strong id="foSelectedRoom">Admin / Dashboard</strong>
+                        </div>
+                        <div class="fo-info-card">
+                            <small>Shift Aktif (WIB)</small>
+                            <strong id="foShiftLabel">-</strong>
+                        </div>
+                        <div class="fo-info-card">
+                            <small>Mode Autentikasi</small>
+                            <strong>Firebase Realtime Database</strong>
+                        </div>
+                    </div>
+                    <div style="font-size:12px;color:var(--fo-muted);border-top:1px dashed var(--fo-border);padding-top:10px;">
+                        Pilihan ruangan dan tab Masuk/Daftar tersinkron otomatis dengan form di panel kanan.
+                    </div>
+                </article>
+
+                <article class="fo-leaf fo-auth">
         <div class="auth-container">
             <div class="auth-header">
                 <div class="auth-logo-wrap" title="Lambang Rumah Sakit Daerah Sidawangi">
@@ -2352,8 +2653,10 @@
                 <button type="submit" id="btnRegSubmit" class="btn-submit">Daftar Sekarang</button>
             </form>
         </div>
+                </article>
+            </div>
+        </div>
     </div>
-
 
     <!-- ================= APLIKASI UTAMA ================= -->
     <div id="mainApp">
@@ -6678,6 +6981,49 @@
             XLSX.utils.book_append_sheet(wb, ws, 'Pendaftar');
             XLSX.writeFile(wb, `Daftar_Pendaftar_RSD_Sidawangi_${new Date().toISOString().split('T')[0]}.xlsx`);
         }
+
+        // FOUT_AUTH_UI_HELPERS
+
+        // --- FOLD-OUT AUTH UI HELPERS (UI-ONLY) ---
+        let foAuthFolded = false;
+        function setFoldOutAuth(folded) {
+            foAuthFolded = Boolean(folded);
+            const rig = document.getElementById('foRig');
+            const btn = document.getElementById('foToggleFoldBtn');
+            if (rig) rig.classList.toggle('is-folded', foAuthFolded);
+            if (btn) btn.textContent = foAuthFolded ? 'Buka Lipatan' : 'Tutup Lipatan';
+        }
+        function toggleFoldOutAuth() {
+            setFoldOutAuth(!foAuthFolded);
+        }
+        function toggleAuthNightMode() {
+            document.documentElement.classList.toggle('auth-night');
+            const btn = document.getElementById('foNightBtn');
+            const isNight = document.documentElement.classList.contains('auth-night');
+            if (btn) btn.textContent = isNight ? '☀️ Siang' : '🌙 Night-Ward';
+        }
+        function syncFoldOutAuthMeta() {
+            const sel = document.getElementById('loginRuangan');
+            const lbl = document.getElementById('foSelectedRoom');
+            if (sel && lbl) {
+                lbl.textContent = sel.options[sel.selectedIndex]?.text || 'Admin / Dashboard';
+            }
+            const now = new Date();
+            const wib = new Intl.DateTimeFormat('id-ID', {
+                timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+            }).format(now).replace(/\./g, ':');
+            const hr = Number(new Intl.DateTimeFormat('en-US', {
+                timeZone: 'Asia/Jakarta', hour: 'numeric', hour12: false
+            }).format(now));
+            const shift = hr >= 7 && hr < 14 ? 'Shift Pagi' : hr >= 14 && hr < 21 ? 'Shift Sore' : 'Shift Malam';
+            const clk = document.getElementById('foClockWib');
+            const shf = document.getElementById('foShiftLabel');
+            if (clk) clk.textContent = `${wib} WIB`;
+            if (shf) shf.textContent = shift;
+        }
+        setInterval(syncFoldOutAuthMeta, 1000);
+        document.getElementById('loginRuangan')?.addEventListener('change', syncFoldOutAuthMeta);
+        syncFoldOutAuthMeta();
 
     </script>
 </body>
