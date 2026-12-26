@@ -2844,6 +2844,9 @@
                                 <button type="button" class="btn-excel" onclick="exportKeExcel()">
                                     📊 Export Excel Pasien
                                 </button>
+                                <button type="button" id="btnSortTglMasuk" class="quick-filter-select" onclick="toggleUrutanTglMasuk()" title="Urutkan berdasarkan Tanggal Masuk">
+                                    📅 Tgl Masuk: Terlama ↑
+                                </button>
                                 <div class="search-box">
                                     <span class="search-icon">🔍</span>
                                     <input type="text" id="inputCariPasien" placeholder="Cari nama, RM..." onkeyup="terapkanFilterCepatTabel()">
@@ -5471,6 +5474,66 @@
 
         let sedangMenyimpanPasien = false;
 
+        let arahUrutanTglMasuk = 'asc'; // 'asc' = terlama di atas, 'desc' = terbaru di atas
+
+        function urutkanPasienByTglMasuk(listPasien, arah = arahUrutanTglMasuk) {
+            return (Array.isArray(listPasien) ? listPasien : [])
+                .filter(p => p && typeof p === 'object')
+                .slice()
+                .sort((a, b) => {
+                    const tA = parseTanggalDMYAman(a.tglMasuk);
+                    const tB = parseTanggalDMYAman(b.tglMasuk);
+                    if (!tA && !tB) return 0;
+                    if (!tA) return 1;
+                    if (!tB) return -1;
+                    const diff = arah === 'desc'
+                        ? (tB.getTime() - tA.getTime())
+                        : (tA.getTime() - tB.getTime());
+                    if (diff !== 0) return diff;
+                    return String(a.rm || '').localeCompare(String(b.rm || ''), 'id', { numeric: true });
+                });
+        }
+
+        function perbaruiLabelTombolSortTglMasuk() {
+            const btn = document.getElementById('btnSortTglMasuk');
+            if (!btn) return;
+            btn.textContent = arahUrutanTglMasuk === 'asc'
+                ? '📅 Tgl Masuk: Terlama ↑'
+                : '📅 Tgl Masuk: Terbaru ↓';
+        }
+
+        function urutkanUlangTabelPasienDOM() {
+            const tbody = document.getElementById('tabelPasienBody');
+            if (!tbody) return;
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            if (rows.length <= 1) {
+                perbaruiLabelTombolSortTglMasuk();
+                return;
+            }
+            rows.sort((rowA, rowB) => {
+                const tA = parseTanggalDMYAman(rowA.cells[5]?.textContent.trim());
+                const tB = parseTanggalDMYAman(rowB.cells[5]?.textContent.trim());
+                if (!tA && !tB) return 0;
+                if (!tA) return 1;
+                if (!tB) return -1;
+                const diff = arahUrutanTglMasuk === 'desc'
+                    ? (tB.getTime() - tA.getTime())
+                    : (tA.getTime() - tB.getTime());
+                if (diff !== 0) return diff;
+                const rmA = rowA.cells[2]?.textContent.trim() || '';
+                const rmB = rowB.cells[2]?.textContent.trim() || '';
+                return rmA.localeCompare(rmB, 'id', { numeric: true });
+            });
+            rows.forEach(r => tbody.appendChild(r));
+            perbaruiLabelTombolSortTglMasuk();
+        }
+
+        function toggleUrutanTglMasuk() {
+            arahUrutanTglMasuk = arahUrutanTglMasuk === 'asc' ? 'desc' : 'asc';
+            urutkanUlangTabelPasienDOM();
+            terapkanFilterCepatTabel();
+        }
+
         function muatDataPasienDariFirebase() {
             database.ref(getRoomPath('pasienEdelweis')).on('value', (snapshot) => {
                 if (sedangMenyimpanPasien) return;
@@ -5479,6 +5542,7 @@
                 const tbody = document.getElementById('tabelPasienBody');
                 tbody.innerHTML = '';
                 let listPasien = dataStored ? (Array.isArray(dataStored) ? dataStored : Object.values(dataStored)) : [];
+                listPasien = urutkanPasienByTglMasuk(listPasien);
                 const sekarang = new Date();
                 const hariIniLokal = new Date(sekarang.getFullYear(), sekarang.getMonth(), sekarang.getDate(), 0, 0, 0, 0);
 
@@ -6157,6 +6221,7 @@
                 barisSedangDiedit.setAttribute('data-dokter', dokter);
                 barisSedangDiedit.setAttribute('data-statuspasien', statusPasien);
                 barisSedangDiedit.innerHTML = rowHTML;
+                urutkanUlangTabelPasienDOM();
                 batalEdit();
             } else {
                 const newRow = document.createElement('tr');
@@ -6166,6 +6231,7 @@
                 newRow.setAttribute('data-statuspasien', statusPasien);
                 newRow.innerHTML = rowHTML;
                 tbody.insertBefore(newRow, tbody.firstChild);
+                urutkanUlangTabelPasienDOM();
                 document.getElementById('formPasien').reset();
                 validasiStatusKeluarRealtime();
             }
