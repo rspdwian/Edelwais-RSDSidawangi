@@ -2276,6 +2276,22 @@
             gap: 14px;
             padding: 20px;
         }
+        html.auth-night .auth-wrapper.foldout-mode {
+            --fo-bg: #050b14;
+            --fo-surface: #0b1322;
+            --fo-surface-2: #111d33;
+            --fo-text: #f1f5f9;
+            --fo-muted: #94a3b8;
+            --fo-border: #1e293b;
+            --fo-accent: #14b8a6;
+            --fo-accent-2: #38bdf8;
+            background-color: var(--fo-bg);
+            background-image:
+                linear-gradient(to right, rgba(20, 184, 166, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(20, 184, 166, 0.08) 1px, transparent 1px);
+            background-size: 28px 28px;
+            color: var(--fo-text);
+        }
         .fo-topbar {
             width: 100%;
             max-width: 1200px;
@@ -2480,10 +2496,7 @@
     <!-- ================= HALAMAN LOGIN & REGISTER (FOLD-OUT) ================= -->
     <div id="authApp" class="auth-wrapper foldout-mode">
         <div class="fo-topbar">
-            <div>
-                <div class="fo-topbar-title">SIMRS Fold-Out Nurse Passport • RSD Sidawangi</div>
-                <div class="fo-topbar-sub">Tri-Fold Clinical Card &amp; Autentikasi Shift</div>
-            </div>
+            <div></div>
             <div class="fo-topbar-actions">
                 <div id="foClockWib" class="fo-clock-pill">--:--:-- WIB</div>
                 <button type="button" id="foToggleFoldBtn" class="fo-btn fo-btn-primary" onclick="toggleFoldOutAuth()">Tutup Lipatan</button>
