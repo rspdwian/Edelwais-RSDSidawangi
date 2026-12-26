@@ -3851,15 +3851,26 @@
 
             const dashSelect = document.getElementById('dashKpiRuangSelect');
             if (dashSelect) {
-                Array.from(dashSelect.options).forEach(opt => {
-                    const bolehTampil = isAdmin || (slug && opt.value === slug);
-                    opt.hidden = !bolehTampil;
-                    opt.disabled = !bolehTampil;
-                });
-                if (!isAdmin && slug && ROOMS_CONFIG[slug]) {
-                    dashSelect.value = slug;
-                    dashKpiRoomSlug = slug;
+                if (!dashSelect.querySelector('option[value="all"]')) {
+                    const optAll = document.createElement('option');
+                    optAll.value = 'all';
+                    optAll.textContent = 'Semua Ruangan (RS)';
+                    dashSelect.prepend(optAll);
                 }
+
+                Array.from(dashSelect.options).forEach(opt => {
+                    if (opt.value === 'all') {
+                        opt.hidden = false;
+                        opt.disabled = false;
+                    } else {
+                        const bolehTampil = isAdmin || (slug && opt.value === slug);
+                        opt.hidden = !bolehTampil;
+                        opt.disabled = !bolehTampil;
+                    }
+                });
+
+                dashSelect.value = 'all';
+                dashKpiRoomSlug = 'all';
             }
         }
 
@@ -3875,10 +3886,10 @@
                 const ruanganAktif = sessionStorage.getItem('loggedInRuangan') || '';
                 sinkronkanMenuDenganRuanganDaftar(ruanganAktif);
                 if (ruanganAktif && ROOMS_CONFIG[ruanganAktif]) {
-                    bukaRuang(ruanganAktif);
-                } else {
-                    switchPage('pageHomeDashboard', document.getElementById('navBtnDashboard'));
+                    currentRoomSlug = ruanganAktif;
+                    terapkanIdentitasRuangan();
                 }
+                switchPage('pageHomeDashboard', document.getElementById('navBtnDashboard'));
             } else {
                 bersihkanSesiLogin();
                 document.getElementById('authApp').style.display = 'flex';
@@ -5665,10 +5676,10 @@
                     setTimeout(() => mainApp.classList.add('show'), 50);
                     sinkronkanMenuDenganRuanganDaftar(ruanganEfektif);
                     if (ruanganEfektif && ROOMS_CONFIG[ruanganEfektif]) {
-                        bukaRuang(ruanganEfektif);
-                    } else {
-                        switchPage('pageHomeDashboard', document.getElementById('navBtnDashboard'));
+                        currentRoomSlug = ruanganEfektif;
+                        terapkanIdentitasRuangan();
                     }
+                    switchPage('pageHomeDashboard', document.getElementById('navBtnDashboard'));
                 }, 400);
             } catch (err) {
                 errorBox.textContent = 'Gagal terhubung ke server Firebase. Periksa koneksi internet.';
@@ -6159,7 +6170,7 @@
             simpanDataPasienKeFirebase().then(() => { sedangMenyimpanPasien = false; updateDataBulan(); sinkronisasiMutuOtomatisDariPasien(true, false); }).catch(() => { sedangMenyimpanPasien = false; });
         }
 
-        let dashKpiRoomSlug = 'edelweis';
+        let dashKpiRoomSlug = 'all';
 
         function getRentangPeriodeAktif() {
             const mode = document.getElementById('filterMode')?.value || 'bulan';
@@ -6210,63 +6221,81 @@
 
         function gantiRuangDashboardKPI(slug) {
             const ruanganTerdaftar = (sessionStorage.getItem('loggedInRuangan') || '').toLowerCase();
-            if (!isAdminAccount() && ruanganTerdaftar && slug !== ruanganTerdaftar) {
-                dashKpiRoomSlug = ruanganTerdaftar;
-                const sel = document.getElementById('dashKpiRuangSelect');
-                if (sel) sel.value = ruanganTerdaftar;
+            if (slug === 'all') {
+                dashKpiRoomSlug = 'all';
                 muatDashboardBORALOSTOI();
                 return;
             }
-            dashKpiRoomSlug = ROOMS_CONFIG[slug] ? slug : 'edelweis';
+            if (!isAdminAccount() && ruanganTerdaftar && slug !== ruanganTerdaftar) {
+                dashKpiRoomSlug = 'all';
+                const sel = document.getElementById('dashKpiRuangSelect');
+                if (sel) sel.value = 'all';
+                muatDashboardBORALOSTOI();
+                return;
+            }
+            dashKpiRoomSlug = ROOMS_CONFIG[slug] ? slug : 'all';
             muatDashboardBORALOSTOI();
         }
 
         function muatDashboardBORALOSTOI() {
-            const cfg = ROOMS_CONFIG[dashKpiRoomSlug] || ROOMS_CONFIG.edelweis;
-            const dbPath = cfg.slug === 'edelweis' ? 'pasienEdelweis' : `pasien_${cfg.slug}`;
             const { label, awal, akhir } = getRentangPeriodeAktif();
+            const isAllRooms = dashKpiRoomSlug === 'all' || !ROOMS_CONFIG[dashKpiRoomSlug];
+            const roomsToLoad = isAllRooms
+                ? Object.values(ROOMS_CONFIG)
+                : [ROOMS_CONFIG[dashKpiRoomSlug]];
 
             const elRuang = document.getElementById('dashKpiRuang');
             const elPeriode = document.getElementById('dashKpiPeriode');
-            const elCap = document.getElementById('dashCapBOR');
-            if (elRuang) elRuang.textContent = cfg.name;
+            if (elRuang) elRuang.textContent = isAllRooms ? 'Semua Ruangan (RS)' : roomsToLoad[0].name;
             if (elPeriode) elPeriode.textContent = label;
-            if (elCap) elCap.textContent = `Kapasitas: ${cfg.kapasitasTT} TT • Ideal: 60-85%`;
 
-            database.ref(dbPath).once('value').then((snap) => {
-                const raw = snap.val();
-                const list = raw ? (Array.isArray(raw) ? raw : Object.values(raw)) : [];
-                const awalHari = new Date(awal.getFullYear(), awal.getMonth(), awal.getDate(), 0, 0, 0, 0);
-                const akhirHari = new Date(akhir.getFullYear(), akhir.getMonth(), akhir.getDate(), 0, 0, 0, 0);
-                const jmlHari = hitungHariRawatInklusif(awalHari, akhirHari);
-                const now = new Date();
-                const hariIni = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+            const awalHari = new Date(awal.getFullYear(), awal.getMonth(), awal.getDate(), 0, 0, 0, 0);
+            const akhirHari = new Date(akhir.getFullYear(), akhir.getMonth(), akhir.getDate(), 0, 0, 0, 0);
+            const jmlHari = hitungHariRawatInklusif(awalHari, akhirHari);
+            const now = new Date();
+            const hariIni = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
 
-                let hp = 0, keluar = 0, lamaKeluar = 0;
-                list.forEach((p) => {
-                    if (!p) return;
-                    const tM = parseTanggalDMYAman(p.tglMasuk);
-                    if (!tM) return;
-                    const tK = parseTanggalDMYAman(p.tglKeluar);
-                    const statusKeluar = String(p.statusKeluar || '-');
-                    const isDirawat = statusKeluar === 'Masih di rawat' || statusKeluar === '-';
+            Promise.all(roomsToLoad.map(cfg => {
+                const dbPath = cfg.slug === 'edelweis' ? 'pasienEdelweis' : `pasien_${cfg.slug}`;
+                return database.ref(dbPath).once('value').then(snap => ({ cfg, raw: snap.val() }));
+            })).then(results => {
+                let totalHP = 0;
+                let totalKeluar = 0;
+                let totalLamaKeluar = 0;
+                let totalKapasitasTT = 0;
 
-                    if (tM <= akhirHari && (tK === null || tK >= awalHari)) {
-                        const s = tM > awalHari ? tM : awalHari;
-                        const e = tK !== null ? (tK < akhirHari ? tK : akhirHari) : (isDirawat ? (hariIni < akhirHari ? hariIni : akhirHari) : akhirHari);
-                        if (e >= s) hp += hitungHariRawatInklusif(s, e);
-                    }
-                    if (tK !== null && tK >= awalHari && tK <= akhirHari && !isDirawat) {
-                        keluar++;
-                        const lamaInput = parseInt(p.lamaRawat, 10) || 0;
-                        lamaKeluar += Math.max(1, hitungHariRawatInklusif(tM, tK) || lamaInput);
-                    }
+                results.forEach(({ cfg, raw }) => {
+                    totalKapasitasTT += (cfg.kapasitasTT || 0);
+                    const list = raw ? (Array.isArray(raw) ? raw : Object.values(raw)) : [];
+
+                    list.forEach(p => {
+                        if (!p) return;
+                        const tM = parseTanggalDMYAman(p.tglMasuk);
+                        if (!tM) return;
+                        const tK = parseTanggalDMYAman(p.tglKeluar);
+                        const statusKeluar = String(p.statusKeluar || '-');
+                        const isDirawat = statusKeluar === 'Masih di rawat' || statusKeluar === '-';
+
+                        if (tM <= akhirHari && (tK === null || tK >= awalHari)) {
+                            const s = tM > awalHari ? tM : awalHari;
+                            const e = tK !== null ? (tK < akhirHari ? tK : akhirHari) : (isDirawat ? (hariIni < akhirHari ? hariIni : akhirHari) : akhirHari);
+                            if (e >= s) totalHP += hitungHariRawatInklusif(s, e);
+                        }
+                        if (tK !== null && tK >= awalHari && tK <= akhirHari && !isDirawat) {
+                            totalKeluar++;
+                            const lamaInput = parseInt(p.lamaRawat, 10) || 0;
+                            totalLamaKeluar += Math.max(1, hitungHariRawatInklusif(tM, tK) || lamaInput);
+                        }
+                    });
                 });
 
-                const ttHari = cfg.kapasitasTT * jmlHari;
-                const bor = ttHari > 0 ? (hp / ttHari) * 100 : 0;
-                const alos = keluar > 0 ? lamaKeluar / keluar : 0;
-                const toi = keluar > 0 ? (ttHari - hp) / keluar : 0;
+                const ttHari = totalKapasitasTT * jmlHari;
+                const bor = ttHari > 0 ? (totalHP / ttHari) * 100 : 0;
+                const alos = totalKeluar > 0 ? totalLamaKeluar / totalKeluar : 0;
+                const toi = totalKeluar > 0 ? (ttHari - totalHP) / totalKeluar : 0;
+
+                const elCap = document.getElementById('dashCapBOR');
+                if (elCap) elCap.textContent = `Kapasitas: ${totalKapasitasTT} TT • Ideal: 60-85%`;
 
                 const valBOR = document.getElementById('dashValBOR');
                 const valALOS = document.getElementById('dashValALOS');
