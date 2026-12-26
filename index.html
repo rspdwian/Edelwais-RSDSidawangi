@@ -2212,6 +2212,39 @@
         .analisa-textarea:focus {
             background-color: #f8fafc;
         }
+
+        /* --- STYLING DASHBOARD BOR, ALOS, TOI SEMUA RUANGAN --- */
+        .dash-room-section {
+            margin-bottom: 22px;
+            padding-bottom: 18px;
+            border-bottom: 1px dashed #cbd5e1;
+        }
+
+        .dash-room-section:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .dash-room-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: #0f766e;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dash-room-cap-badge {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #475569;
+            background-color: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
     </style>
 
     <!-- Firebase App (Core SDK) & Realtime Database SDK -->
@@ -2423,39 +2456,10 @@
 
                 <div class="card" id="dashboardKpiCard" style="margin-top: 24px;">
                     <div class="card-header">
-                        <h3>📊 Indikator Efisiensi Rawat Inap — <span id="dashKpiRuang">Ruang Edelweis</span> (<span id="dashKpiPeriode">-</span>)</h3>
-                        <div class="header-actions">
-                            <select id="dashKpiRuangSelect" class="quick-filter-select" onchange="gantiRuangDashboardKPI(this.value)">
-                                <option value="edelweis" selected>Ruang Edelweis</option>
-                                <option value="anggrek">Ruang Anggrek</option>
-                                <option value="bougenville">Ruang Bougenville</option>
-                                <option value="cempaka">Ruang Cempaka</option>
-                                <option value="dahlia">Ruang Dahlia</option>
-                                <option value="icu">Ruang ICU</option>
-                                <option value="kebidanan">Ruang Kebidanan</option>
-                                <option value="perina">Ruang Perina</option>
-                            </select>
-                        </div>
+                        <h3>📊 Indikator Efisiensi Rawat Inap — Semua Ruangan (<span id="dashKpiPeriode">-</span>)</h3>
                     </div>
-                    <div class="stats-grid-primary" style="margin-bottom: 0;">
-                        <div id="dashCardBOR" class="stat-card blue">
-                            <h4>BOR (Bed Occupancy Rate)</h4>
-                            <p id="dashValBOR">0 %</p>
-                            <span id="dashCapBOR">Kapasitas: 32 TT • Ideal: 60-85%</span>
-                            <span id="dashBadgeBOR" class="ambang-badge nonideal">Memuat...</span>
-                        </div>
-                        <div id="dashCardALOS" class="stat-card purple">
-                            <h4>ALOS (Avg Length of Stay)</h4>
-                            <p id="dashValALOS">0 Hari</p>
-                            <span>Standar Ideal: 6 - 9 Hari</span>
-                            <span id="dashBadgeALOS" class="ambang-badge nonideal">Memuat...</span>
-                        </div>
-                        <div id="dashCardTOI" class="stat-card amber">
-                            <h4>TOI (Turn Over Interval)</h4>
-                            <p id="dashValTOI">0 Hari</p>
-                            <span>Standar Ideal: 1 - 3 Hari</span>
-                            <span id="dashBadgeTOI" class="ambang-badge nonideal">Memuat...</span>
-                        </div>
+                    <div id="dashAllRoomsGrid">
+                        <p style="color:#64748b; font-size:13px;">Memuat data indikator semua ruangan...</p>
                     </div>
                 </div>
             </div>
@@ -6239,15 +6243,13 @@
 
         function muatDashboardBORALOSTOI() {
             const { label, awal, akhir } = getRentangPeriodeAktif();
-            const isAllRooms = dashKpiRoomSlug === 'all' || !ROOMS_CONFIG[dashKpiRoomSlug];
-            const roomsToLoad = isAllRooms
-                ? Object.values(ROOMS_CONFIG)
-                : [ROOMS_CONFIG[dashKpiRoomSlug]];
-
-            const elRuang = document.getElementById('dashKpiRuang');
             const elPeriode = document.getElementById('dashKpiPeriode');
-            if (elRuang) elRuang.textContent = isAllRooms ? 'Semua Ruangan (RS)' : roomsToLoad[0].name;
+            const container = document.getElementById('dashAllRoomsGrid');
             if (elPeriode) elPeriode.textContent = label;
+            if (!container) return;
+
+            const urutanRuang = ['anggrek', 'bougenville', 'cempaka', 'dahlia', 'edelweis', 'icu', 'kebidanan', 'perina'];
+            const roomsToLoad = urutanRuang.map(slug => ROOMS_CONFIG[slug]).filter(Boolean);
 
             const awalHari = new Date(awal.getFullYear(), awal.getMonth(), awal.getDate(), 0, 0, 0, 0);
             const akhirHari = new Date(akhir.getFullYear(), akhir.getMonth(), akhir.getDate(), 0, 0, 0, 0);
@@ -6259,14 +6261,13 @@
                 const dbPath = cfg.slug === 'edelweis' ? 'pasienEdelweis' : `pasien_${cfg.slug}`;
                 return database.ref(dbPath).once('value').then(snap => ({ cfg, raw: snap.val() }));
             })).then(results => {
-                let totalHP = 0;
-                let totalKeluar = 0;
-                let totalLamaKeluar = 0;
-                let totalKapasitasTT = 0;
+                let html = '';
 
                 results.forEach(({ cfg, raw }) => {
-                    totalKapasitasTT += (cfg.kapasitasTT || 0);
                     const list = raw ? (Array.isArray(raw) ? raw : Object.values(raw)) : [];
+                    let totalHP = 0;
+                    let totalKeluar = 0;
+                    let totalLamaKeluar = 0;
 
                     list.forEach(p => {
                         if (!p) return;
@@ -6287,26 +6288,51 @@
                             totalLamaKeluar += Math.max(1, hitungHariRawatInklusif(tM, tK) || lamaInput);
                         }
                     });
+
+                    const ttHari = (cfg.kapasitasTT || 0) * jmlHari;
+                    const bor = ttHari > 0 ? (totalHP / ttHari) * 100 : 0;
+                    const alos = totalKeluar > 0 ? totalLamaKeluar / totalKeluar : 0;
+                    const toi = totalKeluar > 0 ? (ttHari - totalHP) / totalKeluar : 0;
+
+                    const borIdeal = bor >= 60 && bor <= 85;
+                    const alosIdeal = alos >= 6 && alos <= 9;
+                    const toiIdeal = toi >= 1 && toi <= 3;
+
+                    const borBadge = borIdeal ? '✅ Ideal (60-85%)' : (bor < 60 ? '⚠️ Rendah (<60%)' : '⚠️ Tinggi (>85%)');
+                    const alosBadge = alosIdeal ? '✅ Ideal (6-9 Hari)' : (alos < 6 ? '⚠️ Di Bawah Ideal' : '⚠️ Di Atas Ideal');
+                    const toiBadge = toiIdeal ? '✅ Ideal (1-3 Hari)' : (toi < 1 ? '⚠️ Padat (<1 Hari)' : '⚠️ Di Atas Ideal');
+
+                    html += `
+                        <div class="dash-room-section">
+                            <div class="dash-room-title">
+                                <span>🛏️ ${escapeHTML(cfg.name.replace('Ruang ', ''))}</span>
+                                <span class="dash-room-cap-badge">${cfg.kapasitasTT} TT</span>
+                            </div>
+                            <div class="stats-grid-primary" style="margin-bottom: 0;">
+                                <div class="stat-card ${borIdeal ? 'status-ideal' : 'status-nonideal'}">
+                                    <h4>BOR (Bed Occupancy Rate)</h4>
+                                    <p>${bor.toFixed(2)} %</p>
+                                    <span>Kapasitas: ${cfg.kapasitasTT} TT • Ideal: 60-85%</span>
+                                    <span class="ambang-badge ${borIdeal ? 'ideal' : 'nonideal'}">${borBadge}</span>
+                                </div>
+                                <div class="stat-card ${alosIdeal ? 'status-ideal' : 'status-nonideal'}">
+                                    <h4>ALOS (Avg Length of Stay)</h4>
+                                    <p>${alos.toFixed(2)} Hari</p>
+                                    <span>Standar Ideal: 6 - 9 Hari</span>
+                                    <span class="ambang-badge ${alosIdeal ? 'ideal' : 'nonideal'}">${alosBadge}</span>
+                                </div>
+                                <div class="stat-card ${toiIdeal ? 'status-ideal' : 'status-nonideal'}">
+                                    <h4>TOI (Turn Over Interval)</h4>
+                                    <p>${toi.toFixed(2)} Hari</p>
+                                    <span>Standar Ideal: 1 - 3 Hari</span>
+                                    <span class="ambang-badge ${toiIdeal ? 'ideal' : 'nonideal'}">${toiBadge}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
                 });
 
-                const ttHari = totalKapasitasTT * jmlHari;
-                const bor = ttHari > 0 ? (totalHP / ttHari) * 100 : 0;
-                const alos = totalKeluar > 0 ? totalLamaKeluar / totalKeluar : 0;
-                const toi = totalKeluar > 0 ? (ttHari - totalHP) / totalKeluar : 0;
-
-                const elCap = document.getElementById('dashCapBOR');
-                if (elCap) elCap.textContent = `Kapasitas: ${totalKapasitasTT} TT • Ideal: 60-85%`;
-
-                const valBOR = document.getElementById('dashValBOR');
-                const valALOS = document.getElementById('dashValALOS');
-                const valTOI = document.getElementById('dashValTOI');
-                if (valBOR) valBOR.textContent = `${bor.toFixed(2)} %`;
-                if (valALOS) valALOS.textContent = `${alos.toFixed(2)} Hari`;
-                if (valTOI) valTOI.textContent = `${toi.toFixed(2)} Hari`;
-
-                setAmbangDashboard('dashCardBOR', 'dashBadgeBOR', bor >= 60 && bor <= 85, '✅ Ideal (60-85%)', bor < 60 ? '⚠️ Rendah (<60%)' : '⚠️ Tinggi (>85%)');
-                setAmbangDashboard('dashCardALOS', 'dashBadgeALOS', alos >= 6 && alos <= 9, '✅ Ideal (6-9 Hari)', alos < 6 ? '⚠️ Di Bawah Ideal' : '⚠️ Di Atas Ideal');
-                setAmbangDashboard('dashCardTOI', 'dashBadgeTOI', toi >= 1 && toi <= 3, '✅ Ideal (1-3 Hari)', toi < 1 ? '⚠️ Padat (<1 Hari)' : '⚠️ Di Atas Ideal');
+                container.innerHTML = html;
             });
         }
 
