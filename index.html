@@ -2388,6 +2388,7 @@
                     </div>
                 </div>
                 <button type="button" class="nav-btn" id="navBtnSPO" onclick="switchPage('pageSPO', this)">📄 Pedoman, Kebijakan dan SPO</button>
+                <button type="button" class="nav-btn" id="navBtnAdmin" style="display:none;" onclick="switchPage('pageAdmin', this)">🛡️ Admin</button>
             </div>
             <div class="user-info">
                 <span>Halo, <strong id="loggedInUser">Petugas</strong></span>
@@ -3432,6 +3433,52 @@
 
             </div>
 
+            <!-- ================= MODUL 4: ADMIN (DAFTAR PENGGUNA TERDAFTAR) ================= -->
+            <div id="pageAdmin" class="main-module-page">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>🛡️ Panel Admin — Daftar Orang yang Mendaftar (<span id="jumlahPendaftarAdmin">0</span>)</h3>
+                        <div class="header-actions">
+                            <select id="filterRuangAdmin" class="quick-filter-select" onchange="renderTabelAdminUsers()">
+                                <option value="ALL">Ruangan: Semua</option>
+                                <option value="anggrek">Ruang Anggrek</option>
+                                <option value="bougenville">Ruang Bougenville</option>
+                                <option value="cempaka">Ruang Cempaka</option>
+                                <option value="dahlia">Ruang Dahlia</option>
+                                <option value="edelweis">Ruang Edelweis</option>
+                                <option value="icu">Ruang ICU</option>
+                                <option value="kebidanan">Ruang Kebidanan</option>
+                                <option value="perina">Ruang Perina</option>
+                                <option value="admin">Admin / Tanpa Ruangan</option>
+                            </select>
+                            <button type="button" class="btn-excel" onclick="exportAdminUsersExcel()">📊 Export Excel Pendaftar</button>
+                            <div class="search-box">
+                                <span class="search-icon">🔍</span>
+                                <input type="text" id="inputCariAdminUser" placeholder="Cari nama, username..." onkeyup="renderTabelAdminUsers()">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table id="tabelAdminUsers">
+                            <thead>
+                                <tr>
+                                    <th width="45">No</th>
+                                    <th style="text-align:left;">Nama Lengkap</th>
+                                    <th>Username</th>
+                                    <th>Ruangan Terdaftar</th>
+                                    <th>Tgl Daftar</th>
+                                    <th>Login Terakhir</th>
+                                    <th style="min-width:210px;">Aksi Admin</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyAdminUsers">
+                                <tr><td colspan="7" style="padding:16px; color:#64748b;">Memuat daftar pengguna terdaftar...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
             <!-- ================= MODUL 3: PEDOMAN, KEBIJAKAN DAN SPO ================= -->
             <div id="pageSPO" class="main-module-page">
                 <div class="card">
@@ -3848,6 +3895,7 @@
             const slug = ROOMS_CONFIG[ruanganSlug] ? ruanganSlug : '';
             sessionStorage.setItem('loggedInRuangan', slug);
             const isAdmin = isAdminAccount();
+            perbaruiVisibilitasMenuAdmin(isAdmin);
 
             const menu = document.getElementById('menuRuangRawatInap');
             if (menu) {
@@ -4355,7 +4403,14 @@
             if (target) target.classList.add('active');
             if (btn) btn.classList.add('active');
 
-            if (pageId === 'pageHomeDashboard') {
+            if (pageId === 'pageAdmin') {
+                if (!isAdminAccount()) {
+                    alert('Akses ditolak: Menu Admin hanya untuk akun Admin.');
+                    switchPage('pageHomeDashboard', document.getElementById('navBtnDashboard'));
+                    return;
+                }
+                muatDataAdminUsersDariFirebase();
+            } else if (pageId === 'pageHomeDashboard') {
                 muatDashboardBORALOSTOI();
             } else if (pageId === 'pageSPO') {
                 renderTabelSPO();
@@ -6433,6 +6488,195 @@
 
                 container.innerHTML = html;
             });
+        }
+
+
+        /* ================= MODUL ADMIN (DAFTAR PENDAFTAR) ================= */
+        let daftarUsersAdmin = [];
+        let adminUsersListenerAttached = false;
+
+        function perbaruiVisibilitasMenuAdmin(isAdmin) {
+            const btnAdmin = document.getElementById('navBtnAdmin');
+            if (!btnAdmin) return;
+            btnAdmin.style.display = isAdmin ? '' : 'none';
+            if (!isAdmin) {
+                const pageAdmin = document.getElementById('pageAdmin');
+                if (pageAdmin && pageAdmin.classList.contains('active')) {
+                    switchPage('pageHomeDashboard', document.getElementById('navBtnDashboard'));
+                }
+            }
+        }
+
+        function muatDataAdminUsersDariFirebase() {
+            if (!isAdminAccount()) return;
+            const ref = database.ref('users');
+            if (adminUsersListenerAttached) {
+                renderTabelAdminUsers();
+                return;
+            }
+            adminUsersListenerAttached = true;
+            ref.on('value', (snap) => {
+                const raw = snap.val() || {};
+                daftarUsersAdmin = Object.entries(raw).map(([key, val]) => ({
+                    key,
+                    nama: val && val.nama ? val.nama : '-',
+                    username: val && val.username ? val.username : key,
+                    ruangan: val && val.ruangan ? val.ruangan : '',
+                    createdAt: val && val.createdAt ? val.createdAt : '',
+                    lastLogin: val && val.lastLogin ? val.lastLogin : ''
+                }));
+                daftarUsersAdmin.sort((a, b) => {
+                    if (a.key === 'admin') return -1;
+                    if (b.key === 'admin') return 1;
+                    return String(a.nama).localeCompare(String(b.nama), 'id', { sensitivity: 'base' });
+                });
+                renderTabelAdminUsers();
+            });
+        }
+
+        function formatTanggalWaktuAdmin(isoStr) {
+            if (!isoStr) return '-';
+            const dt = new Date(isoStr);
+            if (isNaN(dt.getTime())) return '-';
+            return dt.toLocaleString('id-ID', {
+                day: '2-digit', month: '2-digit', year: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+        }
+
+        function renderTabelAdminUsers() {
+            const tbody = document.getElementById('tbodyAdminUsers');
+            const lblCount = document.getElementById('jumlahPendaftarAdmin');
+            if (!tbody) return;
+
+            const q = (document.getElementById('inputCariAdminUser')?.value || '').toLowerCase().trim();
+            const fRuang = (document.getElementById('filterRuangAdmin')?.value || 'ALL');
+
+            const filtered = daftarUsersAdmin.filter(u => {
+                const ruangKey = (u.ruangan || '').toLowerCase();
+                const matchRuang =
+                    fRuang === 'ALL' ||
+                    (fRuang === 'admin' && !ruangKey) ||
+                    ruangKey === fRuang;
+                const teks = `${u.nama} ${u.username} ${u.key} ${ROOMS_CONFIG[ruangKey]?.name || ''}`.toLowerCase();
+                const matchCari = !q || teks.includes(q);
+                return matchRuang && matchCari;
+            });
+
+            if (lblCount) lblCount.textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="padding:16px; color:#64748b;">Tidak ada data pendaftar yang cocok.</td></tr>';
+                return;
+            }
+
+            const optionsRuang = Object.values(ROOMS_CONFIG)
+                .map(r => `<option value="${r.slug}">${escapeHTML(r.name)}</option>`)
+                .join('');
+
+            tbody.innerHTML = filtered.map((u, idx) => {
+                const isRootAdmin = u.key === 'admin' && !u.ruangan;
+                const badgeRuang = isRootAdmin
+                    ? '<span class="badge badge-info">Admin Sistem</span>'
+                    : (u.ruangan && ROOMS_CONFIG[u.ruangan]
+                        ? `<span class="badge badge-success">${escapeHTML(ROOMS_CONFIG[u.ruangan].name)}</span>`
+                        : '<span class="badge badge-warning">Belum Diatur</span>');
+
+                const selectHtml = isRootAdmin
+                    ? '<span style="color:#64748b; font-size:11px;">Terkunci</span>'
+                    : `<select class="quick-filter-select" onchange="ubahPenempatanUserAdmin('${escapeHTML(u.key)}', this.value)">
+                        <option value="" ${!u.ruangan ? 'selected' : ''}>-- Pilih Ruangan --</option>
+                        ${optionsRuang}
+                       </select>`;
+
+                const hapusBtn = isRootAdmin
+                    ? ''
+                    : `<button type="button" class="btn-hapus-spo" onclick="hapusUserAdmin('${escapeHTML(u.key)}', '${escapeHTML(u.username)}')">🗑️ Hapus</button>`;
+
+                return `
+                    <tr>
+                        <td>${idx + 1}</td>
+                        <td style="text-align:left;"><strong>${escapeHTML(u.nama)}</strong></td>
+                        <td class="nowrap">${escapeHTML(u.username)}</td>
+                        <td>${badgeRuang}</td>
+                        <td class="nowrap">${escapeHTML(formatTanggalWaktuAdmin(u.createdAt))}</td>
+                        <td class="nowrap">${escapeHTML(formatTanggalWaktuAdmin(u.lastLogin))}</td>
+                        <td>
+                            <div class="spo-actions-wrap">
+                                ${selectHtml}
+                                ${hapusBtn}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Sinkronkan nilai dropdown ruangan per baris
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            filtered.forEach((u, i) => {
+                const sel = rows[i]?.querySelector('select.quick-filter-select');
+                if (sel) sel.value = u.ruangan || '';
+            });
+        }
+
+        async function ubahPenempatanUserAdmin(userKey, ruanganBaru) {
+            if (!isAdminAccount()) return;
+            try {
+                await database.ref('users/' + userKey + '/ruangan').set(ruanganBaru);
+                if (ruanganBaru) {
+                    await database.ref('penempatanPegawai/' + userKey).set({
+                        ruanganAktif: ruanganBaru,
+                        status: 'aktif',
+                        updatedAt: new Date().toISOString()
+                    });
+                } else {
+                    await database.ref('penempatanPegawai/' + userKey).remove();
+                }
+                alert('Penempatan ruangan berhasil diperbarui.');
+            } catch (e) {
+                alert('Gagal memperbarui penempatan ruangan.');
+            }
+        }
+
+        async function hapusUserAdmin(userKey, username) {
+            if (!isAdminAccount() || userKey === 'admin') return;
+            if (!confirm(`Hapus akun pendaftar "${username}" secara permanen?`)) return;
+            try {
+                await database.ref('users/' + userKey).remove();
+                await database.ref('penempatanPegawai/' + userKey).remove().catch(() => {});
+                alert(`Akun "${username}" berhasil dihapus.`);
+            } catch (e) {
+                alert('Gagal menghapus akun.');
+            }
+        }
+
+        function exportAdminUsersExcel() {
+            if (!isAdminAccount()) return;
+            if (typeof XLSX === 'undefined') {
+                alert('Library XLSX belum dimuat.');
+                return;
+            }
+            const aoa = [
+                ['DAFTAR PENGGUNA TERDAFTAR - RSD SIDAWANGI'],
+                ['No', 'Nama Lengkap', 'Username', 'Ruangan Terdaftar', 'Tanggal Daftar', 'Login Terakhir']
+            ];
+            daftarUsersAdmin.forEach((u, i) => {
+                const ruangLabel = (u.key === 'admin' && !u.ruangan)
+                    ? 'Admin Sistem'
+                    : (ROOMS_CONFIG[u.ruangan]?.name || 'Belum Diatur');
+                aoa.push([
+                    i + 1,
+                    u.nama,
+                    u.username,
+                    ruangLabel,
+                    formatTanggalWaktuAdmin(u.createdAt),
+                    formatTanggalWaktuAdmin(u.lastLogin)
+                ]);
+            });
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Pendaftar');
+            XLSX.writeFile(wb, `Daftar_Pendaftar_RSD_Sidawangi_${new Date().toISOString().split('T')[0]}.xlsx`);
         }
 
     </script>
