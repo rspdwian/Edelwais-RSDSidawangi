@@ -3746,6 +3746,11 @@
 
         function bukaRuang(slug) {
             if (!ROOMS_CONFIG[slug]) return;
+            const ruanganTerdaftar = (sessionStorage.getItem('loggedInRuangan') || '').toLowerCase();
+            if (!isAdminAccount() && ruanganTerdaftar && slug !== ruanganTerdaftar) {
+                alert(`Akses ditolak: akun Anda hanya terdaftar untuk ${ROOMS_CONFIG[ruanganTerdaftar].name}.`);
+                slug = ruanganTerdaftar;
+            }
             currentRoomSlug = slug;
             barisSedangDiedit = null;
             isInitialLoadDone = false;
@@ -3811,35 +3816,50 @@
             ["Wulan Sondari, A.Md.Kep", "Iis Aisyah, A.Md.Kep"]
         ];
 
+        function isAdminAccount() {
+            const userKey = (sessionStorage.getItem('loggedInUsernameKey') || '').toLowerCase();
+            const ruangan = (sessionStorage.getItem('loggedInRuangan') || '').toLowerCase();
+            return userKey === 'admin' && !ruangan;
+        }
+
         function sinkronkanMenuDenganRuanganDaftar(ruanganSlug) {
             const slug = ROOMS_CONFIG[ruanganSlug] ? ruanganSlug : '';
             sessionStorage.setItem('loggedInRuangan', slug);
+            const isAdmin = isAdminAccount();
 
             const menu = document.getElementById('menuRuangRawatInap');
             if (menu) {
                 const items = Array.from(menu.querySelectorAll('.nav-dropdown-item'));
                 items.forEach(btn => {
-                    btn.style.backgroundColor = '';
+                    const matchRuang = slug && btn.textContent.includes(ROOMS_CONFIG[slug].name);
+                    const bolehTampil = isAdmin || matchRuang;
+
+                    btn.style.display = bolehTampil ? '' : 'none';
+                    btn.disabled = !bolehTampil;
+                    btn.style.backgroundColor = matchRuang ? '#ccfbf1' : '';
                     btn.style.color = '#0f766e';
-                    btn.dataset.terdaftar = 'false';
+                    btn.dataset.terdaftar = matchRuang ? 'true' : 'false';
                 });
 
                 if (slug) {
-                    const namaRuang = ROOMS_CONFIG[slug].name;
-                    const targetBtn = items.find(btn => btn.textContent.includes(namaRuang));
+                    const targetBtn = items.find(btn => btn.dataset.terdaftar === 'true');
                     if (targetBtn) {
-                        targetBtn.dataset.terdaftar = 'true';
-                        targetBtn.style.backgroundColor = '#ccfbf1';
-                        targetBtn.style.color = '#0f766e';
                         menu.prepend(targetBtn);
                     }
                 }
             }
 
             const dashSelect = document.getElementById('dashKpiRuangSelect');
-            if (dashSelect && slug && ROOMS_CONFIG[slug]) {
-                dashSelect.value = slug;
-                dashKpiRoomSlug = slug;
+            if (dashSelect) {
+                Array.from(dashSelect.options).forEach(opt => {
+                    const bolehTampil = isAdmin || (slug && opt.value === slug);
+                    opt.hidden = !bolehTampil;
+                    opt.disabled = !bolehTampil;
+                });
+                if (!isAdmin && slug && ROOMS_CONFIG[slug]) {
+                    dashSelect.value = slug;
+                    dashKpiRoomSlug = slug;
+                }
             }
         }
 
@@ -5629,7 +5649,7 @@
                 const validHash = userData.passwordHash || (userKey === 'admin' ? ADMIN_DEFAULT_HASH : '');
                 if (validHash !== hashedInput) { errorBox.textContent = 'Kata sandi salah. Silakan coba lagi.'; errorBox.style.display = 'block'; return; }
                 const namaTampil = userData.nama || userData.username || usernameInput;
-                const ruanganEfektif = ruanganDipilih || userData.ruangan || '';
+                const ruanganEfektif = (userData.ruangan && ROOMS_CONFIG[userData.ruangan]) ? userData.ruangan : (userKey === 'admin' ? ruanganDipilih : '');
                 simpanSesiLogin(namaTampil, userKey, hashedInput);
                 sessionStorage.setItem('loggedInRuangan', ruanganEfektif);
                 document.getElementById('loggedInUser').textContent = namaTampil;
@@ -6189,6 +6209,14 @@
         }
 
         function gantiRuangDashboardKPI(slug) {
+            const ruanganTerdaftar = (sessionStorage.getItem('loggedInRuangan') || '').toLowerCase();
+            if (!isAdminAccount() && ruanganTerdaftar && slug !== ruanganTerdaftar) {
+                dashKpiRoomSlug = ruanganTerdaftar;
+                const sel = document.getElementById('dashKpiRuangSelect');
+                if (sel) sel.value = ruanganTerdaftar;
+                muatDashboardBORALOSTOI();
+                return;
+            }
             dashKpiRoomSlug = ROOMS_CONFIG[slug] ? slug : 'edelweis';
             muatDashboardBORALOSTOI();
         }
