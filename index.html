@@ -5807,7 +5807,24 @@
                 const validHash = userData.passwordHash || (userKey === 'admin' ? ADMIN_DEFAULT_HASH : '');
                 if (validHash !== hashedInput) { errorBox.textContent = 'Kata sandi salah. Silakan coba lagi.'; errorBox.style.display = 'block'; return; }
                 const namaTampil = userData.nama || userData.username || usernameInput;
-                const ruanganEfektif = await ambilRuanganAktifPegawai(userKey, (userData.ruangan && ROOMS_CONFIG[userData.ruangan]) ? userData.ruangan : (userKey === 'admin' ? ruanganDipilih : ''));
+                const ruanganTerdaftar = await ambilRuanganAktifPegawai(userKey, (userData.ruangan && ROOMS_CONFIG[userData.ruangan]) ? userData.ruangan : '');
+                const isAdmin = (userKey === 'admin' && !ruanganTerdaftar);
+
+                if (!isAdmin) {
+                    if (!ruanganDipilih) {
+                        errorBox.textContent = 'Silakan pilih ruangan sesuai pendaftaran/penempatan Anda.';
+                        errorBox.style.display = 'block';
+                        return;
+                    }
+                    if (ruanganTerdaftar && ruanganDipilih !== ruanganTerdaftar) {
+                        const namaRuangBenar = ROOMS_CONFIG[ruanganTerdaftar]?.name || ruanganTerdaftar;
+                        errorBox.textContent = `Ruangan tidak sesuai. Akun Anda terdaftar di ${namaRuangBenar}.`;
+                        errorBox.style.display = 'block';
+                        return;
+                    }
+                }
+
+                const ruanganEfektif = isAdmin ? ruanganDipilih : (ruanganTerdaftar || ruanganDipilih);
                 simpanSesiLogin(namaTampil, userKey, hashedInput);
                 sessionStorage.setItem('loggedInRuangan', ruanganEfektif);
                 document.getElementById('loggedInUser').textContent = namaTampil;
