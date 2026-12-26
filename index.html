@@ -2463,45 +2463,6 @@
                     </div>
                 </div>
 
-                <div class="card" id="adminMutasiCard" style="margin-top: 24px;">
-                    <div class="card-header">
-                        <h3>🔄 Mutasi Permanen Pegawai (Penempatan Aktif &amp; Riwayat)</h3>
-                    </div>
-                    <form id="formMutasiPegawai" onsubmit="handleSubmitMutasiPegawai(event)">
-                        <div class="form-grid">
-                            <div class="form-group">
-                                <label for="mutasiUserKey">Username Pegawai</label>
-                                <input type="text" id="mutasiUserKey" placeholder="Contoh: dwian" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="mutasiKeRuangan">Ruangan Tujuan (Permanen)</label>
-                                <select id="mutasiKeRuangan" required>
-                                    <option value="anggrek">Ruang Anggrek</option>
-                                    <option value="bougenville">Ruang Bougenville</option>
-                                    <option value="cempaka">Ruang Cempaka</option>
-                                    <option value="dahlia">Ruang Dahlia</option>
-                                    <option value="edelweis" selected>Ruang Edelweis</option>
-                                    <option value="icu">Ruang ICU</option>
-                                    <option value="kebidanan">Ruang Kebidanan</option>
-                                    <option value="perina">Ruang Perina</option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label for="mutasiTanggal">Tanggal Efektif</label>
-                                <input type="date" id="mutasiTanggal" value="2026-12-26" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="mutasiCatatan">Catatan</label>
-                                <input type="text" id="mutasiCatatan" placeholder="Mutasi permanen ruang rawat inap">
-                            </div>
-                        </div>
-                        <div class="btn-container">
-                            <button type="submit" class="btn-submit">Simpan Mutasi Permanen</button>
-                        </div>
-                    </form>
-                    <div id="mutasiStatusMsg" style="margin-top:10px; font-size:13px; font-weight:600; color:#0f766e;"></div>
-                </div>
-
             </div>
 
             <!-- ================= MODUL 2: RUANG EDELWEIS (MEMBUNGKUS 3 HALAMAN UTAMA) ================= -->
@@ -3632,31 +3593,6 @@
                 }
             } catch (e) {}
             return ROOMS_CONFIG[fallbackRuangan] ? fallbackRuangan : '';
-        }
-
-        async function prosesMutasiPermanenPegawai(userKey, keRuangan, tanggalEfektif, catatan = '') {
-            if (!ROOMS_CONFIG[keRuangan]) throw new Error('Ruangan tujuan tidak valid.');
-            const penempatanRef = database.ref(`penempatanPegawai/${userKey}`);
-            const snap = await penempatanRef.once('value');
-            const dariRuangan = snap.exists() ? (snap.val().ruanganAktif || '') : '';
-            const mutasiId = 'mut_' + Date.now();
-            const updates = {};
-            updates[`penempatanPegawai/${userKey}`] = {
-                ruanganAktif: keRuangan,
-                status: 'aktif',
-                updatedAt: new Date().toISOString()
-            };
-            updates[`riwayatMutasi/${userKey}/${mutasiId}`] = {
-                dariRuangan,
-                keRuangan,
-                tanggalEfektif,
-                jenis: 'permanen',
-                catatan,
-                createdBy: sessionStorage.getItem('loggedInUser') || 'Admin',
-                createdAt: new Date().toISOString()
-            };
-            updates[`users/${userKey}/ruangan`] = keRuangan;
-            await database.ref().update(updates);
         }
 
         async function verifikasiSesiAktif() {
