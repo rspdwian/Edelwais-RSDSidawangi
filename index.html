@@ -2485,6 +2485,249 @@
             }
         }
 
+    
+        /* ================= TEMA GLOBAL SELARAS LOGIN & PENDAFTARAN ================= */
+        :root {
+            --fo-bg: #eef4f7;
+            --fo-surface: #ffffff;
+            --fo-surface-2: #f8fafc;
+            --fo-text: #0f172a;
+            --fo-muted: #475569;
+            --fo-border: #cbd5e1;
+            --fo-accent: #0d9488;
+            --fo-accent-2: #0284c7;
+        }
+
+        html.auth-night {
+            --fo-bg: #050b14;
+            --fo-surface: #0b1322;
+            --fo-surface-2: #111d33;
+            --fo-text: #f1f5f9;
+            --fo-muted: #94a3b8;
+            --fo-border: #1e293b;
+            --fo-accent: #14b8a6;
+            --fo-accent-2: #38bdf8;
+        }
+
+        body {
+            background-color: var(--fo-bg);
+            background-image:
+                linear-gradient(to right, rgba(13, 148, 136, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(13, 148, 136, 0.08) 1px, transparent 1px);
+            background-size: 28px 28px;
+            color: var(--fo-text);
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        html.auth-night body {
+            background-image:
+                linear-gradient(to right, rgba(20, 184, 166, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(20, 184, 166, 0.08) 1px, transparent 1px);
+        }
+
+        /* --- NAVBAR UTAMA (MODEL TOPBAR FLOATING PASSPORT) --- */
+        #mainApp .navbar {
+            background: var(--fo-surface);
+            color: var(--fo-text);
+            border: 1px solid var(--fo-border);
+            box-shadow: 0 18px 40px -22px rgba(15, 23, 42, 0.35);
+            margin: 14px 15px 0;
+            border-radius: 18px;
+        }
+
+        #mainApp .navbar p {
+            color: var(--fo-muted);
+        }
+
+        #mainApp .nav-btn {
+            background: var(--fo-surface-2);
+            color: var(--fo-text);
+            border: 1px solid var(--fo-border);
+            border-radius: 11px;
+        }
+
+        #mainApp .nav-btn:hover {
+            border-color: var(--fo-accent);
+            background: var(--fo-surface-2);
+        }
+
+        #mainApp .nav-btn.active {
+            background: linear-gradient(135deg, var(--fo-accent), var(--fo-accent-2));
+            color: #ffffff;
+            border-color: transparent;
+        }
+
+        #mainApp .nav-dropdown-menu {
+            background: var(--fo-surface);
+            border-color: var(--fo-border);
+        }
+
+        #mainApp .nav-dropdown-item {
+            color: var(--fo-text);
+        }
+
+        #mainApp .nav-dropdown-item:hover {
+            background: var(--fo-surface-2);
+            color: var(--fo-accent);
+        }
+
+        /* --- HERO DASHBOARD (SELARAS COVER HOLO-PASSPORT) --- */
+        #mainApp .welcome-hero {
+            background:
+                radial-gradient(circle at 18% 15%, rgba(45, 212, 191, 0.28), transparent 50%),
+                radial-gradient(circle at 88% 85%, rgba(2, 132, 199, 0.32), transparent 52%),
+                linear-gradient(155deg, #071929 0%, #0b2a3c 56%, #061221 100%);
+            border: 1px solid rgba(45, 212, 191, 0.42);
+            border-radius: 22px;
+            box-shadow: 0 24px 55px -24px rgba(15, 23, 42, 0.45);
+        }
+
+        #mainApp .welcome-hero p {
+            color: #bae6fd;
+        }
+
+        /* --- KARTU, FILTER, SUBNAV, DAN MODAL --- */
+        #mainApp .card,
+        #mainApp .vm-card,
+        #mainApp .stat-card,
+        #mainApp .filter-card,
+        #mainApp .edelweis-subnav,
+        #mainApp .mutu-subnav,
+        #mainApp .profil-form-wrapper,
+        #mainApp .form-rencana-wrapper,
+        #mainApp .kesimpulan-sheet-card,
+        #mainApp .kesimpulan-chart-panel,
+        #mainApp .runcart-chart-panel,
+        #mainApp .runcart-table-panel,
+        #mainApp .analisa-sheet-card,
+        .spo-modal-box {
+            background: var(--fo-surface);
+            color: var(--fo-text);
+            border-color: var(--fo-border);
+            box-shadow: 0 18px 40px -24px rgba(15, 23, 42, 0.25);
+        }
+
+        #mainApp .card-header,
+        #mainApp .edelweis-subnav-title {
+            border-color: var(--fo-border);
+        }
+
+        #mainApp .card-header h3,
+        #mainApp .section-title,
+        #mainApp .filter-title,
+        #mainApp .stat-card p,
+        #mainApp .vm-visi-text,
+        #mainApp .dash-room-title {
+            color: var(--fo-text);
+        }
+
+        #mainApp .stat-card h4,
+        #mainApp .stat-card span,
+        #mainApp .rumus-info,
+        #mainApp .field-hint {
+            color: var(--fo-muted);
+        }
+
+        #mainApp .vm-visi-text,
+        #mainApp .vm-misi-list li,
+        #mainApp .analytics-num-chip,
+        #mainApp .dash-room-cap-badge,
+        #mainApp .spo-modal-body {
+            background: var(--fo-surface-2);
+            border-color: var(--fo-border);
+            color: var(--fo-text);
+        }
+
+        #mainApp .edelweis-tab-btn,
+        #mainApp .mutu-bagian-btn,
+        #mainApp .mutu-subnav-btn {
+            background: var(--fo-surface-2);
+            color: var(--fo-text);
+            border-color: var(--fo-border);
+        }
+
+        #mainApp .edelweis-tab-btn.active,
+        #mainApp .mutu-bagian-btn.active,
+        #mainApp .mutu-subnav-btn.active {
+            background: linear-gradient(135deg, var(--fo-accent), var(--fo-accent-2));
+            color: #ffffff;
+            border-color: transparent;
+        }
+
+        #mainApp .form-group label {
+            color: var(--fo-text);
+        }
+
+        #mainApp input:not([type="checkbox"]):not([type="radio"]),
+        #mainApp select,
+        #mainApp textarea {
+            background-color: var(--fo-surface-2);
+            color: var(--fo-text);
+            border-color: var(--fo-border);
+        }
+
+        #mainApp table th {
+            background-color: var(--fo-surface-2);
+            color: var(--fo-text);
+            border-color: var(--fo-border);
+        }
+
+        #mainApp table td {
+            border-color: var(--fo-border);
+            color: var(--fo-text);
+        }
+
+        #mainApp .table-profil-form td.col-profil-label,
+        #mainApp .table-form-rencana td.col-item,
+        #mainApp .table-analisa-excel td.col-analisa-label,
+        #mainApp .table-kesimpulan-excel th,
+        #mainApp .table-agregasi th,
+        #mainApp .table-agregasi-excel thead th,
+        #mainApp .table-runcart-excel thead tr.rc-title-row th,
+        #mainApp .table-runcart-excel thead tr.rc-head-row th {
+            background-color: var(--fo-surface-2);
+            color: var(--fo-text);
+            border-color: var(--fo-border);
+        }
+
+        #mainApp .btn-submit {
+            background: linear-gradient(135deg, var(--fo-accent), var(--fo-accent-2));
+        }
+
+        #mainApp .btn-theme-toggle-nav {
+            padding: 8px 13px;
+            border-radius: 11px;
+            border: 1px solid var(--fo-border);
+            background: var(--fo-surface-2);
+            color: var(--fo-text);
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        #mainApp .btn-theme-toggle-nav:hover {
+            border-color: var(--fo-accent);
+        }
+
+        html.auth-night #mainApp .stat-card.status-ideal {
+            background: linear-gradient(135deg, var(--fo-surface) 0%, rgba(16, 185, 129, 0.14) 100%);
+        }
+
+        html.auth-night #mainApp .stat-card.status-nonideal {
+            background: linear-gradient(135deg, var(--fo-surface) 0%, rgba(245, 158, 11, 0.14) 100%);
+        }
+
+        html.auth-night #mainApp #tabelPasienBody tr:hover {
+            background-color: rgba(20, 184, 166, 0.12);
+        }
+
+        @media (max-width: 768px) {
+            #mainApp .navbar {
+                margin: 10px 8px 0;
+            }
+        }
+
     </style>
 
     <!-- Firebase App (Core SDK) & Realtime Database SDK -->
@@ -2707,6 +2950,7 @@
                 <button type="button" class="nav-btn" id="navBtnAdmin" style="display:none;" onclick="switchPage('pageAdmin', this)">🛡️ Admin</button>
             </div>
             <div class="user-info">
+                <button type="button" id="mainNightBtn" class="btn-theme-toggle-nav" onclick="toggleAuthNightMode()">🌙 Night-Ward</button>
                 <span>Halo, <strong id="loggedInUser">Petugas</strong></span>
                 <button class="btn-logout" onclick="handleLogout()">Keluar</button>
             </div>
@@ -7011,9 +7255,12 @@
         }
         function toggleAuthNightMode() {
             document.documentElement.classList.toggle('auth-night');
-            const btn = document.getElementById('foNightBtn');
             const isNight = document.documentElement.classList.contains('auth-night');
-            if (btn) btn.textContent = isNight ? '☀️ Siang' : '🌙 Night-Ward';
+            const label = isNight ? '☀️ Siang' : '🌙 Night-Ward';
+            const btn = document.getElementById('foNightBtn');
+            const btnMain = document.getElementById('mainNightBtn');
+            if (btn) btn.textContent = label;
+            if (btnMain) btnMain.textContent = label;
         }
         function syncFoldOutAuthMeta() {
             const sel = document.getElementById('loginRuangan');
