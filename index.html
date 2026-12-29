@@ -2728,6 +2728,151 @@
             }
         }
 
+    
+        /* --- TRANSISI LOGIN <-> DASHBOARD & LOGOUT --- */
+        .rsd-transition-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(45, 212, 191, 0.24), transparent 48%),
+                radial-gradient(circle at 82% 80%, rgba(2, 132, 199, 0.28), transparent 50%),
+                linear-gradient(155deg, #071929 0%, #0b2a3c 56%, #061221 100%);
+            backdrop-filter: blur(10px);
+            transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.32s ease;
+        }
+
+        .rsd-transition-overlay::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(to right, rgba(45, 212, 191, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(45, 212, 191, 0.08) 1px, transparent 1px);
+            background-size: 28px 28px;
+            pointer-events: none;
+        }
+
+        .rsd-transition-overlay.is-active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .rsd-transition-card {
+            position: relative;
+            width: 100%;
+            max-width: 390px;
+            padding: 26px 24px;
+            border-radius: 22px;
+            border: 1px solid rgba(94, 234, 212, 0.42);
+            background: rgba(11, 19, 34, 0.86);
+            color: #f8fafc;
+            text-align: center;
+            box-shadow: 0 28px 70px -20px rgba(0, 0, 0, 0.65);
+            transform: translateY(14px) scale(0.97);
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .rsd-transition-overlay.is-active .rsd-transition-card {
+            transform: translateY(0) scale(1);
+        }
+
+        .rsd-transition-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            color: #99f6e4;
+            background: rgba(20, 184, 166, 0.16);
+            border: 1px solid rgba(94, 234, 212, 0.35);
+            margin-bottom: 12px;
+        }
+
+        .rsd-transition-overlay.is-logout .rsd-transition-badge {
+            color: #fecaca;
+            background: rgba(239, 68, 68, 0.16);
+            border-color: rgba(248, 113, 113, 0.4);
+        }
+
+        .rsd-transition-title {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .rsd-transition-sub {
+            font-size: 12.5px;
+            color: #bae6fd;
+            margin-bottom: 16px;
+        }
+
+        .rsd-transition-ecg {
+            width: 100%;
+            height: 38px;
+            margin-bottom: 14px;
+        }
+
+        .rsd-transition-ecg path {
+            stroke-dasharray: 360;
+            stroke-dashoffset: 360;
+            animation: rsdPulseSweep 1.25s ease-in-out infinite;
+        }
+
+        @keyframes rsdPulseSweep {
+            0% { stroke-dashoffset: 360; opacity: 0.45; }
+            50% { stroke-dashoffset: 0; opacity: 1; }
+            100% { stroke-dashoffset: -360; opacity: 0.45; }
+        }
+
+        .rsd-transition-bar {
+            width: 100%;
+            height: 4px;
+            border-radius: 999px;
+            overflow: hidden;
+            background: rgba(148, 163, 184, 0.25);
+        }
+
+        .rsd-transition-bar > i {
+            display: block;
+            width: 42%;
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #14b8a6, #38bdf8);
+            animation: rsdBarSlide 0.95s ease-in-out infinite;
+        }
+
+        .rsd-transition-overlay.is-logout .rsd-transition-bar > i {
+            background: linear-gradient(90deg, #f59e0b, #ef4444);
+        }
+
+        @keyframes rsdBarSlide {
+            0% { transform: translateX(-110%); }
+            100% { transform: translateX(320%); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .rsd-transition-overlay,
+            .rsd-transition-card,
+            .rsd-transition-ecg path,
+            .rsd-transition-bar > i {
+                animation: none !important;
+                transition-duration: 0.08s !important;
+            }
+        }
+
     </style>
 
     <!-- Firebase App (Core SDK) & Realtime Database SDK -->
@@ -4108,6 +4253,21 @@
                 </div>
             </div>
             <div id="modalViewSPOBody" class="spo-modal-body"></div>
+        </div>
+    </div>
+
+    
+    <!-- Overlay Transisi Login / Logout -->
+    <div id="rsdTransitionOverlay" class="rsd-transition-overlay" aria-hidden="true">
+        <div class="rsd-transition-card">
+            <div id="rsdTransitionBadge" class="rsd-transition-badge">✦ TERMINAL AKTIF</div>
+            <div id="rsdTransitionTitle" class="rsd-transition-title">Membuka Dashboard</div>
+            <div id="rsdTransitionSub" class="rsd-transition-sub">RSD Sidawangi • Sinkronisasi sesi</div>
+            <svg class="rsd-transition-ecg" viewBox="0 0 320 48" aria-hidden="true">
+                <path fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                      d="M0 26 L64 26 L78 26 L88 8 L102 42 L116 16 L128 26 L196 26 L208 26 L218 10 L232 40 L246 18 L258 26 L320 26"/>
+            </svg>
+            <div class="rsd-transition-bar"><i></i></div>
         </div>
     </div>
 
@@ -6315,6 +6475,38 @@
             }
         }
 
+        
+        function jalankanTransisiSesi({ mode, judul, sub, onSwap, durasi = 520 }) {
+            const overlay = document.getElementById('rsdTransitionOverlay');
+            const badge = document.getElementById('rsdTransitionBadge');
+            const title = document.getElementById('rsdTransitionTitle');
+            const subtitle = document.getElementById('rsdTransitionSub');
+
+            if (!overlay) {
+                if (typeof onSwap === 'function') onSwap();
+                return;
+            }
+
+            const isLogout = mode === 'logout';
+            overlay.classList.toggle('is-logout', isLogout);
+            if (badge) badge.textContent = isLogout ? '⎋ MENGUNCI SESI' : '✦ TERMINAL AKTIF';
+            if (title) title.textContent = judul || (isLogout ? 'Keluar dari Aplikasi' : 'Membuka Dashboard');
+            if (subtitle) subtitle.textContent = sub || 'RSD Sidawangi';
+
+            overlay.classList.add('is-active');
+            overlay.setAttribute('aria-hidden', 'false');
+
+            setTimeout(() => {
+                if (typeof onSwap === 'function') onSwap();
+                requestAnimationFrame(() => {
+                    setTimeout(() => {
+                        overlay.classList.remove('is-active');
+                        overlay.setAttribute('aria-hidden', 'true');
+                    }, 180);
+                });
+            }, durasi);
+        }
+
         async function handleLogin(event) {
             event.preventDefault();
             const usernameInput = document.getElementById('loginUsername').value.trim();
@@ -6339,16 +6531,19 @@
                     database.ref('users/admin/lastLogin').set(new Date().toISOString()).catch(() => {});
 
                     const authApp = document.getElementById('authApp');
-                    authApp.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
-                    authApp.style.opacity = '0'; authApp.style.transform = 'scale(0.95)';
-                    setTimeout(() => {
-                        authApp.style.display = 'none';
-                        const mainApp = document.getElementById('mainApp');
-                        mainApp.style.display = 'block';
-                        setTimeout(() => mainApp.classList.add('show'), 50);
-                        sinkronkanMenuDenganRuanganDaftar('');
-                        switchPage('pageHomeDashboard', document.getElementById('navBtnDashboard'));
-                    }, 400);
+                    const mainApp = document.getElementById('mainApp');
+                    jalankanTransisiSesi({
+                        mode: 'login',
+                        judul: `Selamat datang, ${namaTampil}`,
+                        sub: 'Membuka Dashboard Utama',
+                        onSwap: () => {
+                            authApp.style.display = 'none';
+                            mainApp.style.display = 'block';
+                            requestAnimationFrame(() => mainApp.classList.add('show'));
+                            sinkronkanMenuDenganRuanganDaftar('');
+                            switchPage('pageHomeDashboard', document.getElementById('navBtnDashboard'));
+                        }
+                    });
                     return;
                 }
 
@@ -6382,20 +6577,23 @@
                 database.ref('users/' + userKey + '/lastLogin').set(new Date().toISOString()).catch(() => {});
 
                 const authApp = document.getElementById('authApp');
-                authApp.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
-                authApp.style.opacity = '0'; authApp.style.transform = 'scale(0.95)';
-                setTimeout(() => {
-                    authApp.style.display = 'none';
-                    const mainApp = document.getElementById('mainApp');
-                    mainApp.style.display = 'block';
-                    setTimeout(() => mainApp.classList.add('show'), 50);
-                    sinkronkanMenuDenganRuanganDaftar(ruanganEfektif);
-                    if (ruanganEfektif && ROOMS_CONFIG[ruanganEfektif]) {
-                        currentRoomSlug = ruanganEfektif;
-                        terapkanIdentitasRuangan();
+                const mainApp = document.getElementById('mainApp');
+                jalankanTransisiSesi({
+                    mode: 'login',
+                    judul: `Selamat datang, ${namaTampil}`,
+                    sub: ruanganEfektif ? `Membuka ${ROOMS_CONFIG[ruanganEfektif].name}` : 'Membuka Dashboard Utama',
+                    onSwap: () => {
+                        authApp.style.display = 'none';
+                        mainApp.style.display = 'block';
+                        requestAnimationFrame(() => mainApp.classList.add('show'));
+                        sinkronkanMenuDenganRuanganDaftar(ruanganEfektif);
+                        if (ruanganEfektif && ROOMS_CONFIG[ruanganEfektif]) {
+                            currentRoomSlug = ruanganEfektif;
+                            terapkanIdentitasRuangan();
+                        }
+                        switchPage('pageHomeDashboard', document.getElementById('navBtnDashboard'));
                     }
-                    switchPage('pageHomeDashboard', document.getElementById('navBtnDashboard'));
-                }, 400);
+                });
             } catch (err) {
                 errorBox.textContent = 'Gagal terhubung ke server Firebase. Periksa koneksi internet.';
                 errorBox.style.display = 'block';
@@ -6405,17 +6603,26 @@
         }
 
         function handleLogout() {
+            const namaPetugas = sessionStorage.getItem('loggedInUser') || 'Petugas';
             bersihkanSesiLogin();
             sinkronkanMenuDenganRuanganDaftar('');
             const mainApp = document.getElementById('mainApp');
-            mainApp.classList.remove('show');
-            setTimeout(() => {
-                mainApp.style.display = 'none';
-                const authApp = document.getElementById('authApp');
-                authApp.style.display = 'flex'; authApp.style.opacity = '1'; authApp.style.transform = 'scale(1)';
-                document.getElementById('loginPassword').value = '';
-                document.getElementById('loginErrorMsg').style.display = 'none';
-            }, 400);
+            const authApp = document.getElementById('authApp');
+            jalankanTransisiSesi({
+                mode: 'logout',
+                judul: 'Menutup Sesi Kerja',
+                sub: `Sampai jumpa, ${namaPetugas}`,
+                onSwap: () => {
+                    mainApp.classList.remove('show');
+                    mainApp.style.display = 'none';
+                    authApp.style.display = 'flex';
+                    authApp.style.opacity = '1';
+                    authApp.style.transform = 'scale(1)';
+                    document.getElementById('loginPassword').value = '';
+                    document.getElementById('loginErrorMsg').style.display = 'none';
+                    if (typeof syncFoldOutAuthMeta === 'function') syncFoldOutAuthMeta();
+                }
+            });
         }
 
         async function handleRegister(event) {
