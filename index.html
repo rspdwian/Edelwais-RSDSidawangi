@@ -2903,12 +2903,12 @@
                         <div class="auth-logo-wrap" title="Lambang Rumah Sakit Daerah Sidawangi" style="margin:0 0 12px;">
                             <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo RSD Sidawangi">
                                 <defs>
-                                    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <linearGradient id="shieldGrad_1" x1="0%" y1="0%" x2="100%" y2="100%">
                                         <stop offset="0%" stop-color="#0f766e"/>
                                         <stop offset="100%" stop-color="#0d9488"/>
                                     </linearGradient>
                                 </defs>
-                                <path d="M50 6 L86 20 V48 C86 70 70 86 50 94 C30 86 14 70 14 48 V20 Z" fill="url(#shieldGrad)" stroke="#0f766e" stroke-width="2"/>
+                                <path d="M50 6 L86 20 V48 C86 70 70 86 50 94 C30 86 14 70 14 48 V20 Z" fill="url(#shieldGrad_1)" stroke="#0f766e" stroke-width="2"/>
                                 <circle cx="50" cy="48" r="24" fill="#ffffff" stroke="#99f6e4" stroke-width="2.5"/>
                                 <path d="M44 33 H56 V42 H65 V54 H56 V63 H44 V54 H35 V42 H44 Z" fill="#16a34a"/>
                                 <path d="M47.5 39 H52.5 V45.5 H59 V50.5 H52.5 V57 H47.5 V50.5 H41 V45.5 H47.5 Z" fill="#dc2626"/>
@@ -2963,13 +2963,13 @@
                     <!-- SVG Lambang Rumah Sakit Daerah Sidawangi -->
                     <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo RSD Sidawangi">
                         <defs>
-                            <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <linearGradient id="shieldGrad_2" x1="0%" y1="0%" x2="100%" y2="100%">
                                 <stop offset="0%" stop-color="#0f766e"/>
                                 <stop offset="100%" stop-color="#0d9488"/>
                             </linearGradient>
                         </defs>
                         <!-- Perisai luar -->
-                        <path d="M50 6 L86 20 V48 C86 70 70 86 50 94 C30 86 14 70 14 48 V20 Z" fill="url(#shieldGrad)" stroke="#0f766e" stroke-width="2"/>
+                        <path d="M50 6 L86 20 V48 C86 70 70 86 50 94 C30 86 14 70 14 48 V20 Z" fill="url(#shieldGrad_2)" stroke="#0f766e" stroke-width="2"/>
                         <!-- Lingkaran putih tengah -->
                         <circle cx="50" cy="48" r="24" fill="#ffffff" stroke="#99f6e4" stroke-width="2.5"/>
                         <!-- Palang medis hijau/teal -->
@@ -4371,7 +4371,8 @@
             try {
                 const parsed = JSON.parse(decodeURIComponent(atob(token)));
                 if (!parsed || parsed.u !== userKey || Date.now() > parsed.exp) {
-                    bersihkanSesiLogin();
+                    cleanupAllListeners();
+            bersihkanSesiLogin();
                     return null;
                 }
                 const snap = await database.ref('users/' + userKey).once('value');
@@ -4405,6 +4406,133 @@
         };
 
         let currentRoomSlug = 'edelweis';
+
+        // === PERBAIKAN #1: PATH RTDB TERPUSAT, STATE PASIEN BER-ID & CLEANUP LISTENER ===
+        let pasienRecordsMap = {};
+        let activePasienRef = null;
+        let activeSpoRef = null;
+        let activeUsersRef = null;
+
+        function getPasienPath(slug = currentRoomSlug) {
+            return `pasien/${slug}`;
+        }
+
+        function getLegacyPasienPaths(slug = currentRoomSlug) {
+            return slug === 'edelweis'
+                ? ['pasienEdelweis']
+                : [`pasien_${slug}`, `pasienEdelweis_${slug}`];
+        }
+
+        function getMutuBulananPath(slug = currentRoomSlug) {
+            return `mutu/${slug}/bulanan`;
+        }
+
+        function getMutuAkhirPath(section, slug = currentRoomSlug) {
+            return `mutu/${slug}/akhir/${section}`;
+        }
+
+        function detachRoomListeners() {
+            if (activePasienRef) {
+                activePasienRef.off();
+                activePasienRef = null;
+            }
+            Object.values(ROOMS_CONFIG).forEach(r => {
+                database.ref(`pasien/${r.slug}`).off();
+                const legacy = r.slug === 'edelweis' ? 'pasienEdelweis' : `pasien_${r.slug}`;
+                database.ref(legacy).off();
+                if (r.slug !== 'edelweis') database.ref(`pasienEdelweis_${r.slug}`).off();
+            });
+        }
+
+        function cleanupAllListeners() {
+            detachRoomListeners();
+            if (activeSpoRef) { activeSpoRef.off(); activeSpoRef = null; }
+            if (activeUsersRef) { activeUsersRef.off(); activeUsersRef = null; }
+        }
+
+        function normalisasiPasienRecord(id, p) {
+            if (!p || typeof p !== 'object') return null;
+            return {
+                id,
+                nama: formatTitleCase(String(p.nama || '-').trim()),
+                rm: String(p.rm || '-').trim(),
+                tglLahir: String(p.tglLahir || '-').trim(),
+                usia: String(p.usia || '-').trim(),
+                tglMasuk: String(p.tglMasuk || '-').trim(),
+                statusBayar: String(p.statusBayar || 'Umum').trim(),
+                statusPasien: String(p.statusPasien || '-').trim(),
+                dokter: String(p.dokter || '-').trim(),
+                tglKeluar: String(p.tglKeluar || '-').trim(),
+                statusKeluar: String(p.statusKeluar || 'Masih di rawat').trim(),
+                lamaRawat: String(p.lamaRawat ?? '0').trim(),
+                diagnosa: String(p.diagnosa || '-').trim(),
+                penanggungJawab: String(p.penanggungJawab || '-').trim()
+            };
+        }
+
+        function renderTabelPasienDariState() {
+            const tbody = document.getElementById('tabelPasienBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            const listPasien = urutkanPasienByTglMasuk(Object.values(pasienRecordsMap));
+            const sekarang = new Date();
+            const hariIniLokal = new Date(sekarang.getFullYear(), sekarang.getMonth(), sekarang.getDate(), 0, 0, 0, 0);
+
+            listPasien.forEach(p => {
+                if (!p) return;
+                const namaTampil = formatTitleCase(p.nama);
+                const statusKeluarVal = String(p.statusKeluar || '-');
+                let badge = 'badge-info';
+                if (statusKeluarVal.includes('Pulang Izin Dokter')) badge = 'badge-success';
+                else if (statusKeluarVal.includes('Meninggal')) badge = 'badge-danger';
+                else if (statusKeluarVal.includes('Pulang Paksa') || statusKeluarVal.includes('Rujuk') || statusKeluarVal.includes('Pindah Ke')) badge = 'badge-warning';
+
+                let rawLama = parseInt(p.lamaRawat, 10) || 0;
+                const tM = parseTanggalDMYAman(p.tglMasuk);
+                const tK = parseTanggalDMYAman(p.tglKeluar);
+                if (tM) {
+                    if (tK) rawLama = hitungHariRawatInklusif(tM, tK);
+                    else if (statusKeluarVal === 'Masih di rawat' || statusKeluarVal === '-') rawLama = hitungHariRawatInklusif(tM, hariIniLokal);
+                }
+                const isLongStay = (statusKeluarVal === 'Masih di rawat' || statusKeluarVal === '-') && rawLama > 10;
+                const newRow = document.createElement('tr');
+                if (isLongStay) newRow.classList.add('row-long-stay');
+                newRow.setAttribute('data-id', p.id);
+                newRow.setAttribute('ondblclick', 'pilihPasienUntukEdit(this)');
+                newRow.setAttribute('data-dokter', p.dokter || '-');
+                newRow.setAttribute('data-statuspasien', p.statusPasien || '-');
+                newRow.innerHTML = `<td></td><td><strong>${escapeHTML(namaTampil)}</strong> ${isLongStay ? '⚠️<small>(Long-Stay)</small>' : ''}</td><td class="nowrap">${escapeHTML(p.rm)}</td><td class="nowrap">${escapeHTML(p.tglLahir)}</td><td class="nowrap">${escapeHTML(p.usia)}</td><td class="nowrap">${escapeHTML(p.tglMasuk)}</td><td>${escapeHTML(p.statusBayar)}</td><td><span class="badge badge-info">${escapeHTML(singkatStatusPasien(p.statusPasien))}</span></td><td>${escapeHTML(singkatDokter(p.dokter))}</td><td class="nowrap">${escapeHTML(p.tglKeluar)}</td><td><span class="badge ${badge}">${escapeHTML(statusKeluarVal)}</span></td><td class="nowrap">${rawLama} Hari</td><td>${escapeHTML(p.diagnosa)}</td><td>${escapeHTML(p.penanggungJawab)}</td>`;
+                tbody.appendChild(newRow);
+            });
+
+            updateDataBulan();
+            if (!isInitialLoadDone) {
+                isInitialLoadDone = true;
+                sinkronisasiMutuOtomatisDariPasien(false);
+            } else {
+                hitungTotalMutuHarian();
+            }
+        }
+
+        async function bacaPasienRuangDenganFallback(slug) {
+            const primarySnap = await database.ref(`pasien/${slug}`).once('value');
+            if (primarySnap.exists() && primarySnap.val() !== null) {
+                const val = primarySnap.val();
+                return Array.isArray(val) ? val.filter(Boolean) : Object.values(val).filter(Boolean);
+            }
+            const legacyPaths = slug === 'edelweis'
+                ? ['pasienEdelweis']
+                : [`pasien_${slug}`, `pasienEdelweis_${slug}`];
+            for (const p of legacyPaths) {
+                const snap = await database.ref(p).once('value');
+                if (snap.exists() && snap.val() !== null) {
+                    const val = snap.val();
+                    return Array.isArray(val) ? val.filter(Boolean) : Object.values(val).filter(Boolean);
+                }
+            }
+            return [];
+        }
+
         let KAPASITAS_TT = ROOMS_CONFIG.edelweis.kapasitasTT;
 
         function getRoomCfg() {
@@ -4416,12 +4544,7 @@
             return `${base}_${currentRoomSlug}`;
         }
 
-        function detachRoomListeners() {
-            Object.values(ROOMS_CONFIG).forEach(r => {
-                const p = r.slug === 'edelweis' ? 'pasienEdelweis' : `pasien_${r.slug}`;
-                database.ref(p).off();
-            });
-        }
+
 
         const ROOM_STAFF_CONFIG = {
             anggrek: {
@@ -4803,7 +4926,7 @@
         }
 
         function muatDataSPODariFirebase() {
-            database.ref('spoSidawangi').on('value', (snap) => {
+            if (activeSpoRef) activeSpoRef.off(); activeSpoRef = database.ref('spoSidawangi'); activeSpoRef.on('value', (snap) => {
                 const raw = snap.val();
                 if (!raw) {
                     daftarSPO = [];
@@ -6001,9 +6124,7 @@
             database.ref(`${getRoomPath('mutuBulananEdelweis')}/${tahunVal}_Bulan_${bulanVal}`).once('value', (mutuSnap) => {
                 const sudahAda = mutuSnap.exists() && mutuSnap.val() !== null;
                 if (sudahAda && !paksa) { hitungTotalMutuHarian(); return; }
-                database.ref(getRoomPath('pasienEdelweis')).once('value', (snapshot) => {
-                    const rawVal = snapshot.val();
-                    const listPasien = Array.isArray(rawVal) ? rawVal : (rawVal ? Object.values(rawVal) : []);
+                bacaPasienRuangDenganFallback(currentRoomSlug).then((listPasien) => {
                     for (let d = 1; d <= jmlHari; d++) {
                         let tglTarget = new Date(tahunVal, bulanVal - 1, d, 0, 0, 0, 0);
                         let jmlPasien = 0, jmlPP = 0;
@@ -6243,23 +6364,21 @@
             });
         }
 
-        function simpanDataPasienKeFirebase() {
-            const dataPasien = Array.from(document.querySelectorAll('#tabelPasienBody tr')).map(row => ({
-                nama: formatTitleCase(row.cells[1].textContent.replace(/⚠️.*$/, '').trim()),
-                rm: row.cells[2].textContent.trim(),
-                tglLahir: row.cells[3].textContent.trim(),
-                usia: row.cells[4].textContent.trim(),
-                tglMasuk: row.cells[5].textContent.trim(),
-                statusBayar: row.cells[6].textContent.trim(),
-                statusPasien: row.getAttribute('data-statuspasien') || row.cells[7].textContent.trim(),
-                dokter: row.getAttribute('data-dokter') || row.cells[8].textContent.trim(),
-                tglKeluar: row.cells[9].textContent.trim(),
-                statusKeluar: row.cells[10].textContent.trim(),
-                lamaRawat: row.cells[11].textContent.trim(),
-                diagnosa: row.cells[12].textContent.trim(),
-                penanggungJawab: row.cells[13].textContent.trim()
-            }));
-            return database.ref(getRoomPath('pasienEdelweis')).set(dataPasien);
+        function simpanPasienRecordKeFirebase(record, isNew = false) {
+            const refBase = database.ref(getPasienPath(currentRoomSlug));
+            const targetId = record.id || refBase.push().key;
+            const payload = { ...record };
+            delete payload.id;
+            pasienRecordsMap[targetId] = { id: targetId, ...payload };
+            return isNew
+                ? refBase.child(targetId).set(payload)
+                : refBase.child(targetId).update(payload);
+        }
+
+        function hapusPasienRecordDariFirebase(id) {
+            if (!id) return Promise.resolve();
+            delete pasienRecordsMap[id];
+            return database.ref(`${getPasienPath(currentRoomSlug)}/${id}`).remove();
         }
 
         let sedangMenyimpanPasien = false;
@@ -6325,45 +6444,40 @@
         }
 
         function muatDataPasienDariFirebase() {
-            database.ref(getRoomPath('pasienEdelweis')).on('value', (snapshot) => {
-                if (sedangMenyimpanPasien) return;
+            detachRoomListeners();
+            const pathUtama = getPasienPath(currentRoomSlug);
+            activePasienRef = database.ref(pathUtama);
+
+            activePasienRef.on('value', async (snapshot) => {
                 if (barisSedangDiedit) batalEdit();
-                const dataStored = snapshot.val();
-                const tbody = document.getElementById('tabelPasienBody');
-                tbody.innerHTML = '';
-                let listPasien = dataStored ? (Array.isArray(dataStored) ? dataStored : Object.values(dataStored)) : [];
-                listPasien = urutkanPasienByTglMasuk(listPasien);
-                const sekarang = new Date();
-                const hariIniLokal = new Date(sekarang.getFullYear(), sekarang.getMonth(), sekarang.getDate(), 0, 0, 0, 0);
+                let raw = snapshot.val();
 
-                listPasien.forEach(p => {
-                    if (!p) return;
-                    const namaTampil = formatTitleCase(p.nama);
-                    const statusKeluarVal = String(p.statusKeluar || '-');
-                    let badge = 'badge-info';
-                    if (statusKeluarVal.includes('Pulang Izin Dokter')) badge = 'badge-success';
-                    else if (statusKeluarVal.includes('Meninggal')) badge = 'badge-danger';
-                    else if (statusKeluarVal.includes('Pulang Paksa') || statusKeluarVal.includes('Rujuk') || statusKeluarVal.includes('Pindah Ke')) badge = 'badge-warning';
-
-                    let rawLama = parseInt(p.lamaRawat, 10) || 0;
-                    const tM = parseTanggalDMYAman(p.tglMasuk);
-                    const tK = parseTanggalDMYAman(p.tglKeluar);
-                    if (tM) {
-                        if (tK) rawLama = hitungHariRawatInklusif(tM, tK);
-                        else if (statusKeluarVal === 'Masih di rawat' || statusKeluarVal === '-') rawLama = hitungHariRawatInklusif(tM, hariIniLokal);
+                if (!raw) {
+                    // Fallback migrasi baca dari path lama jika path baru belum terisi
+                    for (const legacyPath of getLegacyPasienPaths(currentRoomSlug)) {
+                        const legSnap = await database.ref(legacyPath).once('value');
+                        if (legSnap.exists() && legSnap.val() !== null) {
+                            raw = legSnap.val();
+                            break;
+                        }
                     }
-                    const isLongStay = (statusKeluarVal === 'Masih di rawat' || statusKeluarVal === '-') && rawLama > 10;
-                    const newRow = document.createElement('tr');
-                    if (isLongStay) newRow.classList.add('row-long-stay');
-                    newRow.setAttribute('ondblclick', 'pilihPasienUntukEdit(this)');
-                    newRow.setAttribute('data-dokter', p.dokter || '-');
-                    newRow.setAttribute('data-statuspasien', p.statusPasien || '-');
-                    newRow.innerHTML = `<td></td><td><strong>${escapeHTML(namaTampil)}</strong> ${isLongStay ? '⚠️<small>(Long-Stay)</small>' : ''}</td><td class="nowrap">${escapeHTML(p.rm)}</td><td class="nowrap">${escapeHTML(p.tglLahir)}</td><td class="nowrap">${escapeHTML(p.usia)}</td><td class="nowrap">${escapeHTML(p.tglMasuk)}</td><td>${escapeHTML(p.statusBayar)}</td><td><span class="badge badge-info">${escapeHTML(singkatStatusPasien(p.statusPasien))}</span></td><td>${escapeHTML(singkatDokter(p.dokter))}</td><td class="nowrap">${escapeHTML(p.tglKeluar)}</td><td><span class="badge ${badge}">${escapeHTML(statusKeluarVal)}</span></td><td class="nowrap">${rawLama} Hari</td><td>${escapeHTML(p.diagnosa)}</td><td>${escapeHTML(p.penanggungJawab)}</td>`;
-                    tbody.appendChild(newRow);
-                });
-                updateDataBulan();
-                if (!isInitialLoadDone) { isInitialLoadDone = true; sinkronisasiMutuOtomatisDariPasien(false); }
-                else { hitungTotalMutuHarian(); }
+                }
+
+                const nextMap = {};
+                if (Array.isArray(raw)) {
+                    raw.forEach((p, idx) => {
+                        const norm = normalisasiPasienRecord(`legacy_${idx}`, p);
+                        if (norm) nextMap[norm.id] = norm;
+                    });
+                } else if (raw && typeof raw === 'object') {
+                    Object.entries(raw).forEach(([key, p]) => {
+                        const norm = normalisasiPasienRecord(key, p);
+                        if (norm) nextMap[norm.id] = norm;
+                    });
+                }
+
+                pasienRecordsMap = nextMap;
+                renderTabelPasienDariState();
             });
         }
 
@@ -6391,8 +6505,8 @@
         }
 
         function backupDatabase() {
-            database.ref(getRoomPath('pasienEdelweis')).once('value', (snapshot) => {
-                const blob = new Blob([JSON.stringify(snapshot.val() || [], null, 2)], { type: 'application/json' });
+            bacaPasienRuangDenganFallback(currentRoomSlug).then((list) => {
+                const blob = new Blob([JSON.stringify(list || [], null, 2)], { type: 'application/json' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url; a.download = `Backup_Database_Edelweis_${new Date().toISOString().split('T')[0]}.json`;
@@ -6416,7 +6530,7 @@
                             diagnosa: String(item.diagnosa || '-').trim(), penanggungJawab: String(item.penanggungJawab || '-').trim()
                         }));
                         if (confirm(`Memuat file backup dengan ${dataBersih.length} data pasien ke Firebase. Timpa data online saat ini?`)) {
-                            database.ref(getRoomPath('pasienEdelweis')).set(dataBersih).then(() => alert("Restore database online berhasil dilakukan!"));
+                            const mapRestore = {}; dataBersih.forEach(item => { const k = database.ref(getPasienPath(currentRoomSlug)).push().key; mapRestore[k] = item; }); database.ref(getPasienPath(currentRoomSlug)).set(mapRestore).then(() => alert("Restore database online berhasil dilakukan!"));
                         }
                     } else alert("Format file JSON tidak valid.");
                 } catch (err) { alert("Gagal membaca file JSON."); }
@@ -6426,14 +6540,14 @@
 
         function bersihkanDataLalu() {
             if (confirm("Apakah Anda yakin ingin menghapus semua data pasien di database online yang usianya sudah lebih dari 10 tahun ke belakang?")) {
-                database.ref(getRoomPath('pasienEdelweis')).once('value', (snapshot) => {
+                bacaPasienRuangDenganFallback(currentRoomSlug).then((list) => {
                     const batasTahunMin = new Date().getFullYear() - 10;
-                    const dataBaru = (snapshot.val() || []).filter(p => {
+                    const dataBaru = (list || []).filter(p => {
                         if (!p.tglMasuk || p.tglMasuk === '-') return true;
                         const parts = p.tglMasuk.split('/');
                         return parts.length === 3 ? parseInt(parts[2], 10) >= batasTahunMin : true;
                     });
-                    database.ref(getRoomPath('pasienEdelweis')).set(dataBaru).then(() => alert("Pembersihan data lama di database online berhasil dilakukan!"));
+                    const mapBaru = {}; dataBaru.forEach(item => { const k = database.ref(getPasienPath(currentRoomSlug)).push().key; mapBaru[k] = item; }); database.ref(getPasienPath(currentRoomSlug)).set(mapBaru).then(() => alert("Pembersihan data lama di database online berhasil dilakukan!"));
                 });
             }
         }
@@ -7023,10 +7137,13 @@
 
         function hapusPasienDipilih() {
             if (barisSedangDiedit && confirm('Hapus data pasien ini dari database online?')) {
+                const targetId = barisSedangDiedit.getAttribute('data-id');
                 barisSedangDiedit.remove();
                 batalEdit();
-                sedangMenyimpanPasien = true;
-                simpanDataPasienKeFirebase().then(() => { sedangMenyimpanPasien = false; updateDataBulan(); sinkronisasiMutuOtomatisDariPasien(true, false); }).catch(() => { sedangMenyimpanPasien = false; });
+                hapusPasienRecordDariFirebase(targetId).then(() => {
+                    renderTabelPasienDariState();
+                    sinkronisasiMutuOtomatisDariPasien(true, false);
+                });
             }
         }
 
@@ -7070,29 +7187,39 @@
             const isLongStay = statusKeluar === 'Masih di rawat' && parseInt(lamaRawat, 10) > 10;
             const rowHTML = `<td></td><td><strong>${escapeHTML(nama)}</strong> ${isLongStay ? '⚠️<small>(Long-Stay)</small>' : ''}</td><td class="nowrap">${escapeHTML(rm)}</td><td class="nowrap">${escapeHTML(tglLahir)}</td><td class="nowrap">${escapeHTML(usia)}</td><td class="nowrap">${escapeHTML(tglMasukIndo)}</td><td>${escapeHTML(statusBayar)}</td><td><span class="badge badge-info">${escapeHTML(singkatStatusPasien(statusPasien))}</span></td><td>${escapeHTML(singkatDokter(dokter))}</td><td class="nowrap">${escapeHTML(tglKeluarIndo)}</td><td><span class="badge ${badge}">${escapeHTML(statusKeluar)}</span></td><td class="nowrap">${escapeHTML(lamaRawat)} Hari</td><td>${escapeHTML(diagnosa)}</td><td>${escapeHTML(penanggungJawab)}</td>`;
 
-            const tbody = document.getElementById('tabelPasienBody');
-            if (barisSedangDiedit) {
-                barisSedangDiedit.className = isLongStay ? 'row-long-stay' : '';
-                barisSedangDiedit.setAttribute('data-dokter', dokter);
-                barisSedangDiedit.setAttribute('data-statuspasien', statusPasien);
-                barisSedangDiedit.innerHTML = rowHTML;
-                urutkanUlangTabelPasienDOM();
+            const isEdit = Boolean(barisSedangDiedit);
+            const recordId = isEdit
+                ? barisSedangDiedit.getAttribute('data-id')
+                : database.ref(getPasienPath(currentRoomSlug)).push().key;
+
+            const recordData = {
+                id: recordId,
+                nama,
+                rm,
+                tglLahir,
+                usia,
+                tglMasuk: tglMasukIndo,
+                statusBayar,
+                statusPasien,
+                dokter,
+                tglKeluar: tglKeluarIndo,
+                statusKeluar,
+                lamaRawat,
+                diagnosa,
+                penanggungJawab
+            };
+
+            if (isEdit) {
                 batalEdit();
             } else {
-                const newRow = document.createElement('tr');
-                if (isLongStay) newRow.classList.add('row-long-stay');
-                newRow.setAttribute('ondblclick', 'pilihPasienUntukEdit(this)');
-                newRow.setAttribute('data-dokter', dokter);
-                newRow.setAttribute('data-statuspasien', statusPasien);
-                newRow.innerHTML = rowHTML;
-                tbody.insertBefore(newRow, tbody.firstChild);
-                urutkanUlangTabelPasienDOM();
                 document.getElementById('formPasien').reset();
                 validasiStatusKeluarRealtime();
             }
 
-            sedangMenyimpanPasien = true;
-            simpanDataPasienKeFirebase().then(() => { sedangMenyimpanPasien = false; updateDataBulan(); sinkronisasiMutuOtomatisDariPasien(true, false); }).catch(() => { sedangMenyimpanPasien = false; });
+            simpanPasienRecordKeFirebase(recordData, !isEdit).then(() => {
+                renderTabelPasienDariState();
+                sinkronisasiMutuOtomatisDariPasien(true, false);
+            });
         }
 
         let dashKpiRoomSlug = 'all';
@@ -7179,8 +7306,7 @@
             const hariIni = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
 
             Promise.all(roomsToLoad.map(cfg => {
-                const dbPath = cfg.slug === 'edelweis' ? 'pasienEdelweis' : `pasien_${cfg.slug}`;
-                return database.ref(dbPath).once('value').then(snap => ({ cfg, raw: snap.val() }));
+                return bacaPasienRuangDenganFallback(cfg.slug).then(list => ({ cfg, raw: list }));
             })).then(results => {
                 let html = '';
 
@@ -7276,13 +7402,7 @@
 
         function muatDataAdminUsersDariFirebase() {
             if (!isAdminAccount()) return;
-            const ref = database.ref('users');
-            if (adminUsersListenerAttached) {
-                renderTabelAdminUsers();
-                return;
-            }
-            adminUsersListenerAttached = true;
-            ref.on('value', (snap) => {
+            if (activeUsersRef) activeUsersRef.off(); activeUsersRef = database.ref('users'); adminUsersListenerAttached = true; activeUsersRef.on('value', (snap) => {
                 const raw = snap.val() || {};
                 daftarUsersAdmin = Object.entries(raw).map(([key, val]) => ({
                     key,
